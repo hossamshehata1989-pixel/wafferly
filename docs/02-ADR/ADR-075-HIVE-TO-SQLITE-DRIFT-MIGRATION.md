@@ -1,6 +1,6 @@
 # ADR-075 — Hive to SQLite + Drift Cutover (Pre-Release Clean Start)
 
-**Status:** Proposed for final acceptance  
+**Status:** Accepted (Gate D P0 amendment dated 2026-11-06; original proposal history retained below)
 **Date:** 2026-10-13  
 **Decision Type:** Local Persistence, Repository Cutover, and Atomic Financial Execution  
 **Scope:** Replace the current Hive-backed implementation with SQLite through Drift before external testing and public release. No general-purpose migration of real customer data is planned for the current pre-release state.  
@@ -211,3 +211,34 @@ Work on SMS/IFUP parsing, provider templates, AI interfaces, and draft-only test
 This ADR proposes a pre-release clean cutover from Hive to SQLite/Drift, not a general-purpose customer-data migration. The current development build will use Drift as its sole authoritative local store before friend testing; existing personal/test Hive data is not imported by default. The complete Hive inventory, schema design, real Drift-backed atomic `UnitOfWork`, stable idempotency, financial invariants, and release security gates remain required. No dual-write or automatic Hive fallback is permitted. If real external user data appears before cutover, stop and replace this clean-start strategy with a dedicated data-preserving migration decision.
 
 **Implementation status:** Not implemented by this document. Approval of the ADR is not evidence that Drift schema, repositories, encryption, or the Drift-backed `UnitOfWork` exist or pass tests.
+
+## 9. Accepted P0 Amendment — 2026-11-06
+
+**Approval authority:** The user explicitly approved the Gate D P0 decision package, including the decision that Posted Ledger Entries are authoritative for account-balance calculation. This amendment accepts only the scope below. The original 2026-10-13 proposal, rationale, clean-cutover assumptions, deferred policies and implementation-status caveat above remain part of this record; their text is preserved.
+
+### Accepted financial command and persistence boundary
+
+- `FinancialOperationEngine` remains the sole command boundary for financial operations.
+- The Drift `FinancialUnitOfWork` owns one real SQLite transaction for each logical operation.
+- All repositories participating in an operation share the same transaction-scoped executor/context. A repository must not open an independent connection/transaction during that operation.
+- Transaction, Journal, Ledger Entries, correction/invalidation records and durable idempotency receipt/results commit atomically as required by that operation.
+- Failure uses SQLite rollback. Cross-Hive compensating writes are not the atomicity mechanism.
+- After Drift cutover, account balances are calculated from committed Posted Ledger Entries according to ADR-082. Transaction remains the financial event and provenance record; transaction-derived balances must not remain a competing authority.
+- Direct writers bypassing the Engine must be inventoried and disabled at the relevant cutover boundary. No Hive/Drift dual-write or automatic Hive fallback is permitted after cutover.
+- Drift/SQLite remains the authoritative local financial store. This amendment does not claim the cutover or Drift `UnitOfWork` is implemented.
+
+### Atomic receipt and posting requirements
+
+- Durable idempotency receipt and deterministic replay data are part of the same SQLite transaction as the financial effects they protect.
+- The required participants for an operation are enumerated by that operation contract. A posted event requiring accounting effect cannot commit without its required posted journal and entries.
+- A failure at any point before commit leaves no partial transaction, journal, entry, correction/invalidation link or receipt.
+- Same scoped key and fingerprint replays the prior result. Reuse of the same scoped key with a different fingerprint conflicts without financial writes.
+- Balance projections may be rebuilt from Posted Ledger Entries; they are not independent financial truth.
+
+### Scope limits
+
+This amendment does not accept or implement financing policies in ADR-052–066, Temporary Debt transaction/settlement representation, Saving Circle/Money Cycle, investment trading, FX execution, IFUP production ingestion, cloud AI, full repository migration, or full application cutover. ADR-074 remains Proposed for final acceptance. All unrelated ADR statuses remain unchanged. ADR-081 governs exact monetary persistence; ADR-082 records account and ledger balance authority.
+
+### Consequences and validation
+
+Implementation requires a real SQLite transaction shared by all participating repositories, append-only correction/invalidation posting, balanced journals by currency, Book-scoped ledger balances using normal sides, idempotency replay/conflict tests across database reopen, crash/failure rollback proof, and audit of direct writers. A memory UoW or compensating-write test is not proof of SQLite atomicity. This accepted amendment is not evidence that those requirements have been implemented or verified.

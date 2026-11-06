@@ -1,5 +1,15 @@
 # Wafferly ADR Index — Audit Draft
 
+## Gate D ADR additions (2026-11-06)
+
+| ADR | Filename | Status in source |
+|---:|---|---|
+| 075 | `ADR-075-HIVE-TO-SQLITE-DRIFT-MIGRATION.md` | Accepted for the Gate D P0 amendment; prior proposal history retained in file |
+| 081 | `ADR-081-MONEY-PERSISTENCE-AND-PRECISION.md` | Accepted |
+| 082 | `ADR-082-BOOKS-ACCOUNTS-LEDGER-AND-BALANCE-AUTHORITY.md` | Accepted |
+
+This is a filename/status pointer only; the index remains an audit draft and does not replace the ADR text or resolve unrelated ADR conflicts.
+
 > **Status: audit draft, not an authoritative canonical map.** Generated from filenames in the supplied project snapshot `ZIP(20261013-172645.zip)`. No ADR file was renamed, moved, deleted, or declared superseded by this patch. Filename alone is insufficient to decide which conflicting decision is current.
 
 ## Rules for using this index
