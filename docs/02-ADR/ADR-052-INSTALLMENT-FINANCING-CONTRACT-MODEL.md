@@ -1,98 +1,92 @@
 # ADR-052 — Installment / Financing Contract Model
 
-**Status:** Proposed → Implementation  
-**Date:** 2026-09-27  
-**Related:** ADR-032 (Debt Domain Architecture), ADR-035 (Credit Card Domain), ADR-047 (Credit Card Charge Operation), ADR-050 (Credit Card Statement Lifecycle & Due-Date Generation), ADR-051 (Credit Card Payment / Settlement Operation)
+**Status:** Accepted — Domain Model Boundary; implementation deferred
+**Decision date:** 2026-11-18
+**Consolidates:** `ADR-052-INSTALLMENT-FINANCING-CONTRACT-MODEL-REVISED.md` as the canonical design base
+**Related:** ADR-032, ADR-035, ADR-046, ADR-047, ADR-050, ADR-051, ADR-053, ADR-054, ADR-055, ADR-069, ADR-070, ADR-079, ADR-084, ADR-075, ADR-081, ADR-082
 
 ## 1. Context
 
-Installments introduce a distinction between the financial liability itself and the agreement that describes how that liability is expected to be settled over time.
+An installment plan describes how an obligation is expected to be repaid over time. It must remain distinct from the liability and actual money movements.
 
 The existing architecture establishes:
 
 ```text
 Account
-    = financial position / balance truth
+    = current financial position / balance authority
 
-Transaction
-    = actual money movement
+Transaction + effective financial records
+    = actual financial effects
 
-Commitment
-    = future expected payment
+Financing Contract
+    = financing agreement terms and traceability
 
-ScheduleRule
-    = timing rule
+Schedule / Installment
+    = expected obligations and due dates
 
-ScheduleOccurrence
-    = concrete scheduled event
+Financial Operation Engine
+    = sole owner of actual financial mutations
 ```
 
-A financing arrangement must not introduce a second balance system merely because it has installments.
-
-The installment contract therefore describes the financing terms and expected repayment structure, while actual financial effects continue to be created through the Financial Operation Engine.
+The financing model must not introduce a second balance system or a parallel financial writer.
 
 ## 2. Decision
 
-Introduce an explicit **Installment / Financing Contract** domain model for a financing plan that divides an obligation into scheduled installments.
+Wafferly uses an explicit `InstallmentFinancingContract` to represent one concrete financing agreement that has an installment schedule.
 
-The contract is planning/domain metadata. It is not itself the financial balance.
+The contract is domain/planning metadata, not a financial balance.
 
 Conceptually:
 
 ```text
 InstallmentFinancingContract
-    ├── id
+    ├── contractId
     ├── liabilityAccountId
-    ├── source / origin reference
+    ├── originReference
+    ├── currencyCode
     ├── principal
-    ├── total financed amount
-    ├── installment count
-    ├── installment amount / schedule terms
-    ├── first due date
-    ├── recurrence rule
-    └── contract state
+    ├── installmentCount
+    ├── paymentFrequency / recurrenceRule
+    ├── firstDueDate
+    ├── interestPolicy reference (when applicable)
+    ├── contract lifecycle metadata
+    └── traceability metadata
 ```
 
-The exact persisted fields must be finalized during implementation without duplicating existing authoritative financial state.
+### 2.1 Canonical contract fields and monetary semantics
 
-## 3. Two Different Financing Concepts
+- `contractId` is the stable identity of one financing agreement.
+- `liabilityAccountId` identifies the Account whose current liability remains authoritative.
+- `originReference` identifies the originating financial event or external financing agreement when one exists. It is traceability/linkage, not a replacement for a Transaction or Financial Operation.
+- `currencyCode` identifies the plan currency explicitly. The first MVP does not support FX conversion. Installment-level records must retain an unambiguous currency context consistent with the contract; the schema review must decide whether the currency is stored on each installment as a snapshot as well as on the contract.
+- `principal` is the canonical amortizing contractual principal for a componentized amortizing plan. The sum of scheduled principal components must reconcile to it.
+- `financedAmount` is not a second authoritative monetary field in the MVP. A future distinction between amount disbursed/funded and contractual principal requires a separate explicit domain decision.
+- `installmentCount`, `paymentFrequency` / recurrence, and `firstDueDate` are structured repayment terms.
+- `installmentAmount` is not an authoritative contract-level amount or balance. It belongs to each concrete scheduled installment.
+- `repaymentTerms` is a conceptual grouping, not an opaque serialized field. Required terms remain individually represented and validated.
+- Interest rate, method, periodicity, precision, and rounding are owned by ADR-053.
+- Fees are included only as explicit applicable scheduled components or separately assessed obligations. An unverified mention is not a contractual fee.
 
-The architecture must distinguish:
+The contract stores inputs needed to identify and reproduce the agreement. The schedule stores the resulting expected installment obligations. Do not persist duplicate values merely because they can be derived.
 
-### A. Reusable Installment Facility
+### 2.2 Componentized and total-only schedules
 
-A reusable financing facility is an account-level capability that may support multiple financing plans over time.
+The model must distinguish two supported schedule representations:
 
-```text
-Reusable Facility
-    │
-    ├── Plan A
-    ├── Plan B
-    └── Plan C
-```
+1. **Componentized:** the lender/provider supplied a confirmed Principal / Interest / applicable Fee breakdown, or the plan qualifies for the exact accepted ADR-053 calculation method. Each installment preserves its component amounts and total.
+2. **Total-only:** the lender/provider supplied a confirmed installment total but no reliable component breakdown. Preserve the confirmed total without inventing Principal, Interest, or Fee values. The UI must state that component breakdown is unavailable.
 
-The facility remains associated with the relevant liability account and its domain configuration.
+For total-only schedules, payment progress may be tracked against the installment total as an aggregate amount. ADR-054's Fees → Interest → Principal component order applies only when component amounts are known. Total-only allocation must not fabricate a component attribution. The financing schema must distinguish these modes explicitly.
 
-### B. Single Installment Plan
+### 2.3 Reusable facility vs one financing plan
 
-A single installment plan represents one concrete financing arrangement.
+A reusable financing facility is conceptually distinct from a single financing plan. A facility may support multiple plans over time, while each plan has its own stable identity.
 
-```text
-Single Installment Plan
-        │
-        ├── Principal / financed amount
-        ├── installment count
-        ├── repayment terms
-        └── scheduled installments
-```
+This distinction is retained as a domain concept only. The MVP does not create a separate reusable-facility persistence model, account-level facility management workflow, or facility balance.
 
-A single plan must have its own stable identity.
+## 3. Financial source-of-truth boundary
 
-These concepts must not be collapsed into one object merely because both involve installments.
-
-## 4. Contract Is Not Financial Truth
-
-The installment contract must not own an independent:
+The contract must not own an independent:
 
 ```text
 balance
@@ -101,426 +95,156 @@ availableCredit
 paidAmount
 ```
 
-as a competing financial source of truth.
+as a competing source of financial truth.
 
-The authoritative current liability remains derived from the Account and effective financial transactions.
-
-Conceptually:
-
-```text
-Installment Contract
-        │
-        │ defines expected repayment
-        ▼
-Commitments / Schedule
-        │
-        ▼
-Actual Payment
-        │
-        ▼
-Financial Operation Engine
-        │
-        ▼
-Liability Account / Transactions
-```
-
-If a read model needs values such as remaining principal or paid installments, they must be derived from authoritative financial state and/or explicitly defined contract state rather than becoming a second financial ledger.
-
-## 5. Origin of an Installment Plan
-
-An installment plan must identify the financial event or agreement from which it originated.
-
-For a Credit Card use case, the plan may be associated with the relevant card/account and originating charge or financing action.
-
-The origin reference is traceability/domain linkage. It does not replace the actual financial transaction.
-
-The implementation must preserve enough identity to prevent the same source charge or financing instruction from creating duplicate plans.
-
-## 6. Financial Effect
-
-Creating an installment contract is not automatically equivalent to creating a payment.
-
-The architecture must distinguish:
-
-```text
-Contract creation
-    ≠
-Financial settlement
-```
-
-Where a financing conversion creates or changes financial liability, the resulting financial mutation must pass through the Financial Operation Engine.
-
-The contract itself must never directly write:
-
-```text
-Hive
-Account
-Transaction
-Ledger
-Balance
-```
-
-## 7. Installment Schedule
-
-An installment contract defines the expected repayment sequence.
-
-Conceptually:
-
-```text
-Contract
-    ↓
-Installment 1
-Installment 2
-Installment 3
-...
-Installment N
-```
-
-Each concrete installment may be represented through the existing Commitment / ScheduleOccurrence architecture rather than introducing an independent scheduling subsystem.
-
-The schedule must have stable occurrence identity.
-
-Repeated evaluation or execution must not create duplicate installments.
-
-## 8. Date Semantics
-
-Installment due dates must use the established scheduled-money date contract.
-
-Monthly recurrence must reuse ADR-046:
-
-```text
-original anchor
-    ↓
-target month
-    ↓
-explicit valid day
-    ↓
-clamp when necessary
-```
-
-End-of-month anchors remain end-of-month.
-
-Dart `DateTime` overflow must not define installment business semantics.
-
-## 9. Money Semantics
-
-All financial amounts inside the domain/planning boundary must remain `Money`-native.
-
-Relevant values include:
-
-```text
-principal
-financedAmount
-installmentAmount
-fees
-```
-
-where those values are part of the actual domain contract.
-
-Legacy `double` representations may only be used at already-approved persistence/application compatibility boundaries.
-
-No installment planner or domain guard may convert `Money` to `double` merely to satisfy a legacy type.
-
-## 10. Payment Relationship
-
-An installment becoming due does not itself constitute a completed payment.
-
-The lifecycle is:
-
-```text
-Installment Due
-      ↓
-Commitment / ScheduleOccurrence
-      ↓
-Payment Operation
-      ↓
-Financial Truth
-```
-
-For a Credit Card financing plan:
-
-```text
-Installment
-    ≠
-CreditCardPaymentOperation
-```
-
-The payment operation defined by ADR-051 remains the actual financial settlement path.
-
-## 11. Early Payment / Partial Payment
-
-The first contract must distinguish expected installment amount from actual payment.
-
-Therefore:
-
-```text
-Expected Installment
-    ≠
-Actual Payment
-```
-
-A partial or early payment must not silently rewrite the original installment contract.
-
-Any future policy for:
-
-- partial installment payment;
-- early settlement;
-- prepayment;
-- installment restructuring;
-- cancellation;
-
-must be explicitly defined before implementation changes the contract semantics.
-
-## 12. Fees, Interest and Financing Cost
-
-This ADR does not define a universal interest or fee calculation engine.
-
-If financing cost exists, it must have an explicit domain representation and financial effect.
-
-It must not be hidden inside an arbitrary installment amount without preserving the contract semantics required by the product.
-
-Interest, fees, grace periods, and other financing calculations require their own policy/implementation contracts where necessary.
-
-## 13. Contract State
-
-The contract lifecycle should distinguish the agreement state from financial transaction state.
-
-Initial conceptual states:
-
-```text
-draft
-active
-completed
-cancelled
-```
-
-The exact state machine must be validated during implementation.
-
-A contract reaching `completed` must mean that the contract's defined installment obligations are fulfilled according to its contract rules; it must not be implemented by deleting financial history.
-
-## 14. Idempotency
-
-Creating or activating an installment contract must be idempotent where the operation can be retried.
-
-A retry of the same financing instruction must not create:
-
-```text
-duplicate contract
-duplicate schedule
-duplicate occurrence
-duplicate financial transaction
-```
-
-Financial mutation continues to use the existing Financial Engine idempotency mechanism.
-
-Scheduled execution continues to use the durable recovery contract established for scheduled financial actions.
-
-## 15. Traceability
-
-The contract and its financial operations should preserve linkage between:
+The authoritative current liability remains the linked Account and its effective financial records. Contract and schedule projections may expose read-model values such as remaining scheduled obligation or installment progress, but those values must be derived from authoritative financial/allocation history and must not become a shadow ledger.
 
 ```text
 Financing Contract
         ↓
-Originating Operation / Transaction
+Expected Schedule / Installments
         ↓
-Commitment / Schedule
+Payment Allocation references
         ↓
-Schedule Occurrence
+Financial Operation Engine
         ↓
-Payment Operation
-        ↓
-Resulting Transaction
+Account + effective financial records
 ```
 
-The existing Traceability boundary remains audit/history infrastructure and must not become a financial source of truth.
+## 4. Origin and duplicate prevention
 
-## 16. Credit Card Interaction
+A financing plan must preserve enough source identity to prevent the same originating charge or financing instruction from creating duplicate plans.
 
-For Credit Cards, an installment plan is a domain layer on top of the existing card architecture:
+For an already-posted Credit Card charge, ADR-070 governs conversion:
 
-```text
-CreditCardProfile
-        │
-        ▼
-Credit Card Liability Account
-        │
-        ▼
-Originating Charge / Financing Event
-        │
-        ▼
-Installment Contract
-        │
-        ▼
-Commitments / ScheduleOccurrences
-        │
-        ▼
-CreditCardPaymentOperation
-        │
-        ▼
-Financial Truth
-```
+- the originating posted charge remains the principal financial source;
+- conversion creates the contract/schedule relationship, not a second principal liability;
+- the original Transaction and closed statements are not rewritten;
+- conversion identity and recovery must be stable and idempotent.
 
-The contract must not replace:
+For an externally existing financing plan registered through ADR-084 onboarding, the origin reference identifies the external agreement/onboarding source where available. Do not fabricate a financial Transaction to make an origin link appear complete.
 
-- CreditCardProfile;
-- Liability Account;
-- FinancialOperationEngine;
-- Statement lifecycle;
-- Payment operation.
+## 5. Schedule and due-date semantics
 
-## 17. Non-Goals
+Each installment has a stable identity, sequence, original contractual due date, currency context, and either componentized amounts or a total-only obligation amount.
 
-This ADR does not define:
+The existing Commitment / ScheduleRule / ScheduleOccurrence infrastructure should be reused where it fits. Do not create a parallel scheduling engine solely for financing.
 
-- interest-rate calculation;
-- APR;
-- late fees;
-- minimum payment;
-- grace periods;
-- statement generation;
-- statement closing;
-- refund/reversal behavior;
-- automatic payment execution;
-- early-settlement economics;
-- installment restructuring;
-- merchant-side installment conversion rules;
-- currency conversion policy.
+Monthly recurrence follows ADR-046:
 
-These require separate contracts where needed.
+- preserve the original day-of-month anchor;
+- preserve end-of-month anchors as end-of-month;
+- clamp only when the target month cannot contain the anchor day;
+- never rely on implicit `DateTime` overflow behavior.
 
-## 18. Required Tests
+Due/overdue presentation is derived from the original due date, remaining obligation, and an explicit evaluation date. The machine clock must not be read implicitly for domain decisions.
 
-The implementation gate must cover:
+## 6. Contract, installment, and payment state boundaries
 
-### Contract creation
+Keep these dimensions separate:
+
+- **Contract lifecycle:** the state of the financing agreement.
+- **Installment settlement progress:** OPEN / PARTIALLY_SETTLED / SETTLED, derived consistently from effective allocations and applicable historical settlement records.
+- **Installment schedule eligibility/lifecycle:** whether an installment remains payable or has been cancelled/superseded under an explicitly supported contract event.
+- **Due presentation:** DUE / OVERDUE, derived from due date, remaining obligation, and explicit `asOfDate`.
+
+For the MVP, contract creation/activation is supported by the current financing conversion boundary. Full settlement/closure, cancellation/termination, replacement, delinquency, and default transitions remain governed by their separate ADRs and are not activated merely by this ADR. Until those policies are formally accepted and implemented, do not invent terminal lifecycle behavior. A fully paid read-model may show completion without mutating the contract lifecycle.
+
+## 7. Payment relationship
+
+An installment becoming due is not a payment. An expected installment is not a Transaction.
 
 ```text
-valid financing terms
-→ one stable contract
-```
-
-### Duplicate creation
-
-```text
-same financing instruction twice
-→ one contract
-```
-
-### Schedule generation
-
-```text
-contract
-→ deterministic installment occurrences
-```
-
-### Monthly EOM
-
-```text
-Jan 31 anchor
-→ Feb 28
-→ Mar 31
-```
-
-and leap-year behavior according to ADR-046.
-
-### Contract / financial truth separation
-
-```text
-contract state
-≠
-liability balance source
-```
-
-### Payment separation
-
-```text
-installment due
-≠
-payment completed
-```
-
-### Payment mutation
-
-Actual payment must pass through the Financial Operation Engine.
-
-### Idempotent payment
-
-```text
-same payment operation twice
-→ one financial mutation
-```
-
-### Cancellation / completion
-
-Contract state changes must not delete or mutate immutable financial history.
-
-## 19. Architectural Invariants
-
-The following are mandatory:
-
-```text
-Installment Contract
-    ≠
-Liability Balance
-```
-
-```text
-Installment
-    ≠
-Payment
-```
-
-```text
-Commitment
-    ≠
-Transaction
-```
-
-```text
-ScheduleOccurrence
-    ≠
-Financial Transaction
-```
-
-And:
-
-```text
-Actual financial effect
-        ↓
-FinancialOperationEngine
-```
-
-The installment feature must not introduce a second financial writer.
-
-## 20. Consequence
-
-This establishes installments as an explicit financing contract while preserving the existing financial architecture.
-
-The system gains a clear separation between:
-
-```text
-Financing Terms
-        ↓
-Expected Repayment Schedule
-        ↓
+Expected Installment
+        ≠
 Actual Payment
-        ↓
-Financial Truth
 ```
 
-This allows future work on interest, early settlement, restructuring, and more advanced financing rules without contaminating the Account/Transaction source-of-truth model.
+Actual payment must pass through the Financial Operation Engine. Financing allocation records reference the originating Financial Operation / Transaction; they do not create a duplicate `Payment` financial entity or duplicate transaction.
 
-## 21. Implementation Boundary
+Partial payment changes effective settlement progress only. It does not rewrite the original schedule, due date, contractual interest calculation, or principal terms. Early principal prepayment and early-settlement economics remain outside the MVP under ADR-056.
 
-Implementation should begin with:
+Payment allocation is governed by ADR-054 and the owner-approved ADR-055 design. Historical onboarding settlements are governed by ADR-084 and remain distinguishable from in-app allocations.
 
-1. `InstallmentFinancingContract` domain model;
-2. stable contract identity;
-3. explicit contract-to-account linkage;
-4. contract-to-origin linkage;
-5. deterministic installment schedule generation;
-6. integration with existing Commitment / ScheduleOccurrence infrastructure;
-7. idempotent payment linkage.
+## 8. Fees and interest
 
-No independent installment balance ledger should be introduced.
+A scheduled fee component must be supported by the financing agreement/provider schedule or an explicit applicable assessment. A fee mention from manual entry or SMS alone is not proof of an obligation.
+
+A fee already represented in a scheduled installment must not be counted again as a separate FeeRecord for the same charge. Overdue status alone does not assess a late fee; ADR-057 remains separate and deferred.
+
+Interest calculation is governed by ADR-053. Calculated future interest is expected schedule state, not automatically paid interest or an immediate posting of the full future interest amount.
+
+## 9. Money and currency
+
+All domain/planning monetary values use `Money` semantics and exact decimal persistence. Do not convert monetary values to binary floating point for domain arithmetic.
+
+Currency is explicit and invariant across each allocation and its target installment. The MVP does not perform implicit FX conversion. Reconciliation compares only same-currency, same-date, comparable liability scope and component recognition, following ADR-084.
+
+## 10. Idempotency, immutability, and traceability
+
+Creating or activating a contract/schedule must be retry-safe. Repeating the same logical financing instruction must not create a duplicate contract, schedule, installment set, conversion, or financial effect.
+
+Historical financial transactions, closed statements, and settled allocation records are not edited or deleted to make current state appear convenient. Corrections and reversals use the supported Financial Operation Engine correction architecture.
+
+Traceability should link, where applicable:
+
+```text
+Contract
+  → origin reference
+  → schedule
+  → installment
+  → allocation / historical settlement
+  → Financial Operation
+  → Transaction / effective financial record
+```
+
+Audit/traceability data is explanatory history, not financial truth.
+
+## 11. Explicit non-goals
+
+This ADR does not define or authorize:
+
+- a universal debt or credit-risk engine;
+- revolving credit-card balances without a contractual installment schedule;
+- FX conversion;
+- variable/market-linked interest or APR disclosure;
+- late-fee/grace-period automation;
+- early-settlement/prepayment economics;
+- rescheduling, restructuring, or contract replacement;
+- financing-payment refunds/reversals;
+- waiver/forgiveness;
+- collections or default management;
+- direct financial writes outside the Financial Operation Engine.
+
+These require separate approved policies and implementation gates.
+
+## 12. Implementation boundary and preconditions
+
+This ADR accepts the domain model boundary only. It does not authorize immediate schema/code implementation.
+
+Financing onboarding, payment allocation persistence, and Financial Operation integration remain blocked until:
+
+1. Migration Gate C is formally accepted on the pinned target dependency graph.
+2. Gate A — Drift Atomicity — is formally CLOSED with reproducible target-runtime evidence.
+3. Gate B — Durable Idempotency — is formally CLOSED with restart/replay/conflict/rollback/concurrency evidence.
+4. The financing schema/application review covers currency, componentized vs total-only schedules, historical settlements, allocations, effective operation linkage, derived progress, and atomic payment/allocation/receipt persistence.
+5. D5 Financial Operations integration is explicitly resumed under the approved sequencing decision.
+
+Hive remains the current application source of truth until a separately authorized Drift cutover. No Hive model/adapter/type ID change, Drift DDL, generated code, repository, service, controller, or financial-operation integration is authorized by this ADR alone.
+
+## 13. Required verification
+
+- stable contract identity and duplicate-origin rejection;
+- principal/component reconciliation for componentized amortization;
+- total-only schedule preservation without invented components;
+- currency consistency and no implicit FX;
+- ADR-046 monthly anchor/EOM/leap-year behavior;
+- deterministic schedule identity and generation;
+- contract/schedule state does not become a second liability balance;
+- payment/allocation identity references existing Financial Operation / Transaction;
+- partial payment does not rewrite schedule terms or due dates;
+- no direct Account / Transaction / Ledger / Balance mutation by financing calculators;
+- historical and closed-statement immutability;
+- restart-safe idempotency and atomicity after migration gates close.
+
+**Verification status:** This ADR records design requirements. It does not claim that these tests were run in this review.
