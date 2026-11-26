@@ -1,0 +1,15 @@
+﻿name: wafferly_drift_231_probe
+publish_to: none
+description: Isolated Drift 2.31.0 compatibility probe.
+version: 0.0.1
+
+environment:
+  sdk: '>=3.10.7 <4.0.0'
+
+dependencies:
+  drift: 2.31.0
+  sqlite3: 2.9.4
+
+dev_dependencies:
+  drift_dev: 2.31.0
+  build_runner: 2.15.1
