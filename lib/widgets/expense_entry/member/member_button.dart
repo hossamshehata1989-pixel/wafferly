@@ -5,6 +5,7 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/responsive_metrics.dart';
 import '../../../controllers/transaction_entry_controller.dart';
 import '../../../features/members/models/member_model.dart';
+import '../../../l10n/app_localizations.dart';
 import 'member_avatar.dart';
 import '../entry_context_chip.dart';
 import 'member_selector.dart';
@@ -46,10 +47,8 @@ class _MemberButtonState extends State<MemberButton> {
         final members = widget.controller.availableMembers;
         final count = members.length;
 
-        if (member == null) {
-          debugPrint('ERROR: No default member found');
-          return const SizedBox.shrink();
-        }
+        final localizations = AppLocalizations.of(context)!;
+
         return AnimatedScale(
           scale: _pressed ? 0.97 : 1,
           duration: const Duration(milliseconds: 80),
@@ -57,11 +56,17 @@ class _MemberButtonState extends State<MemberButton> {
           child: EntryContextChip(
             key: _anchorKey,
             metrics: widget.metrics,
-            leading: MemberAvatar(member: member, radius: 12),
+            leading: member != null
+                ? MemberAvatar(member: member, radius: 12)
+                : const Icon(
+                    Icons.person_outline_rounded,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
             iconColor: AppColors.primary,
-            label: member.name,
-            trailing: count > 1
-                ? Icon(
+            label: member?.name ?? localizations.notSet,
+            trailing: count > 1 || (member == null && count > 0)
+                ? const Icon(
                     Icons.keyboard_arrow_down_rounded,
                     size: 8,
                     color: AppColors.primary,
@@ -86,9 +91,15 @@ class _MemberButtonState extends State<MemberButton> {
 
     if (!mounted) return;
 
+    final members = widget.controller.availableMembers;
+    if (members.isEmpty) {
+      await _showNoMemberSheet();
+      return;
+    }
+
     await MemberSelector.show(
       context: context,
-      members: widget.controller.availableMembers,
+      members: members,
       selectedMemberId: widget.controller.selectedMemberId,
       onSelected: widget.controller.selectMember,
       anchorKey: _anchorKey,

@@ -14,21 +14,33 @@ class MemberSelector {
   }) async {
     final count = members.length;
 
-    // 1. عضو واحد → لا تفعل شيئًا
-    if (count <= 1) {
+    if (count == 0) {
       return;
     }
 
-    // 2. عضوان → تبديل مباشر (مثل AccountSelector)
+    // A single available member can still be explicitly selected when the
+    // transaction currently has no Actor.
+    if (count == 1) {
+      final onlyMember = members.single;
+      if (selectedMemberId != onlyMember.id) {
+        onSelected(onlyMember.id);
+      }
+      return;
+    }
+
+    // With exactly two members, retain the quick toggle only when there is a
+    // valid current selection. A NULL/stale selection must require an explicit
+    // choice from the picker rather than silently selecting the first member.
     if (count == 2) {
       final currentIndex = members.indexWhere((m) => m.id == selectedMemberId);
-      final nextIndex = currentIndex == 0 ? 1 : 0;
-      final nextMember = members[nextIndex];
-      onSelected(nextMember.id);
-      return;
+      if (currentIndex >= 0) {
+        final nextMember = members[currentIndex == 0 ? 1 : 0];
+        onSelected(nextMember.id);
+        return;
+      }
     }
 
-    // 3. ثلاثة أعضاء أو أكثر → BottomSheet
+    // Three or more members, or no valid current selection → BottomSheet.
     await showMemberPickerSheet(
       context: context,
       members: members,

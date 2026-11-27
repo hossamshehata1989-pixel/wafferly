@@ -90,9 +90,11 @@ class TransactionEntryController extends ChangeNotifier {
       final owner = Hive.box<MemberModel>(
         'members',
       ).values.firstWhere((m) => m.isOwner && !m.isArchived);
-      _selectedMemberId = owner.id;
+      _defaultSessionMemberId = owner.id;
+      _sessionMemberId = owner.id;
     } catch (_) {
-      _selectedMemberId = null;
+      _defaultSessionMemberId = null;
+      _sessionMemberId = null;
     }
   }
 
@@ -181,6 +183,17 @@ class TransactionEntryController extends ChangeNotifier {
   String? _installmentWorkflowId;
   String? _installmentWorkflowSignature;
 
+  // Original/default member for this page session (normally ME).
+  // It is kept separately so switching between Expense and Income can restore it.
+  String? _defaultSessionMemberId;
+  // Member chosen for this page session. It survives entry resets and neutral
+  // Transfer visits, but Expense <-> Income switches restore the default member.
+  String? _sessionMemberId;
+  // Tracks the last Expense/Income tab so a Transfer visit does not erase the
+  // previous tab context, while switching to the other tab restores the default.
+  String _lastMemberEntryTab = TransactionType.expense;
+  // Actor shown while editing an existing transaction. NULL is meaningful and
+  // must not be replaced by the session default when loading historical data.
   String? _selectedMemberId;
   bool _isExceptional = false;
   String? _lastErrorMessage;
@@ -223,7 +236,8 @@ class TransactionEntryController extends ChangeNotifier {
   String get creditCardEntrySourceLabel =>
       _creditCardInstallmentOnly ? 'Installment' : 'Credit Card';
   String get selectedCategoryId => _selectedCategoryId;
-  String? get selectedMemberId => _selectedMemberId;
+  String? get selectedMemberId =>
+      isEditing ? _selectedMemberId : _sessionMemberId;
   String get selectedTransactionType => _selectedTransactionType;
   SaveStatus get saveStatus => _saveStatus;
 
@@ -589,10 +603,15 @@ class TransactionEntryController extends ChangeNotifier {
   }
 
   void selectMember(String memberId) {
-    if (_selectedMemberId == memberId) return;
+    if (selectedMemberId == memberId) return;
 
     _invalidateEntryIdempotencyKey();
-    _selectedMemberId = memberId;
+    // An explicit user choice becomes the active member for the rest of this
+    // page session. While editing, it also updates the transaction being edited.
+    _sessionMemberId = memberId;
+    if (isEditing) {
+      _selectedMemberId = memberId;
+    }
     notifyListeners();
   }
 
@@ -687,20 +706,17 @@ class TransactionEntryController extends ChangeNotifier {
     }
     _selectedTransactionType = type;
     _selectedCategoryId = "";
-    if (type == TransactionType.expense ||
-        type == TransactionType.income ||
-        type == TransactionType.creditCardCharge) {
-      try {
-        final owner = Hive.box<MemberModel>(
-          'members',
-        ).values.firstWhere((m) => m.isOwner && !m.isArchived);
-        _selectedMemberId = owner.id;
-      } catch (_) {
-        _selectedMemberId = null;
+
+    // Expense and Income each start from the original session member when the
+    // user crosses from one entry tab to the other. Transfer is neutral: it
+    // does not clear the choice, and returning to the same entry tab preserves it.
+    if (type == TransactionType.expense || type == TransactionType.income) {
+      if (type != _lastMemberEntryTab) {
+        _sessionMemberId = _defaultSessionMemberId;
       }
-    } else {
-      _selectedMemberId = null;
+      _lastMemberEntryTab = type;
     }
+
     notifyListeners();
   }
 
@@ -717,15 +733,6 @@ class TransactionEntryController extends ChangeNotifier {
     _paymentMethod = tx.paymentMethod;
     _selectedTransactionType = tx.type;
     _selectedMemberId = tx.actorMemberId;
-
-    // Older Credit Card charges may not have actorMemberId persisted.
-    // Keep the Member control visible in Edit by falling back to the owner,
-    // exactly like a normal expense entry.
-    if (_selectedMemberId == null &&
-        (tx.type == TransactionType.expense ||
-            tx.type == TransactionType.creditCardCharge)) {
-      _initializeDefaultMember();
-    }
 
     final categoryId = (tx.subCategoryId?.isNotEmpty == true)
         ? tx.subCategoryId!
@@ -833,7 +840,7 @@ class TransactionEntryController extends ChangeNotifier {
       _selectedDate.isUtc,
       _note.isEmpty ? null : _note,
       isExceptional,
-      _selectedMemberId,
+      selectedMemberId,
     ]);
 
     if (_entryIdempotencyKey == null ||
@@ -863,7 +870,7 @@ class TransactionEntryController extends ChangeNotifier {
       currencyCode,
       _note.isEmpty ? null : _note,
       isExceptional,
-      _selectedMemberId,
+      selectedMemberId,
     ]);
 
     if (_creditCardChargeIdempotencyKey == null ||
@@ -984,7 +991,7 @@ class TransactionEntryController extends ChangeNotifier {
           note: _note.isEmpty ? null : _note,
           paymentMethod: _paymentMethod,
           isExceptional: isExceptional,
-          actorMemberId: _selectedMemberId,
+          actorMemberId: selectedMemberId,
         );
         result = await _transactionService.updateCreditCardCharge(updated);
       } else {
@@ -1009,7 +1016,7 @@ class TransactionEntryController extends ChangeNotifier {
           occurredAt: _selectedDate,
           currencyCode: currencyCode,
           note: _note.isEmpty ? null : _note,
-          actorMemberId: _selectedMemberId,
+          actorMemberId: selectedMemberId,
           idempotencyKey: idempotencyKey,
           isExceptional: isExceptional,
         );
@@ -1041,7 +1048,7 @@ class TransactionEntryController extends ChangeNotifier {
           note: _note.isEmpty ? null : _note,
           paymentMethod: _paymentMethod,
           isExceptional: isExceptional,
-          actorMemberId: _selectedMemberId,
+          actorMemberId: selectedMemberId,
         );
 
         result = await _transactionService.updateExpense(updated);
@@ -1060,7 +1067,7 @@ class TransactionEntryController extends ChangeNotifier {
           occurredAt: _selectedDate,
           note: _note.isEmpty ? null : _note,
           isExceptional: isExceptional,
-          actorMemberId: _selectedMemberId,
+          actorMemberId: selectedMemberId,
           idempotencyKey: idempotencyKey,
         );
       }
@@ -1092,7 +1099,7 @@ class TransactionEntryController extends ChangeNotifier {
           note: _note.isEmpty ? null : _note,
           paymentMethod: _paymentMethod,
           isExceptional: isExceptional,
-          actorMemberId: _selectedMemberId,
+          actorMemberId: selectedMemberId,
         );
 
         result = await _transactionService.updateIncome(updated);
@@ -1111,7 +1118,7 @@ class TransactionEntryController extends ChangeNotifier {
           occurredAt: _selectedDate,
           note: _note.isEmpty ? null : _note,
           isExceptional: isExceptional,
-          actorMemberId: _selectedMemberId,
+          actorMemberId: selectedMemberId,
           idempotencyKey: idempotencyKey,
         );
       }
@@ -1334,7 +1341,7 @@ class TransactionEntryController extends ChangeNotifier {
         occurredAt: _selectedDate,
         currencyCode: card.currency,
         note: _note.isEmpty ? 'Installment purchase' : '$_note • Installment',
-        actorMemberId: _selectedMemberId,
+        actorMemberId: selectedMemberId,
         idempotencyKey: chargeIdempotencyKey,
         isExceptional: isExceptional,
       );
@@ -1422,7 +1429,7 @@ class TransactionEntryController extends ChangeNotifier {
             occurredAt: _selectedDate,
             currencyCode: downPaymentSource.currency,
             note: _note.isEmpty ? 'Down payment' : '$_note • Down payment',
-            actorMemberId: _selectedMemberId,
+            actorMemberId: selectedMemberId,
             idempotencyKey: downPaymentIdempotencyKey,
             isExceptional: isExceptional,
           );
@@ -1434,7 +1441,7 @@ class TransactionEntryController extends ChangeNotifier {
             occurredAt: _selectedDate,
             note: _note.isEmpty ? 'Down payment' : '$_note • Down payment',
             isExceptional: isExceptional,
-            actorMemberId: _selectedMemberId,
+            actorMemberId: selectedMemberId,
             idempotencyKey: downPaymentIdempotencyKey,
           );
         }
@@ -1490,7 +1497,7 @@ class TransactionEntryController extends ChangeNotifier {
       downPaymentAccountId ?? '',
       _selectedDate.toIso8601String(),
       _note,
-      _selectedMemberId ?? '',
+      selectedMemberId ?? '',
       _isExceptional.toString(),
     ].join('|');
   }
@@ -1720,15 +1727,6 @@ class TransactionEntryController extends ChangeNotifier {
       _expensePaymentMode = _creditCardInstallmentOnly
           ? ExpensePaymentMode.installment
           : ExpensePaymentMode.fullPayment;
-    }
-
-    try {
-      final owner = Hive.box<MemberModel>(
-        'members',
-      ).values.firstWhere((m) => m.isOwner && !m.isArchived);
-      _selectedMemberId = owner.id;
-    } catch (_) {
-      _selectedMemberId = null;
     }
 
     notifyListeners();
