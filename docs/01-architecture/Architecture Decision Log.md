@@ -419,3 +419,28 @@ Future versions may include:
 - Smart batching for large numbers of automatic actions.
 
 This ADR defines navigation only. It does not define the execution engine itself.
+---
+
+# Newly Registered Approved ADRs
+
+## ADR-087 — Drift Schema Evolution and Domain Extensibility Policy
+
+**Status:** OWNER-APPROVED
+
+The initial Drift schema is a versioned baseline, not a permanent schema freeze. Post-cutover schema evolution must follow explicit, versioned, deterministic migrations while preserving domain ownership, financial truth, data integrity, and the accepted ADR-075 cutover boundaries.
+
+This ADR does not resolve the separate Supabase versus Local-First authority conflict and does not authorize DDL, code generation, schema changes, migrations, or implementation.
+
+**Reference:** `docs/02-ADR/ADR-087-DRIFT-SCHEMA-EVOLUTION-AND-DOMAIN-EXTENSIBILITY.md`
+
+---
+
+## ADR-088 — Product Scope Baseline V1/V2
+
+**Status:** OWNER-APPROVED
+
+Wafferly Product Scope Baseline V1/V2, Version 1.0 dated 2026-12-04, is the governing reference for product scope, including V1, V2, deferred, and excluded capabilities.
+
+Product-scope approval does not automatically approve technical architecture, Schema, DDL, migrations, code, tests, or financial workflows.
+
+**Reference:** `docs/02-ADR/ADR-088 — Product Scope Baseline V1V2 .md`

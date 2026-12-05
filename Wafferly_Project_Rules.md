@@ -1831,4 +1831,22 @@ Rotating Savings / Saving Circle must not automatically become an active liabili
 Status:
 [APPROVED]
 
+---
+
+## Approved ADR References — ADR-087 and ADR-088
+
+### ADR-087 — Drift Schema Evolution and Domain Extensibility Policy
+
+The initial Drift schema is a versioned baseline, not a permanent freeze. Future schema changes must follow ADR-087 through explicit, versioned migrations while preserving domain ownership, financial truth, data integrity, and the accepted cutover boundaries.
+
+**Reference:** `docs/02-ADR/ADR-087-DRIFT-SCHEMA-EVOLUTION-AND-DOMAIN-EXTENSIBILITY.md`
+
+### ADR-088 — Product Scope Baseline V1/V2
+
+The approved Wafferly Product Scope Baseline V1/V2, Version 1.0, is the governing reference for product scope. Product-scope reviews and proposed changes must follow ADR-088 and its Change Control requirements.
+
+Approval of product scope does not automatically authorize technical design or implementation.
+
+**Reference:** `docs/02-ADR/ADR-088 — Product Scope Baseline V1V2 .md`
+
 END OF RULES
