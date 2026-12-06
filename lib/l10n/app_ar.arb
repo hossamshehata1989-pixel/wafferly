@@ -588,5 +588,15 @@
   "detectsTransactionsAutomatically": "يكتشف العمليات تلقائيًا",
   "matchesExistingTransactions": "يطابق العمليات الموجودة",
   "helpsWithInstallmentDetection": "يساعد في اكتشاف عمليات التقسيط",
-  "comingSoonPro": "قريبًا • PRO"
+  "comingSoonPro": "قريبًا • PRO",
+  "selectInstallmentAccount": "اختر حساب التقسيط",
+  "budgetCurrencyUndefinedNoSpend": "عملة الميزانية غير محددة، لذلك لا يمكن حساب التقدم. لا توجد مصروفات مطابقة خلال الفترات المحددة.",
+  "budgetSpendExcludedSummary": "عملة الميزانية غير محددة. المصروفات المطابقة لفئات وفترات الميزانيات حسب العملة: {amounts}. لا تتم مقارنة هذه المبالغ بحدود الميزانية.",
+  "@budgetSpendExcludedSummary": {
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      }
+    }
+  }
 }

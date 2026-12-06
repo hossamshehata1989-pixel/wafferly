@@ -588,5 +588,15 @@
   "detectsTransactionsAutomatically": "Detects transactions automatically",
   "matchesExistingTransactions": "Matches existing transactions",
   "helpsWithInstallmentDetection": "Helps with installment detection",
-  "comingSoonPro": "COMING SOON • PRO"
+  "comingSoonPro": "COMING SOON • PRO",
+  "selectInstallmentAccount": "Choose Installment Account",
+  "budgetCurrencyUndefinedNoSpend": "Budget currency is not defined, so progress is unavailable. No matching spending was found for the selected periods.",
+  "budgetSpendExcludedSummary": "Budget currency is not defined. Spending matching budget categories and periods, grouped by currency: {amounts}. These amounts are not compared with budget limits.",
+  "@budgetSpendExcludedSummary": {
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      }
+    }
+  }
 }

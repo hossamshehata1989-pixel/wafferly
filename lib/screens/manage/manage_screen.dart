@@ -1,3 +1,5 @@
+import '../../utils/currency_formatter.dart';
+
 import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
@@ -17,6 +19,7 @@ import '../../services/goal_service.dart';
 import '../../services/goal_funding_projection_service.dart';
 
 import '../../services/budget_service.dart';
+import '../../l10n/app_localizations.dart';
 
 import '../../theme/manage_palette.dart';
 
@@ -188,6 +191,12 @@ class _ManageScreenState extends State<ManageScreen> {
                 );
               }
 
+              final l10n = AppLocalizations.of(context)!;
+              final budgetSummaryText = _formatBudgetSpendSummary(
+                data.budgetSpendSummary,
+                l10n,
+              );
+
               return CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(
                   parent: BouncingScrollPhysics(),
@@ -310,9 +319,9 @@ class _ManageScreenState extends State<ManageScreen> {
                               'Set limits and control your spending.',
                           metric: '${data.budgetCount}',
                           metricLabel: 'active',
-                          secondaryMetric: '${data.budgetUsagePercent}%',
+                          secondaryMetric: null,
                           secondaryMetricLabel: null,
-                          secondary: 'average used',
+                          secondary: budgetSummaryText,
                           onTap: null,
                         ),
                         SizedBox(height: ResponsiveMetrics.of(context).h(12)),
@@ -453,30 +462,10 @@ class _ManageDataLoader {
 
     final budgets = budgetService.getAllBudgets();
 
-    final budgetUsagePercent = budgets.isEmpty
-        ? 0
-        : (budgets.fold<double>(
-              0,
-              (sum, budget) {
-                final range = budgetService.getDateRangeForPeriod(
-                  budget.period,
-                  nowForBudgets,
-                );
-
-                final funding = budget.amount;
-                if (funding <= 0) return sum;
-
-                final spent = budgetService.getSpentAmount(
-                  budget.categoryId,
-                  range.start,
-                  range.end,
-                );
-
-                return sum + ((spent / funding) * 100).clamp(0, 100);
-              },
-            ) /
-            budgets.length)
-        .round();
+    final budgetSpendSummary = budgetService.getUnscopedSpendSummary(
+      budgets,
+      nowForBudgets,
+    );
 
     final budgetCount = budgets.length;
 
@@ -501,7 +490,7 @@ class _ManageDataLoader {
       goalCount: activeGoalCount,
       goalProgressTotal: goalProgressTotalMinor,
       budgetCount: budgetCount,
-      budgetUsagePercent: budgetUsagePercent,
+      budgetSpendSummary: budgetSpendSummary,
       reservedAmount: _toMinor(reservedProjection.totalReserved),
       reservationCount: reservedProjection.items.length,
     );
@@ -519,7 +508,7 @@ class _ManageData {
   final int goalCount;
   final int goalProgressTotal;
   final int budgetCount;
-  final int budgetUsagePercent;
+  final BudgetSpendSummary budgetSpendSummary;
   final int reservedAmount;
   final int reservationCount;
 
@@ -534,10 +523,32 @@ class _ManageData {
     required this.goalCount,
     required this.goalProgressTotal,
     required this.budgetCount,
-    required this.budgetUsagePercent,
+    required this.budgetSpendSummary,
     required this.reservedAmount,
     required this.reservationCount,
   });
+}
+
+String _formatBudgetSpendSummary(
+  BudgetSpendSummary summary,
+  AppLocalizations l10n,
+) {
+  if (!summary.hasBudgets) return '';
+  if (summary.excludedSpendByCurrency.isEmpty) {
+    return l10n.budgetCurrencyUndefinedNoSpend;
+  }
+
+  final entries = summary.excludedSpendByCurrency.entries.toList()
+    ..sort((a, b) => a.key.compareTo(b.key));
+  final amounts = entries
+    .map(
+      (entry) => CurrencyFormatter.formatMoney(
+        entry.value,
+        entry.key,
+      ),
+    )
+    .join(' \u00B7 ');
+  return l10n.budgetSpendExcludedSummary(amounts);
 }
 
 class _Header extends StatelessWidget {

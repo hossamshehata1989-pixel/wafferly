@@ -10,12 +10,50 @@ import '../models/enums/budget_period.dart';
 import '../constants/transaction_constants.dart';
 import '../features/analysis/registry/category_registry.dart';
 
+/// Budget has no persisted currency field, so actual spending cannot safely be
+/// compared with a budget limit. Keep actuals grouped by currency and let the
+/// UI localize the explanation. An empty budget list is distinct from a budget
+/// list whose current period has no matching spending.
+final class BudgetSpendSummary {
+  final bool hasBudgets;
+  final Map<String, Money> excludedSpendByCurrency;
+
+  BudgetSpendSummary({
+    required this.hasBudgets,
+    required Map<String, Money> excludedSpendByCurrency,
+  }) : excludedSpendByCurrency = Map.unmodifiable(excludedSpendByCurrency);
+
+  factory BudgetSpendSummary.noBudgets() =>
+      BudgetSpendSummary(hasBudgets: false, excludedSpendByCurrency: const {});
+
+  static BudgetSpendSummary fromTransactions(
+    Iterable<Transaction> transactions,
+  ) {
+    final totals = <String, Money>{};
+    for (final tx in transactions) {
+      if (tx.type != TransactionType.expense &&
+          tx.type != TransactionType.creditCardCharge) {
+        continue;
+      }
+      totals.update(
+        tx.currencyCode,
+        (current) => current + Money.fromDouble(tx.amount),
+        ifAbsent: () => Money.fromDouble(tx.amount),
+      );
+    }
+    return BudgetSpendSummary(
+      hasBudgets: true,
+      excludedSpendByCurrency: totals,
+    );
+  }
+}
+
 class BudgetService {
   static const String _boxName = 'budgets';
 
   BudgetService({TransactionQueryService? transactionQueryService})
-      : _transactionQueryService =
-            transactionQueryService ?? const TransactionQueryService();
+    : _transactionQueryService =
+          transactionQueryService ?? const TransactionQueryService();
 
   final TransactionQueryService _transactionQueryService;
 
@@ -53,51 +91,69 @@ class BudgetService {
   // 📊 Budget Calculations
   // ==========================================
 
-  /// حساب المبلغ المنفق لفئة معينة في نطاق زمني محدد
-  double getSpentAmount(String categoryId, DateTime start, DateTime end) {
-    var spent = Money.zero;
+  /// Reports actual spend by currency without comparing unlike currencies or
+  /// inventing a currency for the current Budget model.
+  BudgetSpendSummary getUnscopedSpendSummary(
+    Iterable<Budget> budgets,
+    DateTime referenceDate,
+  ) {
+    final budgetList = budgets.toList(growable: false);
+    if (budgetList.isEmpty) return BudgetSpendSummary.noBudgets();
 
-    // نهاية اليوم (تشمل اليوم بالكامل)
-    final endOfDay = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
-
-    // الحصول على IDs الفئات الفرعية للفئة الرئيسية
-    final subCategoryIds = CategoryRegistry.getSubCategories(
-      categoryId,
-    ).map((e) => e.id).toSet();
-
-    // Use the effective transaction read model so superseded/invalidated
-    // history does not consume the same budget twice.
+    final applicableTransactions = <Transaction>[];
     for (final tx in _transactionQueryService.getAllTransactions()) {
-      // تخطي المعاملات خارج النطاق الزمني
-      if (tx.date.isBefore(start) || tx.date.isAfter(endOfDay)) {
-        continue;
-      }
-
-      // تخطي المعاملات التي ليست مصروفات
       if (tx.type != TransactionType.expense &&
           tx.type != TransactionType.creditCardCharge) {
         continue;
       }
 
-      // التحقق: الفئة الرئيسية أو فئة فرعية تابعة لها
-      final isMainCategory = tx.categoryId == categoryId;
-      final isSubCategory =
-          tx.subCategoryId != null && subCategoryIds.contains(tx.subCategoryId);
+      for (final budget in budgetList) {
+        final range = getDateRangeForPeriod(budget.period, referenceDate);
+        final endOfDay = DateTime(
+          range.end.year,
+          range.end.month,
+          range.end.day,
+          23,
+          59,
+          59,
+          999,
+        );
+        if (tx.date.isBefore(range.start) || tx.date.isAfter(endOfDay)) {
+          continue;
+        }
 
-      if (!isMainCategory && !isSubCategory) {
-        continue;
+        final subCategoryIds = CategoryRegistry.getSubCategories(
+          budget.categoryId,
+        ).map((category) => category.id).toSet();
+        final matchesCategory =
+            tx.categoryId == budget.categoryId ||
+            (tx.subCategoryId != null &&
+                subCategoryIds.contains(tx.subCategoryId));
+        if (matchesCategory) {
+          applicableTransactions.add(tx);
+          break;
+        }
       }
-
-      // Budget currently has no currencyCode field; mixed-currency budget
-      // support must wait for a currency/base-amount field on Budget.
-      spent = spent + Money.fromDouble(tx.amount);
     }
-
-    return spent.toDouble();
+    return BudgetSpendSummary.fromTransactions(applicableTransactions);
   }
 
-  /// حساب المبلغ المتبقي لفئة معينة في نطاق زمني محدد
-  /// @return null إذا لم توجد ميزانية للفئة، وإلا المبلغ المتبقي (قد يكون سالباً)
+  /// The former scalar API had no currency dimension. Fail explicitly instead
+  /// of silently returning a sum across unlike currencies.
+  @Deprecated(
+    'Use getUnscopedSpendSummary until Budget has an approved currency.',
+  )
+  double getSpentAmount(String categoryId, DateTime start, DateTime end) {
+    throw StateError(
+      'Budget currency is undefined; cross-currency spend cannot be aggregated.',
+    );
+  }
+
+  /// The former remaining-amount API cannot compare spend to a limit until
+  /// Budget has an authoritative currency.
+  @Deprecated(
+    'Budget currency must be defined before computing remaining spend.',
+  )
   double? getRemainingAmount(String categoryId, DateTime start, DateTime end) {
     // البحث عن الميزانية الخاصة بهذه الفئة
     Budget? budget;
@@ -112,9 +168,9 @@ class BudgetService {
     if (budget == null) {
       return null;
     }
-
-    final spent = getSpentAmount(categoryId, start, end);
-    return (Money.fromDouble(budget.amount) - Money.fromDouble(spent)).toDouble();
+    throw StateError(
+      'Budget currency is undefined; remaining spend cannot be compared with its limit.',
+    );
   }
 
   /// الحصول على الميزانية الخاصة بفئة معينة (أول ميزانية تم العثور عليها)
@@ -131,10 +187,14 @@ class BudgetService {
   DateRange getDateRangeForPeriod(BudgetPeriod period, DateTime referenceDate) {
     switch (period) {
       case BudgetPeriod.weekly:
-        final start = referenceDate.subtract(
+        final weekStart = referenceDate.subtract(
           Duration(days: referenceDate.weekday - 1),
         );
+
+        final start = DateTime(weekStart.year, weekStart.month, weekStart.day);
+
         final end = start.add(const Duration(days: 6));
+
         return DateRange(start: start, end: end);
 
       case BudgetPeriod.monthly:
