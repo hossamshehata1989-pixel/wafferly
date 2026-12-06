@@ -14,6 +14,9 @@ import '../liabilities/money_you_owe_screen.dart';
 import '../liabilities/liability_category_screen.dart';
 import '../liabilities/credit_card_account_details_screen.dart';
 import '../liabilities/liability_account_details_screen.dart';
+import '../../manage/financing_providers_screen.dart';
+import '../../manage/financing_provider_details_screen.dart';
+import '../add_financing_provider_screen.dart';
 
 /// Centralized navigation for the Accounts module only.
 ///
@@ -126,10 +129,52 @@ abstract final class AccountsNavigator {
     required BuildContext context,
     required LiabilityCategory category,
   }) {
+    // Installment / BNPL uses the same provider directory as Manage > Debts.
+    if (category == LiabilityCategory.installments) {
+      return showFinancingProviders(context: context);
+    }
+
     return Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => LiabilityCategoryScreen(category: category),
+      ),
+    );
+  }
+
+  /// Opens the shared directory of previously-created financing providers.
+  static Future<void> showFinancingProviders({
+    required BuildContext context,
+  }) {
+    return Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => const FinancingProvidersScreen(),
+      ),
+    );
+  }
+
+  /// Opens the dedicated provider creation form. The form creates only the
+  /// canonical installment Account shell, without a bank link or opening debt.
+  static Future<bool?> showCreateFinancingProvider({
+    required BuildContext context,
+  }) {
+    return Navigator.push<bool>(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => const AddFinancingProviderScreen(),
+      ),
+    );
+  }
+
+  static Future<void> showFinancingProviderDetails({
+    required BuildContext context,
+    required String accountId,
+  }) {
+    return Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => FinancingProviderDetailsScreen(accountId: accountId),
       ),
     );
   }
@@ -174,11 +219,9 @@ abstract final class AccountsNavigator {
     required BuildContext context,
     required String accountId,
   }) {
-    return Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => LiabilityAccountDetailsScreen(accountId: accountId),
-      ),
+    return showFinancingProviderDetails(
+      context: context,
+      accountId: accountId,
     );
   }
 

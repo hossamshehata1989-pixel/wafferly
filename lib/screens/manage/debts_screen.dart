@@ -18,6 +18,7 @@ import '../../theme/debt_palette.dart';
 import '../../theme/responsive_metrics.dart';
 
 import '../accounts/account_details_screen.dart';
+import '../accounts/navigation/accounts_navigator.dart';
 
 class DebtsScreen extends StatefulWidget {
   const DebtsScreen({super.key});
@@ -129,6 +130,8 @@ class _DebtsScreenState extends State<DebtsScreen> {
                       ),
                     );
                   },
+                  onOpenFinancingProviders: () =>
+                      AccountsNavigator.showFinancingProviders(context: context),
                 );
               },
             ),
@@ -144,12 +147,14 @@ class _DashboardCanvas extends StatelessWidget {
   final double availableWidth;
   final double availableHeight;
   final ValueChanged<Account> onOpenAccount;
+  final VoidCallback onOpenFinancingProviders;
 
   const _DashboardCanvas({
     required this.queryService,
     required this.availableWidth,
     required this.availableHeight,
     required this.onOpenAccount,
+    required this.onOpenFinancingProviders,
   });
 
   @override
@@ -189,6 +194,7 @@ class _DashboardCanvas extends StatelessWidget {
             child: _CategoryGrid(
               categories: categories,
               onTap: onOpenAccount,
+              onOpenFinancingProviders: onOpenFinancingProviders,
               compact: compact,
             ),
           ),
@@ -210,6 +216,7 @@ class _DashboardCanvas extends StatelessWidget {
       for (final item in dashboard.categories)
         _DebtCategory(
           title: item.title,
+          type: item.type,
           icon: _iconForType(item.type),
           color: _colorForType(context, item.type),
           risk: _mapRisk(item.risk),
@@ -290,6 +297,7 @@ class _DebtStateTotals {
 
 class _DebtCategory {
   final String title;
+  final String type;
   final IconData icon;
   final Color color;
   final _DebtRisk risk;
@@ -301,6 +309,7 @@ class _DebtCategory {
 
   const _DebtCategory({
     required this.title,
+    required this.type,
     required this.icon,
     required this.color,
     required this.risk,
@@ -771,11 +780,13 @@ class _StateMetric extends StatelessWidget {
 class _CategoryGrid extends StatelessWidget {
   final List<_DebtCategory> categories;
   final ValueChanged<Account> onTap;
+  final VoidCallback onOpenFinancingProviders;
   final bool compact;
 
   const _CategoryGrid({
     required this.categories,
     required this.onTap,
+    required this.onOpenFinancingProviders,
     required this.compact,
   });
 
@@ -804,6 +815,13 @@ class _CategoryGrid extends StatelessWidget {
             return _DebtCard(
               category: category,
               onTap: () {
+                // Installment Companies is a provider directory, not an
+                // account-detail shortcut. Always open the shared directory,
+                // including when no providers have been created yet.
+                if (category.type == 'installment') {
+                  onOpenFinancingProviders();
+                  return;
+                }
                 if (category.accounts.length == 1) {
                   onTap(category.accounts.first);
                 } else if (category.accounts.length > 1) {

@@ -83,30 +83,29 @@ class LiabilityCategoryScreen extends StatelessWidget {
   }
 
   void _add(BuildContext context) {
-    if (category == LiabilityCategory.creditCards) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const CreditCardIntroScreen()),
-      );
-      return;
-    }
-
-    final t = AppLocalizations.of(context)!;
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(t.workflowUnavailableTitle),
-        content: Text(t.workflowUnavailableMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(t.close),
-          ),
-        ],
-      ),
+  if (category == LiabilityCategory.creditCards) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CreditCardIntroScreen()),
     );
+    return;
   }
 
+  final t = AppLocalizations.of(context)!;
+  showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(t.workflowUnavailableTitle),
+      content: Text(t.workflowUnavailableMessage),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: Text(t.close),
+        ),
+      ],
+    ),
+  );
+}
   void _openAccount(BuildContext context, Account account) {
     switch (category) {
       case LiabilityCategory.creditCards:
