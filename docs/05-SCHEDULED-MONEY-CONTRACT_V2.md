@@ -230,3 +230,20 @@ The production path must have direct tests for its lifecycle filtering and occur
 | Missed recurring event | Explicit stacked/collapse policy |
 | Monthly end-of-month | Deterministic next due date |
 | Payment from bank | Correct source metadata |
+
+
+## 16. Presentation Surfaces and Shared Projection
+
+The owner-approved presentation decision (2026-12-02) requires Scheduled Money to be available:
+- as a main section on Dashboard; and
+- contextually within every relevant Manage sub-screen.
+
+Both surfaces consume the same source-domain data and shared projection source. Contextual Manage presentation may filter or focus the shared projection, but it must not create another Commitment, ScheduleRule, ScheduleOccurrence, obligation record, or separate persistence path.
+
+The presentation layer remains derived:
+- each source financial domain owns its own financial rules, instructions, schedules, due-date semantics, occurrences, eligibility, execution and recovery state;
+- Scheduled Money aggregates/projects those records for reading and navigation;
+- a projected/expected item is not an executed Transaction or posted Ledger effect;
+- actual execution remains under the owning domain's policy and FinancialOperationEngine/shared UnitOfWork boundary.
+
+The Dashboard/Manage placement changes presentation access only. It does not move source-domain ownership to Scheduled Money or create a centralized scheduling authority.

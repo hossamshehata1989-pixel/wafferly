@@ -444,3 +444,48 @@ Wafferly Product Scope Baseline V1/V2, Version 1.0 dated 2026-12-04, is the gove
 Product-scope approval does not automatically approve technical architecture, Schema, DDL, migrations, code, tests, or financial workflows.
 
 **Reference:** `docs/02-ADR/ADR-088 — Product Scope Baseline V1V2 .md`
+
+---
+# Owner-Approved Clarifications and Supporting Contract Registrations
+These entries register approved clarifications and supporting contracts without allocating new ADR numbers. They do not replace the referenced ADRs and do not authorize implementation.
+
+## ADR-032 Addendum — Account Lifecycle and Manage Financial Operations Boundary
+
+**Status:** OWNER-APPROVED — IMPLEMENTATION DEFERRED UNTIL HIVE-TO-DRIFT MIGRATION IS COMPLETED AND STABLE  
+**Owner approval confirmed:** 7 December 2026  
+**Reference:** `docs/02-ADR/ADR-032-ADDENDUM-ACCOUNT-LIFECYCLE-AND-MANAGE-OPERATIONS-BOUNDARY-2026-12-06-REV1.md`
+
+Accounts owns creation, supported configuration, and lifecycle of canonical Account targets. Manage owns operational financial workflows performed through those Accounts. For Credit Cards, Accounts owns card creation/configuration/lifecycle; Manage owns purchases/charges, eligible installment conversion, payments/settlement, and operational activity. Workflow-owned concepts such as Loans, Borrowed Money, and Temporary Debt remain within their approved Manage workflows. The addendum does not create a second balance, ledger, or debt engine. Implementation remains deferred until the Hive-to-Drift cutover is completed and stable.
+
+## Owner Clarification — Local-First Now; Possible Future Supabase Transition
+
+**Status:** OWNER-CONFIRMED — 7 December 2026  
+**Related decision:** ADR-075 — Hive to SQLite + Drift Cutover  
+**Interpretation:** Wafferly is Local-first now. SQLite/Drift is intended to become the sole authoritative local store after the approved clean-start cutover. Supabase is a possible future transition/cloud-synchronization option, not the current source of truth and not a required part of the current cutover. Any future adoption requires a separate owner-approved architecture, scope, security, synchronization, conflict, backup, and sequencing decision.
+
+This clarification supersedes older Project Rules wording that described Supabase as the current cloud source of truth. It does not change the accepted ADR-075 no-dual-write/no-fallback boundary.
+
+## Owner Clarification — Scheduled Money Presentation and Ownership
+
+**Status:** OWNER-APPROVED — 2 December 2026  
+**Related documents:** `docs/ARCHITECTURE_FREEZE_SCHEDULED_MONEY_V4.md`, `docs/05-SCHEDULED-MONEY-CONTRACT_V2.md`
+
+Scheduled Money is a unified derived view of expected future financial events and cash flows. It appears as a main section on Dashboard and contextually within every relevant Manage sub-screen. Both presentations use the same underlying source/projection data; contextual views apply filters only and do not create duplicate obligations or separate persistence.
+
+Source financial domains retain ownership of their financial rules, schedules/instructions, occurrences, eligibility, and execution lifecycle. Scheduled Money remains presentation/projection only and does not own financial truth, a ledger, or an execution engine.
+
+## P0-09 — Supporting Approved Atomic Execution and Durable Idempotency Contract
+
+**Status:** OWNER-APPROVED AT DESIGN-CONTRACT LEVEL — CORROBORATED BY SUBSEQUENT PROJECT RECORDS  
+**Date of corroborating project records:** 23 November 2026  
+**Related clarification:** D-13 / P0-10A.1 §8
+
+Subsequent project records P0-10, P0-10 Stage 0/1, P0-10A, P0-10A.1, and P0-12 identify P0-09 as the owner-approved atomic-execution and durable-idempotency contract. The exact direct owner approval message was not present in the inspected source files; no quotation or more precise approval time is invented.
+
+The original `P0-09_ATOMIC_EXECUTION_AND_IDEMPOTENCY_CONTRACT_2026-11-23.md` was not present in the current `feature/drift-cutover` GitHub branch or the supplied `docs(8).zip`. Therefore its original header and §11 could not be edited; this register is the current status reconciliation, not a reconstructed replacement for the missing original artifact.
+
+For the First Drift Slice, the owner-accepted D-13 fingerprint clarification in P0-10A.1 §8 governs: Book is operation identity/authorization scope; Principal Initiator is immutable provenance and is excluded from the fingerprint; Actor is included only when explicitly selected and semantically relevant. Authorization must occur before execution and replay disclosure.
+
+P0-09 approval is a design-contract approval only. It does not close Gate A, Gate B, or Gate C and does not authorize DDL, code generation, runtime wiring, schema promotion, production financial writes, or Hive-to-Drift cutover.
+
+---

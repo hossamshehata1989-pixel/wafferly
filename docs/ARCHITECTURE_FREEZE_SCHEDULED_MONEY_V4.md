@@ -17,7 +17,7 @@ Transactions own actual money movement.
 
 Investments are a separate domain.
 
-Scheduled Money is a Manage section, not a single financial truth domain.
+Scheduled Money is a unified derived view, not a separate financial truth domain. It is surfaced as a main Dashboard section and contextually within relevant Manage sub-screens.
 
 Commitment represents a future financial event.
 
@@ -701,3 +701,15 @@ Ledger proves it.
 
 Status:
 FROZEN
+
+## Owner-Approved Presentation Placement (2026-12-02)
+
+Scheduled Money is available in two presentation contexts:
+1. **Dashboard:** a main section showing the unified cross-domain view of expected future financial events and cash flows.
+2. **Manage:** contextual access within each relevant Manage sub-screen, showing the same underlying source/projection data filtered to the current domain or context.
+
+These are two presentations of the same derived projection. They must not introduce duplicate source records, duplicate schedules, parallel persistence, or another financial authority.
+
+Source financial domains retain ownership of their own rules, instructions, schedules, due-date semantics, occurrences, eligibility, execution state, and recovery lifecycle. Scheduled Money discovers/projects those source-owned events and does not create or execute them by display alone.
+
+This owner clarification supersedes any Manage-only navigation reading in this freeze. The no-second-ledger, Commitment/Transaction distinction, and domain ownership boundaries remain unchanged.

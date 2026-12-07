@@ -1,161 +1,8 @@
-Today 4:11 PM
-Pasted markdown(20260904-172654).md
-File
-بص يا صديقي انا غيرت شوية حاجات في الملف سيبهم متغيرهمش وضيف عليهم اننا عايزين نشيل الكونتينر اللي بيحوي كلمة must او need , او want ونكبر الكلام 
-ممكن تقولي اعملها ازاي 
-وقولي رايك في النتيجه اللي عملتها بكل حياديه
-هو احنا لو غيرنا اللون بدل ما الثيم غامق خليناه فاتح هيظهر بالمنظر دا ؟
-Wafferly_Project_Rules.md(1).txt
-Document
-طيب دا كان موجود في root المروع 
+# Wafferly Project Rules
 
-أكيد. لو قصدك كود التعديلات اللي هنضيفها في Wafferly_Project_Rules.md، أقدر أطلع لك الجزء الجاهز للنسخ مباشرة.
-
-راجع الصوره دي وكل دول في سكوبنا 
-
-أيوه، راجعت الصورة بالكامل، وكده الصورة دي بتقفل موضوع الـ Scope بشكل واضح. هنعتبر كل ما هو موجود فيها داخل Scope المشروع وقبل الـ Launch، مش Future Scope.
-
-✅ تم تثبيته كـ In Scope
-Financial Core — ADR-001 → ADR-007
-Financial Domain Foundation
-Canonical Financial Draft
-Understanding Workflow Model
-Financial Operation Execution Engine
-Financial Accounting Model
-Balance Derivation Engine
-Planning Layer
-Goals
-Allocations
-Funding Strategies
-علاقتها بالحسابات والأرصدة
-Pre-Launch Domains — ADR-008 → ADR-013+
-Scheduled Financial Actions
-العمليات المجدولة
-التنفيذ التلقائي
-recurring financial actions
-Financial Projection
-توقع الأرصدة المستقبلية
-Cash-flow projection
-السيناريوهات والتحليل المستقبلي
-Investment Domain
-Gold
-Precious Metals
-Stocks
-Holdings
-Buy/Sell
-Valuation
-Profit/Loss
-Market Prices
-Debt Domain
-Loans
-Borrowing
-Repayments
-Schedules
-Interest
-Settlements
-Multi-Currency
-Base Currency
-Transaction Currency
-Exchange Rates
-Currency Conversion
-FX Gain/Loss
-وإدارة أسعار الصرف
-Additional Capabilities
-Imports
-Sync
-Categorization
-Budgets
-Analytics
-Reports
-Notifications
-Integrations
-Security
-🔐 والـ Cross-Cutting Architecture دي كمان Scope أساسي
-Security & Permissions
-Audit & Traceability
-Data Integrity
-Idempotency & Consistency
-Observability & Monitoring
-Performance & Scalability
-وكمان من اتفاقاتنا السابقة
-
-هنعتبر ضمن الـ Scope كذلك:
-
-SMS
-Prediction
-Voice Typing
-Engines المطلوبة لكل Domain
-Live FX / Exchange Rates
-Live Stock Prices
-Live Gold / Precious Metals Prices
-Supabase
-Authentication
-RLS
-Encryption / Secure Storage
-Offline-first + Sync
-Premium / Paid Features
-Multi-device readiness
-
-والأهم: مش هنحط أي واحد من دول تحت "Future Scope" بالغلط.
-
-الصورة فعليًا بتوضح إن المشروع المستهدف هو:
-
-نظام مالي شخصي متكامل، قابل للتوسع، دقيق، ومبني على Financial Core قوي، وليس مجرد Expense Tracker.
-
-وبالتالي من هنا ورايح لما نراجع Wafferly_Project_Rules.md، هنستخدم الـ ADR-001 → ADR-013+ الموجودين في الصورة كـ Scope مرجعي، وأي Rule تتعارض معاهم تتعدل بدل ما نعتبر الميزة Future.
-
-ملاحظة مهمة: الـ ADR-013+ عبارة عن مظلة للـ Additional Capabilities، فمش هفسرها على إنها "أي Feature ممكنة في المستقبل"؛ هنلتزم بالمذكور في الصورة وما اتفقنا عليه تحديدًا.
-
-ولو هنكمل تعديل ملف الـ Rules، فالأصح دلوقتي إني أدمج الـ ADRs دي رسميًا داخل الـ Master Rules File وأعمل consistency check كامل بدل ما نضيف Rules متفرقة كل مرة.
-
-اكتب الكود كامل 
-
-تمام. ده الـ Wafferly_Project_Rules.md كامل بعد التحديث، ودمجت فيه الـ ADR-001 → ADR-013+ وكل الـ Scope اللي اتفقنا عليه، بما فيه:
-
-Scheduled Financial Actions
-Financial Projection
-Investments
-Gold / Precious Metals / Stocks
-Debt
-Multi-Currency
-Live FX / Exchange Rates
-Live Market Prices
-SMS
-Prediction
-Voice Typing
-Engines المطلوبة
-Supabase
-Authentication / RLS / Security
-Offline + Sync
-Premium
-Audit / Traceability
-Data Integrity
-Idempotency
-Observability
-Performance / Scalability
-
-وكمان راجعت الملف بعد التعديل:
-
-66 Rule
-الترقيم من 1 → 66 بدون فجوات
-لا يوجد Duplicate Rules
-مفيش تعارض في الـ Scope بالنسبة للحاجات اللي ثبتنا إنها Pre-Launch.
-الملف الكامل
-
-تحميل Wafferly_Project_Rules.md
-
-وده هو نفس ملف الـ Master Rules، مش ملف جديد منفصل.
-
-Wafferly_Project_Rules.md
-Document
-
-Library
-/
-Wafferly_Project_Rules.md
-Wafferly Project Rules
 
 Last Updated:
-Financial Engine + Transactions Stabilization Phase
+7 December 2026 — Local-First / Drift Cutover Governance Alignment
 
 FINANCIAL ENGINE RULES
 Rule 1: Ledger Is Part of Financial Engine
@@ -683,13 +530,7 @@ Rule 24: Money Representation Decision
 
 The current project-wide double representation is NOT the final representation for the pre-launch financial architecture.
 
-Before implementing or freezing the Supabase schema for:
-
-Multi-currency
-Investment assets
-Live market-price valuation
-
-the project shall migrate its financial/domain money calculations to a precise decimal representation.
+Before production implementation of the approved Multi-Currency and Investments capabilities, including investment assets and live market-price valuation, the project shall migrate its financial/domain money calculations to a precise decimal representation. This is a project-wide requirement for the local financial architecture and is not conditional on Supabase or any future cloud phase.
 
 Approved Direction
 Use Decimal for financial calculations and persisted monetary values where exact decimal arithmetic is required.
@@ -708,7 +549,7 @@ Define the Decimal representation and serialization format.
 Migrate the affected financial core consistently.
 Add/update financial integrity and regression tests.
 Verify existing balances, transactions, ledger entries, goals, budgets, allocations, and commitments.
-Only then freeze the corresponding Supabase schema.
+Only after the project-wide Decimal migration is completed may any corresponding future cloud schema be frozen, and only if that cloud phase is separately selected and approved.
 
 Until this migration is completed, existing double code must be treated as legacy/current implementation, not as the final financial storage contract.
 
@@ -732,123 +573,88 @@ Storage representation
 Exchange rates and investment prices must not be calculated or persisted as binary floating-point values when exact decimal representation is required.
 
 SUPABASE / FUTURE BACKEND ARCHITECTURE
-Rule 26: Supabase Is In Scope Now
+Rule 26: Supabase Is a Possible Future Cloud Capability
 
-Supabase is an active implementation phase of Wafferly, not merely a future capability.
+Supabase is a possible future cloud and synchronization option for Wafferly. It is not the current local financial source of truth, and this Rule does not require or authorize a present Supabase deployment.
 
-The migration must be deliberate and layered. Existing financial/domain logic must not be rewritten simply because persistence is moving to Supabase.
+The current approved direction is Local-first:
+- complete the local SQLite/Drift persistence and financial-execution boundary first;
+- local financial operations must not require network access;
+- any future Supabase adoption requires a separate design, scope, security, sync/conflict, backup, and owner-approval decision.
 
-Current direction:
-
-UI
-↓
-Controllers / ViewModels
-↓
-Services / Use Cases
-↓
-Repositories
-↓
-Supabase
-
-Hive remains part of the local/offline strategy where applicable.
+Supabase must not independently author, overwrite, or compete with local financial truth. Any future synchronization must occur through an approved post-commit, recoverable boundary and must not become an unrepeatable side effect inside the local SQLite transaction.
 
 Status:
 [APPROVED]
 
-Rule 27: Supabase Cloud Source of Truth
+Rule 27: Drift / SQLite Is the Local Financial Source of Truth After Cutover
 
-For cloud-backed data:
+Before the approved cutover, Hive remains the current implementation's legacy local store. This describes the existing implementation, not the target architecture.
 
-Supabase
+At the approved pre-release clean-start cutover, SQLite through Drift becomes the sole authoritative local persistence layer for financial and application state in scope.
+
+After cutover:
+
+Drift / SQLite
 ↓
-Cloud Source of Truth
+Authoritative Local Financial and Application State
 
-Hive
+Optional future cloud services
 ↓
-Local Offline Cache
+Separate post-commit synchronization only, after an explicit owner-approved future phase
 
-Hive must not become a second independent financial source of truth.
-
-Local/offline writes must be synchronized through the approved sync architecture rather than creating a competing financial truth.
+The app must open its local database, read local data, and execute supported local financial operations when cloud services are unavailable. No Hive/Drift dual-write and no automatic Hive fallback are permitted after Drift has accepted authoritative writes. Any later cloud synchronization must preserve stable identity, idempotency, auditability, and an approved conflict/reconciliation policy.
 
 Status:
 [APPROVED]
 
-Rule 28: Repository Abstraction
+Rule 28: Repository Abstraction and Local Persistence
 
-The intended storage architecture is:
+The storage architecture is:
 
-Service
+Service / Use Case
 ↓
 Repository
 ↓
 Data Source
 
-The Repository must isolate business/domain code from the underlying persistence technology.
+The Repository isolates business/domain logic from the underlying persistence technology.
 
-Future implementations may include:
+Current and target local data-source direction:
+- Hive: legacy/current implementation only until the approved Drift cutover.
+- Drift / SQLite: sole authoritative local data source after the approved cutover.
+- Supabase: possible future cloud synchronization data source only if separately designed and approved.
 
-Hive data source
-Supabase data source
-
-The UI must not change merely because the underlying persistence technology changes.
-
-Status:
-[APPROVED]
-
-Rule 29: Supabase Schema Must Follow Domain Ownership
-
-Supabase tables must be designed from the approved domain model.
-
-Do not create tables merely by copying Flutter classes one-to-one without reviewing:
-
-Ownership
-Relationships
-Lifecycle
-Referential integrity
-IDs
-Audit fields
-Soft deletion/archive behavior
-Financial history
-Projection vs source-of-truth data
+The UI must not change merely because the local persistence implementation changes.
 
 Status:
 [APPROVED]
 
-Rule 30: Supabase Migration Is a Separate Phase
+Rule 29: Any Future Supabase Schema Must Follow Domain Ownership
 
-Before creating the production Supabase schema:
+This Rule applies only if Supabase is separately selected and approved as a future cloud capability.
 
-Review all domain models.
-Review all repositories/services.
-Review entity relationships.
-Decide the final money representation.
-Define user ownership.
-Define authentication.
-Define RLS policies.
-Define sync strategy.
-Define conflict resolution.
-Define migration/backup strategy.
-
-Do not freeze the database schema before these decisions.
+Any future Supabase tables must be designed from the approved domain model. Do not copy Flutter classes one-to-one without reviewing ownership, relationships, lifecycle, referential integrity, IDs, audit fields, archive behavior, financial history, and projection versus source-of-truth data.
 
 Status:
 [APPROVED]
 
-AUTHENTICATION / IDENTITY RULES
-Rule 31: User Ownership
+Rule 30: Supabase Adoption Is a Separate Future Phase
 
-Cloud data must be associated with an authenticated user.
+Supabase adoption is not part of the current local Hive-to-Drift cutover.
 
-Conceptually:
+Before any future production Supabase deployment, obtain a separate owner-approved decision covering domain models, repositories, exact money representation, user ownership, authentication, RLS, sync, conflict resolution, migration, backup, restore, and security.
 
-User
-↓
-user_id
-↓
-Accounts / Transactions / Goals / Budgets / Allocations / Commitments
+Do not freeze or deploy a Supabase schema before those decisions are complete.
 
-Every cloud-owned entity must have a clearly defined ownership rule.
+Status:
+[APPROVED]
+
+Rule 31: Cloud User Ownership (Conditional)
+
+If a future cloud-backed data service is adopted, every cloud-owned entity must have an explicit authenticated-user and Book ownership rule.
+
+This conditional cloud rule does not change the current local-first Book/Principal authority model or require cloud ownership metadata for local financial execution.
 
 Status:
 [APPROVED]
@@ -857,33 +663,22 @@ Rule 32: Authentication
 
 Authentication is IN SCOPE before launch.
 
-The approved initial authentication strategy is:
+The authentication provider must follow the separately approved authentication decision. Supabase Auth is not implied or required merely because Supabase remains a possible future cloud option.
 
-Supabase Auth
-↓
-Email
-↓
-Password
+Authentication concerns must not leak into financial-domain logic.
 
-Additional authentication providers may be added later if explicitly approved.
-
-Authentication implementation must not leak authentication concerns into financial-domain logic.
+Additional authentication providers require explicit approval.
 
 Status:
 [APPROVED]
 
-SECURITY RULES
-Rule 33: Row Level Security
+Rule 33: Row Level Security (Conditional on Supabase)
 
-Supabase RLS MUST be enabled for user-owned financial data.
+Supabase RLS is mandatory for user-owned financial data only if Supabase is selected and deployed in a separately approved future phase.
 
-The security model must enforce:
+When enabled, the security model must enforce authenticated-user and Book-level access at the server boundary. The application UI must never be the only security boundary.
 
-User A
-↓
-User A data only
-
-The application UI must never be the only security boundary.
+This Rule does not require a current Supabase/RLS deployment for the Local-first cutover.
 
 Status:
 [APPROVED]
@@ -917,97 +712,74 @@ Hive encryption and secure storage are separate concerns and must not be treated
 Status:
 [APPROVED]
 
-Rule 36: Transport Security
+Rule 36: Cloud Transport Security (When Cloud Is Enabled)
 
-Cloud communication must use secure transport.
+Any future cloud communication carrying financial or user data must use secure transport.
 
 Do not introduce insecure HTTP communication for financial/user data.
 
 Status:
 [APPROVED]
 
-OFFLINE / SYNC RULES
-Rule 37: Offline-First Direction
+Rule 37: Local-First and Offline-First Persistence
 
-The application should be designed to remain useful when connectivity is unavailable.
+The application must remain useful and financially correct without connectivity.
 
-Conceptual flow:
+Before cutover, Hive is the current legacy local persistence implementation. After the approved cutover, Drift / SQLite is the sole authoritative local data store.
+
+Local flow:
 
 UI
 ↓
-Services
+Services / Use Cases
 ↓
-Repository
+Repositories
 ↓
-Local Cache
+Drift / SQLite
 
-When online:
+A local financial operation must complete against the local transaction boundary without requiring a network connection.
 
-Local State
-↓
-Sync
-↓
-Supabase
+Optional cloud synchronization, if adopted in a separately approved future phase, is post-commit and recoverable. It must never turn Drift into a cache or make a remote service the local financial source of truth.
 
 Status:
 [APPROVED]
 
-Rule 38: Sync Must Not Duplicate Financial Logic
+Rule 38: Future Synchronization Must Not Duplicate Financial Logic
 
-Synchronization is a data consistency mechanism.
+This Rule applies only if synchronization is adopted in a separately approved future phase.
 
-It must NOT become a second Financial Engine.
-
-The Financial Engine remains responsible for financial meaning/calculation.
-
-Sync is responsible for moving and reconciling persisted state.
+Synchronization is a data-consistency/delivery mechanism, not a second Financial Engine. FinancialOperationEngine remains responsible for financial meaning and execution. Sync only transports and reconciles committed state under an approved protocol.
 
 Status:
 [APPROVED]
 
-Rule 39: Conflict Resolution
+Rule 39: Future Multi-Device Conflict Resolution
 
-Before production multi-device synchronization, a formal conflict-resolution policy must be defined.
-
-The policy must specify:
-
-Which fields are mutable
-Last-write behavior where appropriate
-Operation ordering
-Delete/archive conflicts
-Transaction conflicts
-Allocation conflicts
-Goal lifecycle conflicts
-Retry behavior
-Idempotency
+Before enabling production multi-device synchronization, define a formal conflict-resolution policy covering mutable fields, operation ordering, deletion/archive conflicts, transaction conflicts, allocation conflicts, Goal lifecycle conflicts, retry behavior, and idempotency.
 
 Do not implement arbitrary conflict behavior.
 
-Status:
-[APPROVED]
-
-Rule 40: Sync Queue
-
-If a local operation is queued for later synchronization, it must have enough information to:
-
-Identify the operation
-Identify the affected entity
-Preserve ordering where required
-Retry safely
-Avoid duplicate execution
-Record failure state
-
-Do not create a generic SyncManager without first verifying the required behavior and architecture.
+This is a future cloud/synchronization gate, not a requirement to enable multi-device sync for the current Local-first cutover.
 
 Status:
 [APPROVED]
 
-BACKUP / RESTORE RULES
-Rule 41: Cloud Backup
+Rule 40: Future Synchronization Queue
 
-When cloud synchronization is implemented, cloud persistence should provide recovery from device loss.
+If a future approved cloud-synchronization phase uses a local outbox/queue, each item must preserve stable operation identity, affected entity, ordering where required, safe retry, duplicate prevention, and failure state.
 
-Backup and synchronization are related but are not identical concepts.
+Do not create a generic SyncManager without first verifying the required behavior and approved architecture.
+
+Status:
+[APPROVED]
+
+Rule 41: Future Cloud Backup (If Cloud Is Adopted)
+
+If cloud persistence or cloud synchronization is adopted in a separately approved future phase, its backup/recovery design must be defined and validated.
+
+Backup and synchronization are related but not identical concepts.
+
+The current Local-first release/cutover must also have a separately approved local backup/restore and recovery strategy; cloud backup is not a prerequisite for the Drift cutover.
 
 Status:
 [APPROVED]
@@ -1081,18 +853,15 @@ Status:
 [APPROVED]
 
 MULTI-DEVICE RULES
-Rule 46: Multi-Device Readiness
+Rule 46: Future Multi-Device Readiness
 
-The architecture should allow one authenticated user to access the same cloud-backed financial data from multiple devices.
+The architecture should avoid blocking a possible future multi-device capability, but implementing multi-device access or cloud synchronization is not a current launch requirement.
 
-This does NOT require implementing multi-device support now.
-
-Current architecture must simply avoid decisions that make it impossible later.
+Any future multi-device phase must follow a separate owner-approved cloud, identity, sync, conflict, security, and recovery design.
 
 Status:
 [APPROVED]
 
-UI / THEME / RESPONSIVE RULES
 Rule 47: Current Theme Priority
 
 Current priority:
@@ -1387,9 +1156,10 @@ Status:
 CURRENT / FUTURE SCOPE RULES
 Rule 53: Current Scope vs Future Scope
 
-The following are IN SCOPE before launch and must be implemented as real product capabilities, subject to phased implementation and the dependency order defined by the architecture:
+The following are IN SCOPE before launch and must be implemented as real product capabilities, subject to the approved product baseline, phased implementation, and dependency order defined by the architecture.
 
 Current / Pre-Launch Scope
+
 Financial Core / ADR-001 → ADR-007
 Financial Domain Foundation
 Canonical Financial Draft
@@ -1398,65 +1168,77 @@ Financial Operation Execution Engine
 Financial Accounting Model
 Balance Derivation Engine
 Planning Layer (Goals, Allocations, Funding Strategies)
-Financial Expansion / ADR-008 → ADR-013+
+
+Financial Expansion / ADR-008 → ADR-013+:
 Scheduled Financial Actions
 Financial Projection
+
 Investment Domain:
 Gold
-Precious metals
+Silver and other approved precious metals
 Stocks
+Funds and NAV tracking
+T-bills / Bonds
+Certificates / Deposits
+Direct Real Estate
+Rentals
+Off-plan property advances
+Property Financing
+Shared Expenses / Capitalization
+REITs
+Permitted Other Investments
 Holdings / positions
-Buy / sell
-Valuation
-Profit / loss
-Live/current market prices
+Approved buy / sell / settlement workflows
+Valuation and profit/loss according to the Product Scope Baseline
+
 Debt Domain:
 Loans
-Borrowing
-Repayments
-Schedules
-Interest where supported
-Settlements
+BNPL
 Credit Cards
-Reusable Installment Facilities
-Single Installment Plans
 Borrowed Money
 Temporary Debt
-Rotating Savings / Saving Circle lifecycle after actual receipt confirmation
+Rotating Savings / Saving Circle liability only after actual receipt
+Approved financing and installment workflows
+
 Multi-Currency:
 Base currency
 Transaction currencies
 Exchange rates
 Currency conversion
 FX gain/loss where applicable
-SMS input/integration
+
+Other approved capabilities:
+SMS input/integration where supported by the approved product design
 Prediction / forecasting
-Voice Typing / voice-assisted input
-Imports
-Synchronization
+Voice Typing / voice-assisted financial input
+Imports where classified as V1 by the Product Scope Baseline
 Categorization
 Budgets
 Analytics
 Reports
 Notifications
-Integrations
+Approved integrations
 Security and permissions
 Authentication
-Supabase cloud persistence
-RLS and cloud security controls
-Offline/local cache and synchronization
+Offline-first local persistence and financial operation without network access
 Premium/paid-feature foundation
-Multi-device readiness
-Cross-Cutting Requirements
-Security & Permissions
 Audit & Traceability
 Data Integrity
 Idempotency & Consistency
 Observability & Monitoring
 Performance & Scalability
-Explicit Future / Out of Scope Unless Promoted
 
-The following remain OUT OF SCOPE unless explicitly promoted by a later approved rule:
+Possible Future / Optional Cloud Phase — Not a Current Pre-Launch Cutover Requirement:
+Supabase cloud persistence or synchronization
+RLS and Supabase-specific cloud security controls, if Supabase is selected
+Cloud backup and remote restore
+Multi-device cloud synchronization
+Supabase Auth as a provider option, if separately selected
+Any future cloud conflict/reconciliation protocol
+
+The future cloud list is not an exclusion forever. It requires a separate architecture, product-scope, security, and owner-approval decision. It must not be treated as part of the current Local-first Hive-to-Drift cutover.
+
+Explicit Future / Out of Scope Unless Promoted
 
 Bank integrations
 Collaboration / shared finances
@@ -1466,12 +1248,16 @@ Other speculative capabilities not explicitly approved
 
 Do not implement an OUT-OF-SCOPE capability merely because it appears in the architecture.
 
-Do not treat an IN-SCOPE capability as future merely because an older rule or document described it as future.
+Do not treat an IN-SCOPE capability as future merely because an older rule or document described it as future. Equally, do not treat a possible future cloud option as a mandatory initial-release capability without an owner-approved decision.
 
 Status:
 [APPROVED]
 
-CROSS-CUTTING CHANGE POLICY
+
+Product Scope Authority Note:
+
+This Rules file provides the broad approved project capability inventory. It does not override the approved Wafferly Product Scope Baseline V1/V2, Version 1.0 dated 2026-12-04, adopted by ADR-088. Where the Product Scope Baseline classifies a capability as V2, Conditional V1, or Excluded, that classification governs its release timing and activation. In particular, PDF/Excel/CSV statement imports, broker/bank integrations, real-time pricing, advanced TWR/XIRR and benchmark comparisons, fund look-through, and complex rental/property-management automation remain V2 or conditional exactly as defined by the Product Scope Baseline. A generic in-scope mention in this Rules file must not promote them to V1 or require them for the initial Local-first cutover. Manual V1 behavior and explicit warnings must still be provided where the Product Scope Baseline requires them.
+
 Rule 54: Plan Before Big Cross-Cutting Features
 
 Before implementing a project-wide feature such as:
@@ -1744,10 +1530,10 @@ Every important concept must have one authoritative owner.
 Examples:
 
 Transaction
-→ actual financial movement
+→ actual financial event and provenance
 
-Ledger
-→ accounting entries derived from transactions
+Posted Ledger Entries
+→ authoritative account-balance calculation after the approved Drift cutover
 
 Goal
 → goal purpose/lifecycle
@@ -1762,7 +1548,7 @@ Commitment
 → future financial event
 
 Projection
-→ calculated view of current state
+→ calculated, rebuildable view of current state
 
 Liability Account
 → current debt financial position
@@ -1770,11 +1556,17 @@ Liability Account
 Manage
 → debt workflow / operational UX
 
-Supabase
-→ cloud persistence source of truth (current)
-
 Hive
-→ local cache/offline persistence
+→ current legacy local persistence before the Drift cutover only
+
+Drift / SQLite
+→ authoritative local persistence after the approved cutover
+
+Supabase
+→ optional cloud synchronization target; not a competing local financial source of truth
+
+Sync Engine
+→ controlled post-commit synchronization and reconciliation boundary
 
 UI
 → presentation only
@@ -1831,13 +1623,15 @@ Rotating Savings / Saving Circle must not automatically become an active liabili
 Status:
 [APPROVED]
 
+END OF RULES
+
 ---
 
 ## Approved ADR References — ADR-087 and ADR-088
 
 ### ADR-087 — Drift Schema Evolution and Domain Extensibility Policy
 
-The initial Drift schema is a versioned baseline, not a permanent freeze. Future schema changes must follow ADR-087 through explicit, versioned migrations while preserving domain ownership, financial truth, data integrity, and the accepted cutover boundaries.
+The initial Drift schema is a versioned baseline, not a permanent freeze. Future schema changes must follow ADR-087 through explicit, versioned migrations while preserving domain ownership, financial truth, data integrity, and the accepted ADR-075 cutover boundaries.
 
 **Reference:** `docs/02-ADR/ADR-087-DRIFT-SCHEMA-EVOLUTION-AND-DOMAIN-EXTENSIBILITY.md`
 
