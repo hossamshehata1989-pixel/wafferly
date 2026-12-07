@@ -141,6 +141,10 @@ Examples:
 * Goals
 * Budgets
 * Investments
+* Financing / Loans and Installments
+* Credit Card statement/payment schedules
+* Rental / Real Estate contractual schedules
+* ROSCA / Saving Circle events where approved
 * Future Financial Features
 
 Every domain remains the owner of its own business rules.
@@ -157,6 +161,10 @@ Examples:
 * Goal Action Provider
 * Budget Action Provider
 * Investment Action Provider
+* Financing / Loan Action Provider
+* Credit Card Action Provider
+* Rental / Real Estate Action Provider
+* ROSCA Action Provider where applicable
 
 The Financial Action Engine never understands domain-specific rules.
 
@@ -172,9 +180,9 @@ Possible states include:
 * Upcoming
 * Overdue
 
-Schedule Evaluator owns scheduling logic.
+Schedule Evaluator owns shared temporal evaluation only (for example, calculating whether a source-owned occurrence is upcoming, due, or overdue).
 
-No provider should duplicate scheduling rules.
+The source domain owns recurrence/instruction terms, due-date policy, eligibility, occurrence lifecycle, settlement meaning, and execution/recovery rules. A provider consumes the source domain's authoritative data and must not duplicate or centralize those rules.
 
 ---
 
@@ -336,3 +344,10 @@ Every responsibility belongs to exactly one layer.
 Status:
 
 APPROVED
+
+
+## Owner-Approved Dashboard and Manage Presentation
+
+Scheduled Money is presented as a main Dashboard section and contextually inside relevant Manage sub-screens. Both use the same shared projection/source data; contextual views filter the projection only.
+
+The source-domain provider exposes its own eligible scheduled events to the unified action/projection layer. The action layer remains a derived discovery and presentation boundary and does not own domain schedules or financial effects.
