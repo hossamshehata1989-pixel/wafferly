@@ -530,13 +530,7 @@ Rule 24: Money Representation Decision
 
 The current project-wide double representation is NOT the final representation for the pre-launch financial architecture.
 
-Before implementing or freezing any optional future Supabase schema, if Supabase is selected in a separately approved phase, for:
-
-Multi-currency
-Investment assets
-Live market-price valuation
-
-the project shall migrate its financial/domain money calculations to a precise decimal representation.
+Before production implementation of the approved Multi-Currency and Investments capabilities, including investment assets and live market-price valuation, the project shall migrate its financial/domain money calculations to a precise decimal representation. This is a project-wide requirement for the local financial architecture and is not conditional on Supabase or any future cloud phase.
 
 Approved Direction
 Use Decimal for financial calculations and persisted monetary values where exact decimal arithmetic is required.
@@ -555,7 +549,7 @@ Define the Decimal representation and serialization format.
 Migrate the affected financial core consistently.
 Add/update financial integrity and regression tests.
 Verify existing balances, transactions, ledger entries, goals, budgets, allocations, and commitments.
-Only then freeze the corresponding cloud schema, if that future Supabase phase is separately selected and approved.
+Only after the project-wide Decimal migration is completed may any corresponding future cloud schema be frozen, and only if that cloud phase is separately selected and approved.
 
 Until this migration is completed, existing double code must be treated as legacy/current implementation, not as the final financial storage contract.
 
