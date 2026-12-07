@@ -75,17 +75,17 @@ Examples:
 
 # Domain Position
 
-Architecture:
+Commitments owns genuinely generic future financial expectations and reusable recurrence instructions that belong to the Commitments domain (for example, bills, subscriptions, rent, and salary).
 
-Recurring Engine
-↓
-Commitments
-↓
-Forecasting
+Specialized source domains retain ownership of their own financial instructions, schedules, due-date policies, occurrences, eligibility, and lifecycle:
+- Financing / Loans owns loan and installment schedules.
+- Credit Cards own statement and payment-cycle rules.
+- Rental / Real Estate owns lease/rent schedules where those are part of the source contract.
+- Other product domains own their own scheduled financial instructions.
 
-Commitments are generated and managed through Recurring Rules.
+Scheduled Money and Scheduled Actions may project these source-owned events into a unified view. A projection or read-side Commitment reference does not transfer schedule ownership or create a duplicate obligation.
 
----
+Commitments are inputs to Forecasting alongside other source domains; they are not the universal owner of every future financial event.
 
 # Commitment Types
 
@@ -132,23 +132,19 @@ Examples:
 
 ## Loan Payments
 
-Expected future loan installments.
+Expected future loan installments are owned by the relevant Loan / Financing source domain and its contract/schedule.
 
-The liability already exists.
+Scheduled Money or a financial-action provider may display a derived payment expectation, but the loan schedule, installment identity, due-date policy, and lifecycle remain Financing-owned. A generic Commitment must not duplicate or replace that source record.
 
-The payment schedule belongs here.
-
----
+The current liability position remains in the authoritative Liability Account / Ledger.
 
 ## Installment Payments
 
-Expected future installment payments.
+Expected future installment payments are owned by the relevant Financing / Installment source domain and its contract/schedule.
 
-The remaining debt belongs to Liabilities.
+A shared Scheduled Money view may project the expected payment and apply a contextual filter, but it does not own or duplicate the financing schedule or installment lifecycle.
 
-The payment schedule belongs to Commitments.
-
----
+The remaining debt belongs to the authoritative Liability Account / Ledger; the financing contract and allocation policy remain owned by the Financing domain.
 
 # Commitment Ownership Rule
 
@@ -395,7 +391,7 @@ Commitments are not liabilities.
 
 Commitments do not own money.
 
-Commitments are primary inputs for Forecasting.
+Commitments are inputs to Forecasting for genuinely generic future events; specialized source-domain schedules are read from their owning domains.
 
 Status:
 
