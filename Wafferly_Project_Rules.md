@@ -1259,6 +1259,11 @@ Do not treat an IN-SCOPE capability as future merely because an older rule or do
 Status:
 [APPROVED]
 
+
+Product Scope Authority Note:
+
+This Rules file provides the broad approved project capability inventory. It does not override the approved Wafferly Product Scope Baseline V1/V2, Version 1.0 dated 2026-12-04, adopted by ADR-088. Where the Product Scope Baseline classifies a capability as V2, Conditional V1, or Excluded, that classification governs its release timing and activation. In particular, PDF/Excel/CSV statement imports, broker/bank integrations, real-time pricing, advanced TWR/XIRR and benchmark comparisons, fund look-through, and complex rental/property-management automation remain V2 or conditional exactly as defined by the Product Scope Baseline. A generic in-scope mention in this Rules file must not promote them to V1 or require them for the initial Local-first cutover. Manual V1 behavior and explicit warnings must still be provided where the Product Scope Baseline requires them.
+
 Rule 54: Plan Before Big Cross-Cutting Features
 
 Before implementing a project-wide feature such as:
