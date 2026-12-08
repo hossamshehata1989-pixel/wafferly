@@ -407,3 +407,64 @@ The next work should proceed in this order:
 
 This sequence does not authorize modifications to the Drift schema, repositories, bootstrap, production persistence, Ledger, idempotency, or financial execution. It also does not authorize Cloud processing.
 
+
+
+## 9. Gold Scripts review and recording readiness — 2026-12-09
+
+**Companion review artifact:** `Wafferly_Voice_Pilot_Gold_Scripts_Review_and_Recording_Readiness_2026-12-09.docx`  
+**Source:** `Wafferly_Voice_Input_V1_Pilot_Spec_50_Cases_2026-12-08.docx`, Revision 0.1.  
+**Review status:** Proposed corrections prepared; owner approval pending.  
+**Execution status:** No recordings collected; no STT benchmark run.
+
+### 9.1 Proposed Gold Script corrections
+
+The review preserved the original 50 utterances and identified these expected-result clarifications:
+
+| Case | Proposed clarification | Reason |
+|---|---|---|
+| **V02** | Preserve 125.50 EGP and salary account; treat “supermarket” as place/merchant context. Do not assert “household purchases” as a confirmed category; at most provide a reviewable suggestion. | The spoken sentence does not identify which goods were purchased. |
+| **V25** | IFUP may identify the explicit request for a temporary-debt treatment, but must not create a debt, account, or liability. Route only through the Temporary Debt domain contract; if the contract cannot represent the relationship or required data is missing, ask for clarification. | Understanding an instruction is not authority to create a financial obligation. |
+| **V49** | Do not produce a completed ordinary expense draft from the utterance alone. Ask whether the expense had already been recorded/confirmed and was then cancelled, or whether cancellation happened before registration. Do not silently delete an original or invent a refund/reversal. | The utterance does not establish the cancellation's timing relative to registration. |
+
+These are proposed changes in a review copy, not owner-approved Gold Scripts until the owner explicitly accepts them. The original Pilot Specification Revision 0.1 remains unchanged.
+
+### 9.2 Recording-readiness controls prepared
+
+The companion review artifact contains:
+
+- The complete 50-case register with original utterances preserved.
+- Visible proposed expected-result changes for V02, V25, and V49.
+- Synthetic fixture checklist, including the deliberate V39 duplicate short account name.
+- Fixed reference-time requirement `T0` and timezone `Africa/Cairo`.
+- Proposed volunteer/environment distribution copied from the source specification.
+- Draft participant-consent wording for owner/legal review.
+- Lane A result-sheet template.
+- Go/no-go checklist before collecting any audio.
+
+### 9.3 Retention and consent gate remains OPEN
+
+No numeric retention period has been selected. The Pilot Specification expressly leaves the duration undecided. The consent text is a draft only and is not ready to be presented to participants until the owner approves:
+
+- Exact raw-audio retention duration and deletion trigger.
+- Whether Gold Transcripts may be retained after audio deletion.
+- Approved storage location and access restrictions.
+- Participant withdrawal and deletion procedure.
+- Responsible controller/contact details.
+
+**No participant recordings may be collected until these items and the Gold Scripts are approved.** Do not assume a 30-, 60-, or 90-day period.
+
+### 9.4 Current lane status
+
+| Lane | Status | Reason |
+|---|---|---|
+| A — STT | **NOT RUN** | No approved audio corpus has been recorded and no candidate benchmark evidence exists. |
+| B — IFUP | **BLOCKED** | No concrete parser/provider or executable harness was established in the reviewed baseline. |
+| C — End-to-End | **BLOCKED** | No runnable Voice/STT/IFUP integration was established. |
+
+This is specification preparation, not benchmark execution. No accuracy or pass-rate claim is made.
+
+### 9.5 Immediate owner decision required
+
+Before recording, the owner must approve the proposed V02/V25/V49 expected-result clarifications and choose an exact raw-audio retention period with a deletion procedure. All remaining Gold Scripts must also be explicitly accepted as the pilot's reference set.
+
+The companion review artifact does not amend the canonical Pilot Specification, ADRs, application code, Drift schema, migration files, bootstrap, Ledger, idempotency, or production financial execution.
