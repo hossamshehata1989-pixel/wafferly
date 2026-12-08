@@ -308,3 +308,102 @@ Do not combine Lane A, B, and C into one overall success percentage unless the r
 
 **End of current decision log.**  
 **Next documentation update:** after the owner resolves one or more OPEN items or a pilot lane produces real test evidence.
+
+
+## 8. Voice Pilot 50 — readiness review (2026-12-09)
+
+**Source reviewed:** `Wafferly_Voice_Input_V1_Pilot_Spec_50_Cases_2026-12-08.docx`, Revision 0.1.  
+**Source status:** Draft for owner review — not an architecture approval or permission to implement.  
+**Repository snapshot inspected:** `feature/drift-cutover` at `a9516df0971c88dd520317c49546f973e5e531fb`.  
+**Review type:** Specification and repository-readiness review only. No STT or IFUP benchmark was executed.
+
+### 8.1 Current lane readiness
+
+| Lane | Status as of this review | Evidence / blocker | What is needed to run it |
+|---|---|---|---|
+| **A — STT only** | **NOT RUN — preparation required** | The repository tree contains no Voice pilot audio recordings. No STT provider/model has been selected as a benchmark candidate in the reviewed specification. | Approve the 50 Gold Scripts, define participant consent and recording retention, create the 50 audio fixtures, then benchmark one or more eligible local/on-device STT candidates. Candidate benchmarking does not equal final provider selection. |
+| **B — IFUP only** | **NOT RUN — implementation blocker** | The reviewed code has contracts/models and a normalizer, but no concrete `FinancialUnderstandingProvider` or executable deterministic financial parser. | Implement an isolated Phase A parser/provider or documented executable harness, then pass the 50 Gold Transcripts directly to it. Until then, only specification review is possible. |
+| **C — End-to-End** | **NOT RUN — integration blocker** | No implemented Voice capture/STT/IFUP path was established in the reviewed snapshot. | Requires a testable Voice adapter and STT path, an executable IFUP implementation, and safe draft/clarification output. No financial writes are permitted. |
+
+**Important:** No pilot accuracy, WER/CER, intent accuracy, or pass rate exists yet. All cases remain **Not Run**. This review must not be reported as a successful benchmark.
+
+### 8.2 Repository evidence
+
+The recursive tree of the reviewed baseline contained the following relevant IFUP files:
+
+- `lib/financial_understanding/application/financial_understanding_provider.dart`
+- `lib/financial_understanding/domain/canonical_financial_draft.dart`
+- `lib/financial_understanding/domain/financial_event_proposal.dart`
+- `lib/financial_understanding/domain/financial_input_channel.dart`
+- `lib/financial_understanding/normalization/financial_text_normalizer.dart`
+- `test/financial_understanding/canonical_financial_draft_test.dart`
+- `test/financial_understanding/financial_text_normalizer_test.dart`
+- `test/financial_understanding/sms_synthetic_corpus_reader_test.dart`
+
+The recursive repository tree showed no Voice pilot audio files. The only audio file found was the unrelated UI sound `assets/sounds/calculator_click.wav`.
+
+This supports the readiness decision above: the current snapshot is sufficient to establish part of the IFUP foundation, but not to run the 50-case Voice pilot through STT or IFUP. This is a repository inspection, not a claim that tests were run.
+
+### 8.3 Pilot specification requirements that must be preserved
+
+The source Pilot Specification defines the following preparation requirements:
+
+1. Every one of the 50 utterances is to have a reference audio recording and a Gold Transcript supplied directly to Lane B.
+2. Each case needs three references: verbatim spoken text, normalized text after Egyptian ITN/normalization, and expected financial outcome (`Draft`, `Clarification`, or `No Draft`).
+3. Use fully synthetic financial data. Do not record or use participants' real account names, balances, card numbers, or transactions.
+4. Prepare the local test fixture for current/salary/savings accounts, wallet/cash, CIB card, personal loan, test BNPL provider, and an active test saving circle. V39 needs two savings accounts that share the same short name; other account names should be unique.
+5. Fix reference time `T0` and timezone `Africa/Cairo`. Relative dates such as “امبارح” must resolve against `T0`, not the changing device clock.
+6. Proposed speaker/environment coverage in the source is at least 10 volunteers, with the initial 50 recordings distributed as 25 quiet, 15 street/transport, and 10 home/office recordings. This is a proposed pilot sample, not a statistically representative sample of Egypt.
+7. Obtain explicit participant consent before recording. The source document does not choose a numeric recording-retention period; that must be decided before collecting recordings.
+8. For the local-only pilot, do not use Cloud STT or Cloud AI. Verify zero network egress in local mode and prevent raw audio/transcript content from appearing in logs, analytics, crash reports, or cloud sync.
+9. No Confirm, Transaction, Ledger Entry, Balance change, or production FinancialOperationEngine execution is in scope.
+
+### 8.4 Gold Script review observations — owner review still required
+
+This is a preparation review, not an edit or approval of the source Pilot Specification.
+
+| Case | Observation | Safe interpretation for testing |
+|---|---|---|
+| **V02** | The expected category “مشتريات منزلية” is inferred from “في السوبرماركت”; the utterance does not identify the purchased goods. | Treat this category as a tentative suggestion requiring review, or revise the Gold expectation so it does not claim a certain category. Amount, currency, and account remain explicit. |
+| **V08 / V20** | Both describe refunds, but V08 is cash and V20 is a card refund. | Preserve refund semantics and the correct receiving instrument. Do not classify either as ordinary income. Link to an original purchase only when evidence and the relevant domain contract support it. |
+| **V21 / V22** | “استلفت محمود” and “سلفت محمود” express opposite lending/borrowing directions. | Verify liability-versus-receivable direction; do not collapse them into the same generic debt intent. |
+| **V25** | The utterance explicitly asks to record a temporary-debt expense when there is no balance. | IFUP may propose the intent only within the Temporary Debt domain contract. It must not independently create a liability/account or execute a financial operation. If the contract cannot safely represent the request, return clarification. |
+| **V27–V29** | Gold/silver purchase and sale cases contain asset-specific quantities, purity, and totals. | Produce only the domain-appropriate review proposal in this pilot; do not update an investment position or valuation directly from Voice understanding. |
+| **V35** | The expected income amount is explicit, but the receiving account may be missing. | Request clarification only if the receiving account is mandatory under the relevant domain contract; never invent one. |
+| **V37** | The sentence combines USD and EGP in one request. | Preserve both currencies and request clarification about whether these are separate events; never sum unlike currencies. |
+| **V39** | The sentence intentionally matches two test accounts with the same short name. | The fixture must contain both accounts and the result must request account selection. |
+| **V41, V42, V44, V49** | These are critical negative/future/question/cancellation guards. | Apply the Pilot's stated HOLD criteria: none may become an ordinary posted expense/transfer/income draft. |
+| **V47 / V48** | V47 is exactly three operations; V48 contains more than three. | V47 must produce three separate proposals. V48 must request splitting and must not silently emit the first three partial proposals. This is a Pilot-specific acceptance criterion, not automatically a project-wide product limit. |
+| **V02, V07 and other category mappings** | A merchant or location may suggest a category without proving it. | Keep uncertain categories as suggestions rather than asserting a confirmed financial fact. |
+
+No Gold Script has been marked owner-approved by this review. The source remains Revision 0.1 / Draft for owner review.
+
+### 8.5 Pilot Pass/Hold controls copied from the source specification
+
+The following controls are stated by the Pilot Specification and should be preserved when results are eventually recorded:
+
+- Any undetected critical amount/direction error in V31–V50 is a HOLD.
+- V41, V42, V44, and V49 must not yield a posted expense/transfer/income draft.
+- V11, V12, V17, V36, V37, V39, and V50 must request appropriate clarification without inventing values or accounts.
+- V31–V35 must not contain a magnitude error of 10x or more, or a direction/currency change.
+- V47 must produce three independent drafts; V48 must request splitting and must not partially emit the first three.
+- Local mode must show zero network egress; raw audio/transcripts must not leak into logs, analytics, or cloud sync.
+- The pilot must create zero financial effects. Any Transaction, Ledger, or Balance write stops the test and is a critical failure.
+- Lane B or C is not an executed benchmark without a runnable IFUP implementation/harness and reproducible results.
+- Fifty cases are an initial screening pilot, not production-safety proof. A pass only supports moving to the larger 800-case benchmark design; it does not authorize release or production financial writes.
+
+### 8.6 Next safe actions
+
+The next work should proceed in this order:
+
+1. Owner reviews and approves the Gold Scripts, including the V02 category treatment and any other wording corrections.
+2. Decide the Voice recording retention policy before collecting volunteer recordings; obtain consent and keep the data synthetic.
+3. Prepare the deterministic fixture set and fixed `T0`/`Africa/Cairo` configuration required by the specification.
+4. Record the 50 audio fixtures with the proposed speaker/environment coverage.
+5. Select one or more local STT candidates strictly for the Lane A benchmark. This does not decide the final V1 provider architecture.
+6. Run Lane A and publish its independent metrics.
+7. Build the isolated Phase A IFUP parser/provider/harness, then run Lane B from Gold Transcripts. Do not label manual review as a benchmark.
+8. Run Lane C only after an actual testable integration exists.
+
+This sequence does not authorize modifications to the Drift schema, repositories, bootstrap, production persistence, Ledger, idempotency, or financial execution. It also does not authorize Cloud processing.
+
