@@ -309,7 +309,6 @@ Do not combine Lane A, B, and C into one overall success percentage unless the r
 **End of current decision log.**  
 **Next documentation update:** after the owner resolves one or more OPEN items or a pilot lane produces real test evidence.
 
-
 ## 8. Voice Pilot 50 — readiness review (2026-12-09)
 
 **Source reviewed:** `Wafferly_Voice_Input_V1_Pilot_Spec_50_Cases_2026-12-08.docx`, Revision 0.1.  
@@ -407,8 +406,6 @@ The next work should proceed in this order:
 
 This sequence does not authorize modifications to the Drift schema, repositories, bootstrap, production persistence, Ledger, idempotency, or financial execution. It also does not authorize Cloud processing.
 
-
-
 ## 9. Gold Scripts review and recording readiness — 2026-12-09
 
 **Companion review artifact:** `Wafferly_Voice_Pilot_Gold_Scripts_Review_and_Recording_Readiness_2026-12-09.docx`  
@@ -468,3 +465,24 @@ This is specification preparation, not benchmark execution. No accuracy or pass-
 Before recording, the owner must approve the proposed V02/V25/V49 expected-result clarifications and choose an exact raw-audio retention period with a deletion procedure. All remaining Gold Scripts must also be explicitly accepted as the pilot's reference set.
 
 The companion review artifact does not amend the canonical Pilot Specification, ADRs, application code, Drift schema, migration files, bootstrap, Ledger, idempotency, or production financial execution.
+
+## 10. IFUP-DEC-012 — 30-day retention for Voice Pilot raw test recordings
+
+**Status:** OWNER-AGREED  
+**Date recorded:** 2026-12-09  
+**Scope:** Voice Input V1 50-case pilot test recordings only. This decision does not define retention for recordings or voice data from production Wafferly users.
+
+The owner approved a maximum raw-audio retention period of **30 calendar days from the recording date**, subject to early deletion as soon as the recording is no longer needed for the pilot's technical review or reproducibility.
+
+Required handling:
+
+1. Delete each raw recording as soon as its technical review/retest need is complete; do not wait for day 30 merely because the maximum period has not elapsed.
+2. Delete any remaining raw pilot recording no later than 30 calendar days after its recording date.
+3. Do not send pilot audio to cloud STT, cloud AI, cloud sync, analytics, crash reports, or application logs. The pilot remains local-only.
+4. Keep any Gold Transcript or derived test result separate from raw audio. This decision does not by itself approve indefinite transcript retention; transcript handling must follow the approved pilot data-minimization and access controls.
+5. Obtain explicit participant consent before recording and provide a workable withdrawal/deletion procedure. The consent wording, storage location/access controls, and responsible contact must be finalized before recruitment or recording.
+6. This pilot-only decision must not be applied to production Wafferly users or treated as approval for production audio retention.
+
+**Implementation state:** Documentation decision recorded only. No recording has been collected, no deletion automation has been implemented, and no STT benchmark has been run.
+
+**Gate status:** Recording remains blocked until the Gold Scripts are explicitly approved and participant consent, storage/access controls, and withdrawal/deletion procedure are finalized.
