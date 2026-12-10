@@ -806,7 +806,7 @@ The Project Owner approved Patch 2A closeout at the documentation/evidence bound
 The next separate owner decision is Schema Candidate Authority. Patch 2B / Gate C does not begin automatically from this closeout.
 
 
-## 15. Subsequent authority update — 2026-12-10
+## 16. Subsequent authority update — 2026-12-10
 
 The statement in §6 that the supplied Project Rules described Supabase as the cloud source of truth was based on the historical 2026-11-29 snapshot used when this Addendum was drafted. It is **superseded as a current-authority statement** by the canonical root `Wafferly_Project_Rules.md` updated on 2026-12-07.
 
