@@ -11,7 +11,7 @@
 
 ## 1.1 Architectural and scope decisions
 
-- Wafferly is **local-first**: the local database is the Source of Truth; Supabase is optional sync. This is an owner-approved architectural direction. The repository's older Supabase wording still needs canonical reconciliation where it conflicts.
+- Wafferly is **local-first**: the local database is the Source of Truth; Supabase is optional sync. This is an owner-approved architectural direction. The canonical root `Wafferly_Project_Rules.md` on this branch was aligned on 2026-12-07 (Rules 26, 27, 37, 53 and 66): Hive remains the legacy local store until cutover; Drift/SQLite becomes the local source of truth after approved cutover; Supabase is only a possible future synchronization capability. The earlier Local-first/Supabase authority conflict is resolved at the canonical Rules level; older snapshot wording in historical reviews is superseded.
 - The owner approved the **Pre-Launch Reset**: Wafferly has not launched and has no real user data to preserve, so experimental Hive data does not need to be migrated or retained for the Drift cutover.
 - This reset does **not** waive financial integrity, schema correctness, future schema-upgrade support, Android/runtime validation, or release safety.
 - Do not remove Hive or change the app's current Source of Truth until the cutover is explicitly approved.
@@ -187,7 +187,7 @@ These are product/architecture decisions and do not imply completed market-data 
 
 ---
 
-# 5. Immediate continuation instructions for an agent
+## 4.1 Current schema reconciliation continuation\n\nThe active owner-authorized schema review workstream and current stopping point are recorded in `docs/implementation/WAFFERLY_SCHEMA_V3_TO_PRIME86_RECONCILIATION_STATUS_2026-12-10.md`. Prime 86 remains a review base only, not a selected Schema V1. Schema Candidate Authority remains OPEN, and Gate C remains NOT PASS / EVIDENCE INCOMPLETE.\n\n---\n\n# 5. Immediate continuation instructions for an agent
 
 1. Read the authoritative decision/ADR and implementation evidence referenced by the relevant workstream before changing code.
 2. For Drift, continue from the isolated `drift2310` validation evidence. Do not rerun passing checks without cause and do not modify the protected main worktree.
