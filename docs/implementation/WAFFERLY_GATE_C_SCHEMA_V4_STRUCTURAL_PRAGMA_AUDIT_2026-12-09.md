@@ -196,3 +196,19 @@ The audit script correction and generated audit log remain in the isolated local
 No source SQL, `.drift` file, generated `.g.dart`, package manifest, lockfile, ADR, or application code is changed by this report.
 
 **Final disposition: 19-table Structural PRAGMA Audit PASS; Trigger/View, seed, live FK-check, and broader semantic parity evidence remain outstanding. Gate C remains PARTIALLY VALIDATED / EVIDENCE INCOMPLETE.**
+
+
+---
+
+## 10. Subsequent tokenized parity update — 2026-12-10
+
+After the legacy textual comparator recorded a NOT PASS result with quote/format-sensitive false positives, a tokenized comparator was run in the isolated Drift 2.31.0 validation copy. Its tokenizer tests reported **7/7 PASS**, and the comparator reported **14 PASS assertions**, including normalized DDL token parity, schema-object inventory and currency / chart-account seed comparisons.
+
+Evidence limits:
+- An independent process exit code was not captured immediately for the comparator run.
+- The detailed tokenized parity report was present in the local validation audit folder, but its dedicated Git path was not verified as registered at this update.
+- This is lexical/structural and seed evidence, not runtime behavior evidence for all Triggers, the View, or financial workflows.
+
+Accordingly, the legacy comparator's quote/format false positives should not be treated as the current DDL parity conclusion. The later tokenized assertions are the stronger recorded comparison, but they do not close the outstanding Trigger/View semantic, migration, Android/runtime, or Gate C acceptance requirements.
+
+**Gate status is unchanged:** Gate C remains PARTIALLY VALIDATED / EVIDENCE INCOMPLETE; Gate A and Gate B remain OPEN; D5 remains BLOCKED; Schema V1 remains NOT APPROVED.
