@@ -189,7 +189,8 @@ The latest owner-supplied `docs(9).zip` was used as the source snapshot for this
 | `docs/02-ADR/ADR-076-SCHEDULED-EXECUTION-ATOMICITY-AND-RECOVERY.md` | `dd7e678cd8351f01d65566aac2955a60c42f0a9b` | Scheduled execution recovery protocol |
 | `docs/ARCHITECTURE_FREEZE_SCHEDULED_MONEY_V4.md` | `644ef2ceaef87d2f35ef393ee07c764829be1a38` | Approved Scheduled Money V4 architecture freeze |
 | `docs/01-architecture/Scheduled Actions Architecture.md` | `079a205a473f590ac97d1db90f350281a7c06173` | Approved Scheduled Actions V1 architecture |
-| `docs/01-architecture/Architecture Decision Log.md` | `3dc94536b881882ce4ac3825d02ccba0901587c3` (commit updated this file; latest blob to be verified in PR) | Owner-approved non-numbered clarifications, including Pre-Launch Reset |
+| `docs/01-architecture/Architecture Decision Log.md` | `b361d140b1670a37be7f636dffc878bc0a51caa9` | Owner-approved non-numbered clarifications, including Pre-Launch Reset |
+| `docs/02-ADR/ADR-INDEX.md` | `c68b537e2e4b332236b4bf58e0ba0d296de01e3c` | Explicitly marked audit draft; not an authoritative ADR numbering register |
 
 ### 9.2 Important source artifacts in the latest ZIP not yet registered byte-for-byte on this PR branch
 
