@@ -174,6 +174,34 @@ Do not restart Patch 2A. Do not repeat already-passing isolated Drift 2.31.0 pro
 - `docs/implementation/WAFFERLY_PRELAUNCH_RESET_GATE_C_SCOPE_REASSESSMENT_2026-12-10.md` — owner-approved reset scope.
 - `docs/implementation/P0-09_Approval_Provenance_Audit_2026-12-07.md` — P0-09 approval and D-13 fingerprint wording reconciliation.
 
-## 9. Change log
+## 9. Source and authority register — latest archive / Git verification
+
+The latest owner-supplied `docs(9).zip` was used as the source snapshot for this update. The following identities were checked to prevent filenames or historical snapshots from being mistaken for current authority.
+
+### 9.1 Canonical / approved sources verified on the repository branch
+
+| Source | Git blob on `feature/drift-cutover` / `cleanup` | Role |
+|---|---|---|
+| `Wafferly_Project_Rules.md` | `43c5609f8dccb38ce5f5c158a644242e8d6c6ef9` | Canonical Rules; Local-first / Drift-after-cutover / future-Supabase direction |
+| `docs/02-ADR/ADR-075-HIVE-TO-SQLITE-DRIFT-MIGRATION.md` | `d7a510b291379eabf60635e73c0ea0a728134fda` | Hive → Drift cutover boundaries |
+| `docs/02-ADR/ADR-087-DRIFT-SCHEMA-EVOLUTION-AND-DOMAIN-EXTENSIBILITY.md` | `f936ef89671e632950e883b571b1b665320f0235` | Versioned schema evolution and domain extensibility |
+| `docs/02-ADR/ADR-088 — Product Scope Baseline V1V2 .md` | `6cfbcb96513ca15a591e380a7d4aa89921456514` | Governing Product Scope Baseline authority |
+| `docs/02-ADR/ADR-076-SCHEDULED-EXECUTION-ATOMICITY-AND-RECOVERY.md` | `dd7e678cd8351f01d65566aac2955a60c42f0a9b` | Scheduled execution recovery protocol |
+| `docs/ARCHITECTURE_FREEZE_SCHEDULED_MONEY_V4.md` | `644ef2ceaef87d2f35ef393ee07c764829be1a38` | Approved Scheduled Money V4 architecture freeze |
+| `docs/01-architecture/Scheduled Actions Architecture.md` | `079a205a473f590ac97d1db90f350281a7c06173` | Approved Scheduled Actions V1 architecture |
+
+### 9.2 Important source artifacts in the latest ZIP not yet registered byte-for-byte on this PR branch
+
+| Source artifact from `docs(9).zip` | Source identity | Repository disposition at this update |
+|---|---|---|
+| `WAFFERLY_SCHEMA_V3_TO_PRIME86_RECONCILIATION_WORKING_RECORD_2026-12-09.md` | Git blob of ZIP bytes: `4ad7edb110b300be1915d45fa533b78426cb7f28`; SHA-256: `059787e1dc9effc63d9b5b799b458c8ab3e7b7ce02b7e502109ce47cc3347b19` | This PR registers the dated continuation summary, not this full original working record. Exact source registration remains pending. |
+| `D13_IDEMPOTENT_REPLAY_RESULT_CONTRACT_20261111.md` | ZIP Git blob: `b56d3058889e38264a5ce6f9aa0ddd7e25e2eba3`; SHA-256: `41e5b88ea9dba7a5a92ab8cf1c9adfb7cc4875bb5c7bb7e1b889fa0bb0d1e9c9` | Owner-approved logical contract; exact file is not yet registered on this PR branch. |
+| `D1_Restored_Prime_Reconciliation_Matrix_2026-11-27_AMENDED_D8_ME_SESSION.md` | ZIP Git blob: `45d36566e3ff6b2943a343a43152d98e82447865`; SHA-256: `4bf64a1d108eab9d70f984c3c916b811e8e2148e56b1c28cff1b1a37ee53fefb` | Detailed candidate comparison; exact file not yet registered on this PR branch. |
+| `WAFFERLY_PATCH_2A_CONTINUITY_AND_RESULTS_REGISTER_2026-12-06.md` (Rev 2 source in ZIP) | ZIP Git blob: `896d30b5ab341bf0c0eea0a17c03be8f89ebe2c0`; SHA-256: `58d4266e77696561d7d0da86f29587e62162162c2cf4a51d1b09433e2139f5bf` | Latest Rev 2 continuity source is in the ZIP under `docs/`; it declares `docs/implementation/` as its intended location. It is not yet registered there on this PR branch. |
+
+Do not treat the missing source artifacts as absent from the owner's latest documentation set; they are present in `docs(9).zip`. This register distinguishes source-snapshot presence from repository registration. The D2 Restored candidate SQL is intentionally not promoted or copied by this documentation-only PR; it remains a candidate artifact and requires source/authority control.
+
+## 10. Change log
+
 
 - **2026-12-10 — Rev 1:** Established this as the current continuation point from the owner-supplied latest `docs(9).zip` and reconciled it with the current cleanup-branch Rules, Patch 2A Closeout and Gate C evidence records. Confirmed Local-first/Supabase wording is resolved at the canonical Rules level; confirmed Pre-Launch Reset owner approval; kept Schema Candidate Authority and Gate C open. No DDL, application code, dependencies, generated code, or runtime wiring changed.
