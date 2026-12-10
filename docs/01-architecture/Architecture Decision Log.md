@@ -513,3 +513,29 @@ This clarification does not authorize deletion of Hive source, databases, backup
 No already-approved V1 product capability is deferred by implication.
 
 **Registration note:** This is recorded as a non-numbered owner-approved clarification, following the existing Local-First clarification entry. No new ADR number is allocated because the repository's ADR Index explicitly identifies itself as an audit draft rather than an authoritative numbering register. This entry does not replace ADR-075 or ADR-087.
+
+---
+
+## Owner Decision — Hive-to-Drift Execution Plan Version 2
+
+**Status:** OWNER-APPROVED — 11 December 2026  
+**Related decisions:** ADR-075, ADR-087, ADR-088  
+**Execution plan:** docs/implementation/WAFFERLY_HIVE_TO_DRIFT_EXECUTION_PLAN_V2_2026-12-11.md  
+**Progress register:** docs/implementation/WAFFERLY_HIVE_TO_DRIFT_EXECUTION_PROGRESS_2026-12-11.md
+
+The Project Owner formally approves Version 2 as the governing execution sequence for the pre-release Hive-to-Drift transition. It replaces the previous paper-heavy day-to-day sequencing with seven implementation phases and measurable behavioral acceptance conditions. Phase 0 is non-blocking; Phase 1 is the next execution phase.
+
+The Owner explicitly approves:
+1. A maximum one-week timebox to decide Schema V1 using the existing Capability-to-Persistence Matrix and Prime 86 as a reference only. No candidate is selected by this approval; the exact candidate and SHA256 must be presented for owner acceptance. Target validation remains pinned to Drift 2.31.0 / drift_dev 2.31.0 / sqlite3 2.9.4.
+2. One day to classify the selected candidate's triggers as KEEP IN DATABASE, MOVE TO ENGINE, SIMPLIFY, or NEEDS TEST. Classification does not authorize automatic deletion; no protection may be removed before its replacement is proven.
+3. Freeze Hive storage contracts during transition: no Hive model-field, Type ID, field-order, or generated-adapter changes until the relevant domain has been moved. Controllers, services and repositories may be changed as required.
+4. The first real success is the Manual Expense mobile vertical slice, with Transaction, Journal, Ledger Entries, Receipt and D-13 Result persisted atomically and correctly replayable after restart.
+
+The approved sequence preserves the already approved engine boundaries: Voice Input is V1 and highest priority; SMS is Local-first / Regex-first / Suggest → Confirm → Save; Debt retains a Generic Core with specialized lifecycle rules and its Scheduling dependency; Investment Core V4 remains the target and Position Register is not the Ledger. All authoritative financial effects continue to pass through FinancialOperationEngine.
+
+This decision is an execution-plan approval, not a Schema Candidate Authority decision and not evidence that any implementation phase or gate has passed. The real Receipt INSERT order is resolved against the selected schema's actual constraints in Phase 1; atomicity and complete operation-result persistence remain mandatory. Source Attribution, D-13 Result Links and broader Traceability remain distinct concepts. Migration acceptance before release covers the complete ordered path from schema V1 through every intermediate migration to the final release schema, with fresh-vs-upgraded equivalence and failure-recovery evidence.
+
+**Relationship to existing decisions:** ADR-075 continues to govern the clean-start assumption, sole authoritative local store after cutover, real transaction-scoped UnitOfWork, and prohibition on dual-write / Hive fallback. ADR-087 continues to govern versioned, deterministic and data-preserving schema evolution. ADR-088 continues to govern product V1/V2 scope. This decision changes execution sequencing and phase tracking only; it does not supersede those decisions or silently defer an approved V1 capability.
+
+**Registration note:** This is a non-numbered Owner Decision entry. No ADR number is allocated because the repository ADR Index identifies itself as an audit draft, while the Architecture Decision Log already registers owner-approved clarifications without assigning a new ADR number.
+
