@@ -1,7 +1,7 @@
 # Wafferly — Pre-Launch Reset Owner Decision & Gate C Scope Reassessment
 
 **Decision date:** 10 December 2026  
-**Decision status:** Owner-approved in the project conversation; this document is registered on `cleanup/drift2310-20261209`; canonical ADR registration remains pending  
+**Decision status:** Owner-approved; registered in `docs/01-architecture/Architecture Decision Log.md` as a non-numbered owner clarification and in this decision/evidence record  
 **Document status:** Additive decision/evidence draft — not a canonical ADR and not a schema approval  
 **Repository context:** `hossamshehata1989-pixel/wafferly`  
 **Relevant workstream:** Hive → SQLite/Drift, Gate C / Patch 2B planning
@@ -204,7 +204,7 @@ The Trigger/View audit must retain exact commands, test fixtures, expected outco
 
 | Item | Status | Effect of Pre-Launch Reset |
 |---|---|---|
-| Pre-Launch Reset | OWNER-APPROVED IN CONVERSATION | This decision/evidence document is registered on the working branch; canonical ADR registration remains pending. |
+| Pre-Launch Reset | OWNER-APPROVED / REGISTERED | Recorded as a non-numbered owner clarification in `Architecture Decision Log.md` and detailed in this Gate C scope reassessment; no new ADR number allocated. |
 | Hive historical data import | NOT REQUIRED | Removed from this transition's scope. |
 | Gate C | PARTIALLY VALIDATED / EVIDENCE INCOMPLETE | Scope narrowed only for Hive data preservation; target compatibility and Drift evolution proof remain. |
 | Gate A | OPEN | No change. |
@@ -218,6 +218,12 @@ The Trigger/View audit must retain exact commands, test fixtures, expected outco
 This document is an additive decision/evidence draft. It does not itself modify the repository, create a canonical ADR number, select a schema, run tests, change dependencies, or authorize code generation, DDL changes, staging, commit, push, merge, or cutover.
 
 The first implementation action after controlled registration should be a read-only inventory of the existing Trigger/View tests and their exact source paths, followed by a dedicated behavior probe only for uncovered cases. Do not rerun successful probes without a specific reason. Keep all temporary test code and databases inside the authorized isolated Validation Copy.
+
+---
+
+## 10. Subsequent decision-log registration — 2026-12-10
+
+The owner-approved Pre-Launch Reset is now also recorded in `docs/01-architecture/Architecture Decision Log.md` as a non-numbered owner clarification, following the existing Local-First clarification pattern. The `docs/02-ADR/ADR-INDEX.md` explicitly identifies itself as an audit draft and not an authoritative canonical numbering map; therefore no new ADR number has been allocated. This does not change the decision's technical boundary, select a schema candidate, or close Gate C.
 
 ---
 
