@@ -42,7 +42,7 @@ Consequences:
 - Do not delete Hive code/data/backups, remove Hive, dual-write, or change the current app Source of Truth until a separate cutover approval.
 - No already-approved V1 product capability is silently deferred.
 
-The decision document is registered on this branch; canonical ADR registration remains pending.
+The decision is also registered as a non-numbered owner clarification in `docs/01-architecture/Architecture Decision Log.md`. No new ADR number was assigned because `docs/02-ADR/ADR-INDEX.md` explicitly remains an audit draft, not an authoritative numbering register.
 
 ### 2.3 D-13 replay result contract
 
@@ -189,6 +189,7 @@ The latest owner-supplied `docs(9).zip` was used as the source snapshot for this
 | `docs/02-ADR/ADR-076-SCHEDULED-EXECUTION-ATOMICITY-AND-RECOVERY.md` | `dd7e678cd8351f01d65566aac2955a60c42f0a9b` | Scheduled execution recovery protocol |
 | `docs/ARCHITECTURE_FREEZE_SCHEDULED_MONEY_V4.md` | `644ef2ceaef87d2f35ef393ee07c764829be1a38` | Approved Scheduled Money V4 architecture freeze |
 | `docs/01-architecture/Scheduled Actions Architecture.md` | `079a205a473f590ac97d1db90f350281a7c06173` | Approved Scheduled Actions V1 architecture |
+| `docs/01-architecture/Architecture Decision Log.md` | `3dc94536b881882ce4ac3825d02ccba0901587c3` (commit updated this file; latest blob to be verified in PR) | Owner-approved non-numbered clarifications, including Pre-Launch Reset |
 
 ### 9.2 Important source artifacts in the latest ZIP not yet registered byte-for-byte on this PR branch
 
