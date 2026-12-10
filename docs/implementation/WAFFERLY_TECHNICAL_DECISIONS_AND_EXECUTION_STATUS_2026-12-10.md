@@ -79,7 +79,7 @@ The successful probes do not close Gate C and do not establish production cutove
 ## 1.6 Remaining Gate C requirements
 
 Still required:
-1. Canonical candidate/schema authority decision and registration of the owner-approved Pre-Launch Reset.
+1. Canonical candidate/schema authority decision. The owner-approved Pre-Launch Reset is now registered as a non-numbered clarification in `docs/01-architecture/Architecture Decision Log.md`; no new ADR number was assigned because the ADR Index is an audit draft.
 2. Trigger and view semantic/runtime parity, not merely source-text parity.
 3. Fresh database creation against the selected schema.
 4. Seed-data and ledger/schema integrity checks.
