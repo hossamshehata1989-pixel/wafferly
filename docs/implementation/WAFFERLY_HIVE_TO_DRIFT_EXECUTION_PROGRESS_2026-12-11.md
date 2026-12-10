@@ -54,7 +54,7 @@ These are the recorded baseline statuses from the owner-approved Version 2 plan 
 ## Current active work
 
 **Phase:** Governance registration only  
-**Status:** IN PROGRESS — documentation/Git registration; no application or schema implementation performed.  
+**Status:** IN PROGRESS — documentation/Git registration committed; PR #3 is open for review. No application or schema implementation performed.  
 **Next execution phase:** Phase 1 — Schema V1 decision.  
 **Phase 0 remains non-blocking** and must not delay Phase 1.
 
@@ -88,4 +88,4 @@ Previously approved engine boundaries remain unchanged:
 
 | Date | Phase / milestone | Change | Validation | Commit / PR |
 |---|---|---|---|---|
-| 2026-12-11 | Plan approval | Owner approved Version 2 and the four decisions listed above. | Governance decision recorded; no code/schema tests run. | This governance PR |
+| 2026-12-11 | Plan approval and Git registration | Owner approved Version 2 and the four decisions listed above; plan, progress register and Architecture Decision Log entry committed. | GitHub files fetched and checked; no code/schema tests run. | PR #3: https://github.com/hossamshehata1989-pixel/wafferly/pull/3 |
