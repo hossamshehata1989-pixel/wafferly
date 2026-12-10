@@ -1,7 +1,7 @@
 # Wafferly — Pre-Launch Reset Owner Decision & Gate C Scope Reassessment
 
 **Decision date:** 10 December 2026  
-**Decision status:** Owner-approved in the project conversation; repository registration pending  
+**Decision status:** Owner-approved in the project conversation; this document is registered on `cleanup/drift2310-20261209`; canonical ADR registration remains pending  
 **Document status:** Additive decision/evidence draft — not a canonical ADR and not a schema approval  
 **Repository context:** `hossamshehata1989-pixel/wafferly`  
 **Relevant workstream:** Hive → SQLite/Drift, Gate C / Patch 2B planning
@@ -204,7 +204,7 @@ The Trigger/View audit must retain exact commands, test fixtures, expected outco
 
 | Item | Status | Effect of Pre-Launch Reset |
 |---|---|---|
-| Pre-Launch Reset | OWNER-APPROVED IN CONVERSATION | Repository/ADR registration remains pending. |
+| Pre-Launch Reset | OWNER-APPROVED IN CONVERSATION | This decision/evidence document is registered on the working branch; canonical ADR registration remains pending. |
 | Hive historical data import | NOT REQUIRED | Removed from this transition's scope. |
 | Gate C | PARTIALLY VALIDATED / EVIDENCE INCOMPLETE | Scope narrowed only for Hive data preservation; target compatibility and Drift evolution proof remain. |
 | Gate A | OPEN | No change. |
