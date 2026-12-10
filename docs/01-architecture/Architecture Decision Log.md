@@ -489,3 +489,27 @@ For the First Drift Slice, the owner-accepted D-13 fingerprint clarification in 
 P0-09 approval is a design-contract approval only. It does not close Gate A, Gate B, or Gate C and does not authorize DDL, code generation, runtime wiring, schema promotion, production financial writes, or Hive-to-Drift cutover.
 
 ---
+
+
+## Owner Clarification — Pre-Launch Reset for Hive-to-Drift Cutover
+
+**Status:** OWNER-APPROVED — 10 December 2026  
+**Related decision:** ADR-075 — Hive to SQLite + Drift Cutover  
+**Related scope requirement:** ADR-087 — Drift Schema Evolution and Domain Extensibility
+
+Wafferly has not launched and has no real users or production user data requiring preservation. The Hive-to-Drift transition may therefore use a **Pre-Launch Reset**: create a fresh Drift database from the separately approved target schema rather than importing historical experimental Hive development/test records.
+
+This clarification removes the requirement to migrate historical experimental Hive records, map every historical Hive box/schema version, or preserve those test records as part of the cutover.
+
+It does **not** remove the engineering requirements to:
+- create the selected Drift schema cleanly with deterministic seed data;
+- preserve financial truth, ledger integrity, identity, Book, currency, FK, CHECK and UNIQUE invariants;
+- implement and prove safe versioned Drift schema evolution, including the representative typed-domain addition required by ADR-087;
+- prove fresh-create versus supported-upgrade equivalence, failure recovery/rollback, and offline migration;
+- validate the selected dependency graph on Android and complete release safety, backup and restore requirements.
+
+This clarification does not authorize deletion of Hive source, databases, backups, fixtures, or working copies; removal of Hive from the app; dual-write; fallback; Drift production wiring; schema candidate selection or promotion; Gate A/B/C closure; D5; or Hive-to-Drift cutover. Hive remains the current app Source of Truth until a separately approved cutover.
+
+No already-approved V1 product capability is deferred by implication.
+
+**Registration note:** This is recorded as a non-numbered owner-approved clarification, following the existing Local-First clarification entry. No new ADR number is allocated because the repository's ADR Index explicitly identifies itself as an audit draft rather than an authoritative numbering register. This entry does not replace ADR-075 or ADR-087.
