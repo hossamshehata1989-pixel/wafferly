@@ -187,7 +187,13 @@ These are product/architecture decisions and do not imply completed market-data 
 
 ---
 
-## 4.1 Current schema reconciliation continuation\n\nThe active owner-authorized schema review workstream and current stopping point are recorded in `docs/implementation/WAFFERLY_SCHEMA_V3_TO_PRIME86_RECONCILIATION_STATUS_2026-12-10.md`. Prime 86 remains a review base only, not a selected Schema V1. Schema Candidate Authority remains OPEN, and Gate C remains NOT PASS / EVIDENCE INCOMPLETE.\n\n---\n\n# 5. Immediate continuation instructions for an agent
+## 4.1 Current schema reconciliation continuation
+
+The active owner-authorized schema review workstream and current stopping point are recorded in `docs/implementation/WAFFERLY_SCHEMA_V3_TO_PRIME86_RECONCILIATION_STATUS_2026-12-10.md`. Prime 86 remains a review base only, not a selected Schema V1. Schema Candidate Authority remains OPEN, and Gate C remains NOT PASS / EVIDENCE INCOMPLETE.
+
+---
+
+# 5. Immediate continuation instructions for an agent
 
 1. Read the authoritative decision/ADR and implementation evidence referenced by the relevant workstream before changing code.
 2. For Drift, continue from the isolated `drift2310` validation evidence. Do not rerun passing checks without cause and do not modify the protected main worktree.
