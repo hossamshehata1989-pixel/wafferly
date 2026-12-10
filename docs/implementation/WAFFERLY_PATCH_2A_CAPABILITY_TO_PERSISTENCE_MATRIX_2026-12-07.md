@@ -804,3 +804,17 @@ The Project Owner approved Patch 2A closeout at the documentation/evidence bound
 **OWNER-APPROVED FOR DOCUMENTATION / EVIDENCE CLOSEOUT — 7 DECEMBER 2026.**
 
 The next separate owner decision is Schema Candidate Authority. Patch 2B / Gate C does not begin automatically from this closeout.
+
+
+## 16. Subsequent authority update — 2026-12-10
+
+The statement in §6 that the supplied Project Rules described Supabase as the cloud source of truth was based on the historical 2026-11-29 snapshot used when this Addendum was drafted. It is **superseded as a current-authority statement** by the canonical root `Wafferly_Project_Rules.md` updated on 2026-12-07.
+
+The current canonical Rules on this branch explicitly establish:
+- Hive is the legacy/current local store only until the approved cutover.
+- Drift/SQLite is the sole authoritative local persistence layer after the approved cutover.
+- Supabase is a possible future cloud/synchronization capability only, requiring a separate decision and never becoming a competing local financial source of truth.
+
+Rules 26, 27, 37, 53 and 66 carry this aligned direction. The Local-first/Supabase authority conflict is therefore **RESOLVED at the canonical Rules level**. The older §6 wording remains as a historical snapshot finding, not an open architecture decision.
+
+This clarification does not select a Schema V1 candidate, close Gate C, authorize DDL or production wiring, or alter the approved schema-evolution requirements in this Addendum.

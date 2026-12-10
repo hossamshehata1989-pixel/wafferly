@@ -152,3 +152,16 @@ The migration probe is a useful isolated test design for V1→V2 mechanics, espe
 7. `docs/implementation/WAFFERLY_PATCH_2A_CAPABILITY_TO_PERSISTENCE_MATRIX_2026-12-07.md` — schema/evidence limitations and candidate context.
 8. `docs/implementation/PATCH_2A_SCHEMA_EVOLUTION_SCOPE_ADDENDUM_2026-12-04.md` — required representative Gate C schema-evolution proof.
 9. `docs/implementation/Wafferly_Patch2_Migration_Gate_Dependency_Map_Review_2026-12-06.md` — gate dependency order and target-version separation.
+
+
+---
+
+## 10. Subsequent target-graph execution update — 2026-12-10
+
+This original source review inspected the separate `drift_probe` package pinned to Drift 2.35.3 / sqlite3 3.8.0 and correctly classified that package's migration runner as source-inspected / execution-not-verified at the time of review.
+
+A later run in the isolated target validation package `D:\wafferly-cleanup-20261209\_validation\drift2310`, using the Drift 2.31.0 target set, recorded the Migration Probe as **PASS**. This is a separate package and run; it does not retroactively change the evidence boundary of the 2.35.3 source review and does not substitute for the required full Wafferly typed-domain schema-evolution proof or Android/runtime evidence.
+
+The later 2.31.0 result is summarized in `WAFFERLY_TECHNICAL_DECISIONS_AND_EXECUTION_STATUS_2026-12-10.md` and `WAFFERLY_SCHEMA_V3_TO_PRIME86_RECONCILIATION_STATUS_2026-12-10.md`.
+
+**Gate status is unchanged:** Gate C remains NOT PASS / EVIDENCE INCOMPLETE; Gate A and Gate B remain OPEN; D5 remains BLOCKED.
