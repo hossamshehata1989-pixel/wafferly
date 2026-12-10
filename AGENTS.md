@@ -495,3 +495,16 @@ Therefore:
 When uncertainty affects architecture, financial correctness, data integrity, security, or irreversible changes:
 
 **STOP AND ASK.**
+
+
+---
+
+## 22. Shared Project Status / Handoff
+
+Before continuing an existing workstream, read:
+
+docs/PROJECT_STATUS.md
+
+This is the shared, living handoff for the current project state: what has been done, what evidence exists, current gate statuses, unresolved work, and the last stopping point. Keep it updated at the end of meaningful sessions.
+
+The same handoff is referenced by CLAUDE.md and GEMINI.md for Claude and Gemini/Antigravity environments. This status file is not an architecture authority and never overrides Wafferly_Project_Rules.md, approved ADRs, or explicit Owner decisions.
