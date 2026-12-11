@@ -156,7 +156,7 @@ EV-01 to EV-08 remain open: atomic Principal+Book+initial Member bootstrap and f
 - Keep shared `chart_accounts` separate from Book-scoped `ledger_accounts`; Account ID, Ledger Account ID and Chart Account ID are distinct. Account-to-Ledger mapping must match Book, currency and nature and become immutable after posted history.
 - Categories are Book-scoped metadata. Every Expense Transaction has exactly one Category; missing selection resolves to that Book's protected `Uncategorized`. Subcategory is optional but must share Book and parent Category.
 - The partial unique index for an Expense Ledger Account permits **at most one** per `(book_id, currency_code)`; it does not create one. Bootstrap/provisioning must prove existence before Expense is enabled.
-- Receipt-first / Transaction / Journal / Ledger / D-13 link ordering must be valid under the exact successor's real constraints and one SQLite transaction. D2 Restored's `receipt_requires_posted_transaction_insert` conflicts with Receipt-first; Prime's operation-specific guards are a better design reference, not 2.31 acceptance evidence.
+- **Receipt-first evidence must not be conflated:** the exact 6-Dec D2 Restored SQL SHA-256 `B7CB1777…EEF55F` has no Transaction→Receipt FK or insert guard enforcing that a matching Receipt exists before Transaction creation. Its `receipt_requires_posted_transaction_insert` only blocks adding a result link unless the referenced Transaction is already Posted; in that exact file it does not compare Receipt and Transaction Principal. The 27-Nov amended matrix describes a different Restored SHA-256 `B5BEEA…EED5B` and must not be used as proof for the 6-Dec `B7CB…` file. Prime 86 adds `transaction_receipt_initiator_guard` and `idempotency_transaction_result_guard`, which are stronger design references for matching Receipt/Operation/Principal/result links, but remain unproven on the target 2.31 graph and production UoW.
 - The legacy `LedgerPurpose` values (`expense`, `income`, `transfer`, `debt`, `adjustment`, `investment`) are persisted in the inspected Hive snapshot. In that builder, `debt` denotes the Credit Card liability line, not all Debt products. Preserve Hive compatibility until every semantic consumer is migrated and tested.
 - The 2.31.0 isolated package evidence belongs to D2 Restored (19 tables, 14 indexes, 46 triggers, 1 view), not Prime 86. Prime 86's recorded probe uses Drift 2.35.3 / drift_dev 2.35.2 / sqlite3 3.8.0. Prime has no demonstrated target-2.31 codegen/runtime acceptance. Do not substitute either lane for the root app combined-dependency test.
 
@@ -203,6 +203,35 @@ This matrix records candidate DDL behavior from Rev 4, not runtime acceptance or
 **V2 / excluded boundaries from the Product Scope Baseline:** advanced performance analytics (TWR/XIRR, benchmark comparisons, advanced look-through), PDF/Excel/CSV import and bank/broker integrations, incomplete broker transfers, real-time pricing and automated non-primary markets, advanced corporate actions, complex rentals/partner workflows, advanced property management/ERP, complex off-plan cancellation/claims, and advanced unlisted-REIT redemption are V2. Crypto, personal-use assets inside Investment Domain, generic per-investment attachments, brokerage/property-management ERP, a new universal Investment Engine, per-asset-class Ledgers and Ledger postings from price/NAV changes are excluded.
 
 **Cutover rule:** this matrix does not yet mark any omitted V1 capability as deferred. The final successor package must identify which required V1 persistence is present in the initial cutover and which, if any, needs an explicit owner-approved sequencing decision with a concrete pre-release migration path. V2 work should not be pulled forward merely because an old v3 proposal contains tables.
+
+### 2C. Trigger inventory — preliminary classification on frozen source identities
+
+**Review rule:** no trigger is removed, weakened or moved solely because a reviewer prefers application logic. The classification below is a source-level proposal. The final successor trigger pass must be revalidated against its exact SQL + `.drift` hashes and completed within the owner-approved one-day window after that source is fixed.
+
+#### Exact 6-Dec D2 Restored source — SHA-256 `B7CB177769512C920476E690BF3F87BC03162BE311CA2BF69F48534232EEF55F`
+
+The SQL source was read directly from the 6-Dec snapshot. It declares 46 triggers. Proposed disposition:
+
+| Classification | Trigger names | Count |
+|---|---|---:|
+| KEEP IN DATABASE | `currencies_identity_scale_immutable`, `chart_account_no_update`, `chart_account_no_delete`, `ledger_account_mapping_nature_insert`, `account_ledger_currency_insert`, `account_ledger_currency_update`, `account_classification_immutable_after_post`, `account_system_identity_immutable`, `system_account_classification_immutable`, `ledger_account_mapping_update_guard`, `transaction_account_currency_insert`, `transaction_insert_must_be_draft`, `transaction_frozen_after_journal_post`, `transaction_immutable_when_posted`, `transaction_no_delete_when_posted`, `opening_balance_currency_guard`, `opening_details_immutable_after_post`, `opening_details_no_delete_after_post`, `reconciliation_details_immutable_after_post`, `reconciliation_details_no_delete_after_post`, `correction_terminal_source_guard`, `invalidation_terminal_source_guard`, `financial_corrections_no_update`, `financial_corrections_no_delete`, `financial_invalidations_no_update`, `financial_invalidations_no_delete`, `journal_insert_must_be_draft`, `ledger_entry_draft_only_insert`, `ledger_entry_immutable_after_post_delete`, `ledger_entry_draft_only_update_validation`, `transaction_post_requires_journal`, `posted_journal_immutable`, `posted_journal_no_delete`, `idempotency_receipt_no_update`, `idempotency_receipt_no_delete`, `idempotency_transaction_no_update`, `idempotency_transaction_no_delete` | 37 |
+| NEEDS TEST | `transaction_account_currency_and_semantics_update`, `reconciliation_currency_guard`, `ledger_entry_immutable_after_post_insert`, `journal_posting_validation` | 4 |
+| NEEDS TEST — conditional legacy-result retirement / replacement proof | `idempotency_balance_change_no_delete`, `idempotency_balance_change_no_update`, `idempotency_mutation_no_delete`, `idempotency_mutation_no_update`, `receipt_requires_posted_transaction_insert` | 5 |
+| MOVE TO ENGINE | None identified from these 46 definitions. Engine/UI orchestration rules are not a reason to remove database integrity guards. | 0 |
+| SIMPLIFY | None approved. No simplification is justified before the replacement is proven. | 0 |
+
+The four NEEDS TEST entries require: draft update positive/negative cases; reconciliation Transaction amount = absolute signed detail difference; verification of `ledger_entry_immutable_after_post_insert` actual `BEFORE UPDATE` behavior despite its name; and operation-specific Journal posting tests, including the zero-Genesis authority conflict and types outside D-13. The five legacy-result triggers remain until D-13 DTO/API/consumer transition and the replacement result model are tested; their retirement is not currently authorized.
+
+#### Prime 86 exact candidate identity — SQL SHA-256 `FC93DE69436BEBB5219AA05CE463BD32AD0615FDE5C59F14C272C214D5319B0B`
+
+The 27-Nov amended source matrix records 9 Prime-only triggers and 5 Restored-only triggers for the **older Restored source hash B5BEEA…**, not the 6-Dec B7CB… artifact. Treat this as a bounded design reference, not proof of direct parity against B7CB.
+
+| Classification | Prime-only trigger names | Count |
+|---|---|---:|
+| KEEP IN DATABASE | `book_id_immutable`, `principal_id_immutable`, `transaction_operation_identity_immutable`, `category_system_identity_protection`, `category_system_no_delete` | 5 |
+| NEEDS TEST | `transaction_receipt_initiator_guard`, `idempotency_transaction_result_guard`, `financial_correction_receipt_initiator_guard`, `financial_invalidation_receipt_initiator_guard` | 4 |
+
+For the final comparison, first obtain/reconfirm the exact Prime SQL and `.drift` bytes by their hashes, then compare all 50 definitions against the selected successor. In particular, verify Receipt-before-Transaction, same Operation + initiating Principal, contiguous 1-based result ordinals, Correction/Invalidation Receipt links, and that each immutable guard protects the intended rows/fields. No missing proof is marked PASS.
 
 ### 3. Required scope control
 
@@ -265,4 +294,4 @@ Previously approved engine boundaries remain unchanged:
 | Date | Phase / milestone | Change | Validation | Commit / PR |
 |---|---|---|---|---|
 | 2026-12-11 | Plan approval and Git registration | Owner approved Version 2 and the four decisions listed above; plan, progress register and Architecture Decision Log entry merged. | PR #3 merged; no code/schema tests run. | Merge: ab3b0e76859884132d3424d0f3c83b035b721b4e |
-| 2026-12-11 | Phase 1 source review / Rev 11 correction | PR #4 merged the preliminary source review; PR #5 records Rev 11's corrected status classes, first-slice implications and scope separation in this same progress register. | Source/document review only; no SQL/codegen/app/runtime tests. | PR #4 merge 6c3971821b30bc0da04a876f351c072951a9f32d; PR #5 OPEN |
+| 2026-12-11 | Phase 1 source review / Rev 11 correction | PR #4 merged the preliminary source review; PR #5 records Rev 11 classification, first-slice and operation matrix, product-scope coverage and preliminary trigger dispositions in this same progress register. | Source/document review only; no SQL/codegen/app/runtime tests. | PR #4 merge 6c3971821b30bc0da04a876f351c072951a9f32d; PR #5 OPEN |
