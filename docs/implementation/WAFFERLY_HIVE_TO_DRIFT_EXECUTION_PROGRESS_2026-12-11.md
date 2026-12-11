@@ -5,9 +5,10 @@
 **Implementation status:** NOT STARTED  
 **Owner:** Hossam Shehata  
 **Repository:** hossamshehata1989-pixel/wafferly  
-**Governance branch:** docs/hive-to-drift-execution-v2-20261211  
+**Governance branch:** docs/hive-to-drift-execution-v2-20261211 (merged)  
+**Current Phase 1 branch:** phase1/schema-v1-decision-20261211  
 **Base branch:** feature/drift-cutover  
-**Base commit:** efaf80775e8ebde999459ddf8ec5809522488c7d
+**Base commit:** ab3b0e76859884132d3424d0f3c83b035b721b4e
 
 ## Operating rule
 
@@ -44,7 +45,7 @@ These are the recorded baseline statuses from the owner-approved Version 2 plan 
 | Phase | Name | Status | Exit evidence required | Commit / PR |
 |---|---|---|---|---|
 | 0 | Repository protection | NOT STARTED — NON-BLOCKING | Dedicated clean work branch; Windows clone check; verify the ten problematic filenames and references/hashes before any removal; preserve all protected worktrees and unrelated changes. | Pending |
-| 1 | Schema V1 decision | READY — NOT STARTED | Within a maximum one-week timebox: select exact candidate + SHA256; map the shared core and V1 engine persistence; classify every trigger in one day; list pre-first-slice blockers, pre-release blockers, and explicitly deferred items; produce one .drift source; run codegen and fresh-create/FK/seed checks on the pinned 2.31.0 target graph; owner accepts the candidate. | Pending |
+| 1 | Schema V1 decision | IN PROGRESS — READ-ONLY REVIEW | Within a maximum one-week timebox: select exact candidate + SHA256; map the shared core and V1 engine persistence; classify every trigger in one day; list pre-first-slice blockers, pre-release blockers, and explicitly deferred items; produce one .drift source; run codegen and fresh-create/FK/seed checks on the pinned 2.31.0 target graph; owner accepts the candidate. | Pending |
 | 2 | Drift app integration alongside Hive | BLOCKED BY PHASE 1 | Freeze Hive storage contract; verify no build/generation dependency before removing hive_generator; integrate pinned Drift stack; Android open/close/reopen; regression suite without new failures. | Pending |
 | 3 | Drift UnitOfWork and idempotency | BLOCKED BY PHASE 2 | Gate A Atomicity and Gate B Durable Idempotency have separate acceptance results on the same real Drift UnitOfWork; failure injection; deferred-FK commit failure; Created/Replay/Conflict; D-13 result-link completeness; restart; same-key concurrency; money precision and journal-shape tests. | Pending |
 | 4 | Manual Expense walking skeleton | BLOCKED BY PHASE 3 | Real mobile flow: screen → FinancialOperationEngine → Drift repositories → Transaction + Journal + Ledger Entries + Receipt + Result in one SQLite transaction; process restart; correct balance; no duplicate on repeated save. Opening Balance remains a separate operation. | Pending |
@@ -53,10 +54,68 @@ These are the recorded baseline statuses from the owner-approved Version 2 plan 
 
 ## Current active work
 
-**Phase:** Governance registration only  
-**Status:** IN PROGRESS — documentation/Git registration committed; PR #3 is open for review. No application or schema implementation performed.  
-**Next execution phase:** Phase 1 — Schema V1 decision.  
+**Phase:** 1 — Schema V1 decision  
+**Status:** IN PROGRESS — source/authority and candidate review only. PR #3 was merged as commit ab3b0e76859884132d3424d0f3c83b035b721b4e. No schema candidate has been selected or promoted; no SQL, Drift source, app code, dependencies or generated files have been changed.  
 **Phase 0 remains non-blocking** and must not delay Phase 1.
+
+
+## Phase 1 — Preliminary read-only source review (11 December 2026)
+
+**Review branch:** phase1/schema-v1-decision-20261211  
+**Base:** feature/drift-cutover at ab3b0e76859884132d3424d0f3c83b035b721b4e  
+**Review mode:** GitHub source inspection + Library artifact inspection. No local working tree, SQL execution, code generation, dependency resolution, or runtime test was run in this milestone.
+
+### Source identities and candidate status
+
+| Source / artifact | Recorded identity / evidence | Phase 1 disposition |
+|---|---|---|
+| D1 SQL baseline — docs/implementation/schema_v4_core.sql | Present on feature/drift-cutover; Git blob a24714dd2c1cd763abff99acde7de5336747455530. Historical 6-Dec snapshot SHA-256 00758aa9360e3a64d1af3f88897afc0e8b0b955a285667be65b9549c1cade2d8; 77 objects (18 tables, 12 indexes, 46 triggers, 1 view). | Preserve as historical D1 baseline; not selected as Schema V1. Snapshot hash must not be presented as a fresh hash of the current branch file. |
+| Current D2 candidate path — docs/implementation/schema_v4_core_d2_candidate.sql | Present on feature/drift-cutover; Git blob 6bdd752a0c2684963c87c52415e8f31596193311. The 6-Dec Matrix identifies this path as an 80-object Restored-content revision, not the older 71-object D2 candidate. | Keep artifact identity separate from filename/history; not selected. |
+| D2 Restored SQL | Newer 6-Dec Library copy SHA-256 B7CB177769512C920476E690BF3F87BC03162BE311CA2BF69F48534232EEF55F; 19 tables, 14 indexes, 46 triggers, 1 view. Not present as a standalone path on the current GitHub branch. An older copy has a different SHA-256 (B5BEEA...); do not conflate them. | Safeguard reference only; not promoted. |
+| D2-B′ Prime 86 | Review archive SHA-256 7556239e061a242b40b71426b4ed654e9985bad5990d33730968ce4d8ad2544d. Drift SHA-256 5dfd7d5a10995e809229adca48e3117f495c4d964a17192b530fd84f6dd31237; SQL SHA-256 fc93de69436bebb5219aa05ce463bd32ad0615fde5c59f14c272c214d5319b0b. Inventory: 19 tables, 16 indexes, 50 triggers, 1 view. | Preferred review/design base for D-13 operation identity/results and category persistence, but not canonical, not on the active branch as an app schema, and not selected. |
+| Historical Prime 71 | Separate older revision: 19 tables, 14 indexes, 38 triggers, no view = 71 objects. | Historical artifact only. Never substitute for Prime 86. |
+| Target Drift 2.31.0 isolated lane | Existing project records report drift 2.31.0 / drift_dev 2.31.0 / sqlite3 2.9.4; schema inventory 19 tables, 14 indexes, 46 triggers, 1 view. | Keep as the target compatibility lane. Prime 86's 2.35.3 / sqlite3 3.8.0 evidence cannot close target Gate C. |
+
+### Confirmed findings affecting the successor schema
+
+1. **Shared financial core:** Book, Principal, Member Actor, Account, Currency, Transaction, Journal, Ledger, Receipt, D-13 Result Links, Idempotency and Source Attribution must be mapped as separate concepts with their approved ownership boundaries. Posted Ledger Entries remain the post-cutover balance authority.
+2. **D-13 and Traceability:** Prime's one-to-many created-Transaction result relation is directionally aligned with D-13 First Slice. Broader Traceability and its mutation references are separate from Source Attribution and D-13 Result Links; Prime 86 has no complete Traceability persistence model.
+3. **Receipt constraints:** D2 Restored contains receipt_requires_posted_transaction_insert, which conflicts with Receipt-first insertion. Prime replaces that older result guard with operation-specific Receipt/Transaction/Result guards. The final insert sequence must be resolved against the exact selected schema, while all receipt, financial effects and complete results remain atomic in one transaction.
+4. **Scheduling:** schedule_occurrence_keys is only a canonical occurrence-slot/idempotency key registry. It does not replace domain-owned Commitments, Schedule Rules, Occurrences or ADR-076 execution-recovery state. Source domains own schedules and lifecycle; Scheduled Money remains a derived view. Debt's Scheduling dependency must be preserved.
+5. **Debt:** neither D2 Restored nor Prime 86 provides the complete Generic Debt Core and specialist persistence contracts for Credit Cards, Loans, BNPL, Temporary Debt, Borrowed Money and ROSCA. No parallel balance or Ledger is permitted.
+6. **Investment and asset domains:** neither D2 Restored nor Prime 86 includes typed persistence for Investment Core V4 (Gold/Silver, Stocks, Funds/REITs, Bonds/T-bills, Certificates/Deposits and Other Investments). The approved V1 product scope also includes direct real estate, basic rental/lease lifecycle and off-plan paid advances. These cannot be silently deferred or replaced by a generic catch-all table.
+7. **FX and valuation:** the Matrix identifies historical FX rate/provenance and manual valuation history as V1 persistence requirements where the Product Baseline requires them. A Currency master alone does not supply FX history. Valuation changes are non-posting; cash trades/settlements use FinancialOperationEngine.
+8. **Planning and categories:** Goals, Budgets, Allocations and activities exist in the Hive inventory but are not represented in the candidate shared core. Prime's Categories/Subcategories are useful for the Expense slice, but its review package does not prove a per-Book Uncategorized bootstrap.
+9. **Identity compatibility:** Prime/D2 remove legacy Account owner/member fields relative to older shapes. The meaning and migration of those fields must be checked against current readers/writers and the approved Principal / Book Owner / Member / Actor model. D-8's ME-per-Expense-session behavior is a UI session rule; it must not become a Principal fallback or overwrite historical NULL actor values.
+
+
+### Target-lane and replay-contract review
+
+- The repository's `tools/drift_231_probe/` is the actual pinned compatibility package: Drift 2.31.0, drift_dev 2.31.0, sqlite3 2.9.4, build_runner 2.15.1. Its `schema_v4_core.drift` and generated database represent the D2 Restored 80-object lane (19 tables, 14 indexes, 46 triggers, 1 view), not Prime 86.
+- The 2.31 restored probe already has targeted codegen/fresh-create checks, six Currency seeds, seven Chart Account seeds, FK enforcement and FK integrity checks, plus restoration negative/positive constraint scenarios and SQL↔Drift parity runners. Existing passing results should be reused; do not repeat them without a new evidence gap.
+- That isolated package does not prove the root app's combined dependency compatibility with `hive_generator`; the package README explicitly leaves that combined dependency check for Phase 2. Root `pubspec.yaml` still declares Hive/Hive Generator and no Drift package. Drift 2.35.3 exists in a separate `drift_probe/` package and must not be used as target-lane evidence.
+- The current 2.31 D2 Restored `onCreate` seeds only currencies and Chart Accounts. It has no Categories/Subcategories or per-Book Uncategorized bootstrap. Prime adds typed Categories/Subcategories and requires a tested Book bootstrap; this must be included in the successor's first-slice creation/failure criteria if Prime's category model is retained.
+- D-13 is limited to `expense` and `opening_balance` First Slice results. It does not define replay DTOs for Scheduled, Credit Card, Correction/Invalidation or autonomous operations. Prime's removal of `idempotency_balance_changes` and `idempotency_mutations` is conditional on the coordinated Engine/API/consumer transition. Keep legacy Hive compatibility fields until that transition is complete; keep Traceability mutation IDs in a distinct Traceability persistence contract.
+- ADR-076 scheduler recovery is separate from the financial Receipt. A committed financial effect followed by failed occurrence/rule advancement must resume scheduling without creating a second effect; the occurrence journal needs an independent durable recovery contract.
+
+**Effect on Phase 1 disposition:** the existing Drift 2.31.0 evidence proves only the isolated D2 Restored lane and its tested surfaces. No target-version Prime 86 codegen/runtime acceptance is presently evidenced by the inspected branch artifacts.
+
+### Preliminary recommendation — not a selection
+
+Prime 86 is the strongest design reference among the inspected candidates for First Slice operation identity, ordered one-to-many result links, and persisted Book-scoped Categories. D2 Restored is the reference for the 46-trigger restored safeguard set and its explicit receipt-order conflict. D1 remains the historical baseline. **No candidate is accepted yet.** The successor must combine the accepted core contracts with explicit dispositions for all approved V1 source domains, retain source-domain ownership and required financial safeguards, and run against Drift 2.31.0 / sqlite3 2.9.4 before an owner selection.
+
+### Remaining Phase 1 work
+
+- Complete a concise object/column/FK/trigger inventory for the exact Prime 86 source and D2 Restored source identities; do not repeat the already-recorded broad v3 table inventory.
+- Resolve all Shared Core gaps required before the first Expense slice (identity/Book authorization, category bootstrap, D-13 receipt/result completeness, FX only if needed by the first slice, ledger/account mappings).
+- Classify the selected successor's triggers in the approved one-day window into the four owner-approved categories; no automatic deletion.
+- Produce a V1 domain disposition covering Debt, Scheduling, Investment, FX/Market Data, Real Estate/Rental/Off-plan, Planning, SMS/Voice, and any other approved V1 capability. Each disposition must be present at cutover, added by a pre-release migration, or separately presented for explicit Owner sequencing approval.
+- Pin the exact 2.31.0 dependency graph and identify which existing probes already cover each acceptance requirement; do not rerun successful isolated probes without a specific evidence gap.
+- Present exact candidate artifact names and fresh SHA-256 hashes, the proposed .drift source path, seed/bootstrap requirements, outstanding blockers and trigger dispositions for explicit Owner acceptance.
+
+**Validation this milestone:** Source/document inspection only. No candidate schema run, codegen, Dart/Flutter test, Android build, SQL change or implementation. Gate A OPEN; Gate B OPEN; Gate C PARTIALLY VALIDATED / EVIDENCE INCOMPLETE; Schema V1 NOT APPROVED; Hive remains current app store.
+
+---
 
 ## Decision record
 
@@ -88,4 +147,4 @@ Previously approved engine boundaries remain unchanged:
 
 | Date | Phase / milestone | Change | Validation | Commit / PR |
 |---|---|---|---|---|
-| 2026-12-11 | Plan approval and Git registration | Owner approved Version 2 and the four decisions listed above; plan, progress register and Architecture Decision Log entry committed. | GitHub files fetched and checked; no code/schema tests run. | PR #3: https://github.com/hossamshehata1989-pixel/wafferly/pull/3 |
+| 2026-12-11 | Plan approval and Git registration | Owner approved Version 2 and the four decisions listed above; plan, progress register and Architecture Decision Log entry merged. | PR #3 merged; no code/schema tests run. | Merge: ab3b0e76859884132d3424d0f3c83b035b721b4e |
