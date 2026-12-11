@@ -1,0 +1,200 @@
+# Draft Amendment — ADR-021: Non-Financial Tracking Start and Conditional Opening Balance
+
+**Target ADR:** ADR-021 — Financial Truth Boundary & Opening Balance Modeling  
+**Draft date:** 11 December 2026  
+**Status:** DRAFT FOR PROJECT OWNER REVIEW — NOT APPROVED  
+**Authority:** Owner-approved OD-01 direction recorded on 11 December 2026  
+**Related authority:** ADR-082 — Books, Accounts, Ledger and Balance Authority  
+**Related open decisions:** OD-05 (Tracking Start Receipt/Idempotency); OD-06 (historical imported transactions before Tracking Start)
+
+> **Governance boundary:** This is proposed amendment text only. It does not modify the existing Accepted ADR-021, approve a schema or data model, select a table/field representation, authorize SQL/Drift/Dart changes, or close any migration Gate. The existing ADR-021 remains the canonical accepted text until the Project Owner explicitly accepts an amendment.
+
+---
+
+## 1. Purpose
+
+The current ADR-021 requires every Account to produce exactly one Genesis Financial Operation, including when the opening amount is zero. ADR-082 and the reviewed Prime 86 candidate require positive Opening Balance details, Transactions and Ledger Entries. The Owner has approved a replacement direction that separates an Account's initial tracking state from any financial opening-balance effect.
+
+This amendment formalizes that direction without weakening the positive-amount, Journal, Ledger, currency, Book, or FinancialOperationEngine requirements in ADR-082 and the other accepted financial boundaries.
+
+## 2. Owner-approved direction to formalize
+
+The following direction was approved by the Project Owner on 11 December 2026:
+
+1. Every Account receives a non-financial **Tracking Start** record.
+2. Tracking Start identifies the Account, the tracking start date/instant, the confirmed opening state, and the source/provenance of that state.
+3. Tracking Start must distinguish an explicitly confirmed zero opening amount from a case where no opening amount was entered. These states are not interchangeable.
+4. A financial Opening Balance is created only when the confirmed opening amount is positive and non-zero.
+5. When created, the financial Opening Balance remains a normal FinancialOperationEngine operation and creates its required Transaction, Journal and Ledger Entries. It must satisfy ADR-082 and the positive-amount constraints; no zero-value financial rows are introduced and no database constraint is weakened.
+6. For Gold V1, the prior conceptual sequence “zero Genesis then add existing gold” is replaced by “Tracking Start then Position Recognition.” The detailed Position Recognition contract is not designed by this amendment.
+7. Whether Tracking Start participates in account-creation Receipt/Idempotency remains open under OD-05 and is not decided here.
+
+## 3. Proposed normative amendment text
+
+The following wording is proposed for incorporation into ADR-021 after Owner review.
+
+### 3.1 Financial Engine scope and Opening Balance
+
+Keep the existing boundary that Account creation is Reference Data lifecycle and that FinancialOperationEngine is the sole component allowed to create financial effects.
+
+Replace the unconditional statement that every Opening Balance is always a Financial Operation with:
+
+> **A positive, non-zero Opening Balance is a Financial Operation.** When the Account creation workflow includes a confirmed positive opening amount, the application service SHALL invoke FinancialOperationEngine to record the Opening Balance. The operation SHALL create the required financial event and accounting effect in accordance with ADR-082.
+>
+> **Tracking Start is not a Financial Operation.** It records the Account's initial tracking boundary and the state of the opening information supplied or confirmed at that boundary. It SHALL NOT itself create or modify a Transaction, Journal, Ledger Entry, account balance, or other financial effect.
+>
+> An explicitly confirmed zero opening amount and an opening amount that was not entered SHALL NOT be represented by a zero-value Financial Operation. Neither state creates an Opening Balance Transaction, Journal, or Ledger Entries.
+
+This preserves the rule that a real financial opening-balance effect cannot be written directly by Account creation or by a repository outside FinancialOperationEngine.
+
+### 3.2 Tracking Start record
+
+Add the following definition:
+
+> **Tracking Start** is the non-financial record that marks the initial tracking boundary for an Account. Each newly created Account SHALL receive a Tracking Start record.
+>
+> The record SHALL identify:
+> - the affected Account;
+> - the tracking start date/instant;
+> - the confirmed opening state; and
+> - the source/provenance of that state.
+>
+> The recorded opening state SHALL preserve the distinction between:
+> 1. a confirmed positive, non-zero opening amount;
+> 2. an explicitly confirmed zero opening amount; and
+> 3. no opening amount entered / no opening amount confirmed.
+>
+> “No opening amount entered” SHALL NOT be interpreted as a confirmed zero. A confirmed zero SHALL be an explicit user-confirmed state, not inferred from a missing amount.
+>
+> Tracking Start is not an Account balance, a Transaction, a Journal, a Ledger Entry, a Genesis Financial Event, or a substitute accounting record. It does not create a balance or post to the Ledger.
+
+The exact persistence representation, field names, enum/value codes, source taxonomy, nullability, update policy and relationship constraints are intentionally not specified in this ADR amendment draft. They require a later technical contract after this amendment is accepted.
+
+### 3.3 Account creation workflow
+
+Replace the unconditional Genesis workflow with this conditional workflow:
+
+1. The application service creates the Account as Reference Data.
+2. The workflow records the Account's Tracking Start, including its date/instant, confirmed opening state and source/provenance.
+3. If, and only if, the opening state contains a confirmed positive, non-zero amount, the application service invokes FinancialOperationEngine for the Opening Balance.
+4. FinancialOperationEngine creates the required Transaction, Journal and Ledger Entries atomically under the accepted financial UnitOfWork and ADR-082 rules.
+5. If the opening state is explicitly confirmed zero, no financial Opening Balance operation is created.
+6. If no opening amount was entered or confirmed, no financial Opening Balance operation is created.
+
+The workflow SHALL NOT manufacture a zero-value Transaction, Journal, Ledger Entry or Genesis Financial Event to make the Account appear to have a financial opening operation.
+
+A positive Opening Balance remains subject to ADR-082's positive amount/currency detail, effective instant/local-date and stable operation identity requirements. Asset/liability posting direction continues to follow Account and Ledger normal-side semantics; amounts are not made negative to encode the posting direction.
+
+### 3.4 Deterministic history and financial truth
+
+Replace the universal Genesis invariants:
+
+- “Every Account has exactly one Genesis Financial Event.”
+- “No Account enters Financial Truth without an Opening Balance operation.”
+
+with:
+
+> Every Account SHALL have an initial Tracking Start record that identifies when its tracking begins and what opening information was confirmed or left unentered.
+>
+> A Financial Opening Balance event exists only when a positive, non-zero opening amount is confirmed and posted through FinancialOperationEngine.
+>
+> An Account may therefore have a Tracking Start without a financial Opening Balance event. This is valid and does not create zero-value Financial Truth.
+>
+> Transactions and posted Ledger Entries retain their accepted financial-truth and balance-authority roles. Tracking Start does not become a parallel financial ledger or balance source.
+
+### 3.5 Consequences and implementation notes
+
+Replace the consequence that zero opening balances create a Financial Operation and the implementation assumption that every Account receives a Genesis Journal/Transaction with:
+
+- Tracking Start is recorded for every Account independently of whether an opening amount is supplied.
+- A confirmed zero and a missing/unentered amount are distinct states.
+- Only a confirmed positive, non-zero opening amount invokes the financial Opening Balance operation.
+- The positive Opening Balance continues through FinancialOperationEngine and must retain its required Transaction, Journal and Ledger Entries.
+- No zero-value financial rows are created; ADR-082 and the target database's positive amount constraints are not relaxed.
+- Account creation remains a workflow orchestrated by the application service; Tracking Start does not expand FinancialOperationEngine's responsibility to Reference Data.
+- For Gold V1, the conceptual initial sequence is “Tracking Start then Position Recognition,” not “zero Genesis then add existing gold.” The investment operation, valuation and Position Register rules remain subject to the approved Investment Domain V4 contracts and are not specified here.
+
+## 4. Existing ADR-082 rules preserved without change
+
+This amendment does not replace or relax ADR-082. In particular:
+
+- Opening Balance details continue to identify one affected user Account, positive amount/currency, effective instant/local date and stable operation identity.
+- Positive asset Opening Balance posting remains debit Asset Ledger Account / credit Opening Equity Ledger Account.
+- Positive liability Opening Balance posting remains credit Liability Ledger Account / debit Opening Equity Ledger Account.
+- Opening Equity remains a Ledger Account, never a user Account.
+- Book scoping, Account-to-Ledger mapping, currency, balanced Journal/Entries, posted-Ledger balance authority after Drift cutover, immutable date/timezone metadata and the single FinancialOperationEngine writer remain in force.
+- Financial effects and the required event/Journal/Ledger records must commit atomically under the real operation UnitOfWork.
+
+The amendment changes the rule for whether a financial Opening Balance operation is created; it does not change how a valid positive Opening Balance is represented or posted.
+
+## 5. Explicitly unresolved — do not decide in this amendment
+
+### OD-05 — Tracking Start and Receipt/Idempotency
+
+It remains undecided whether Tracking Start participates in Account-creation Receipt/Idempotency. This amendment does not choose any of the following:
+- Receipt required or not required;
+- idempotency namespace/key;
+- result-link behavior;
+- exemption or separate identity; or
+- retry/recovery semantics.
+
+Do not infer any of these from the fact that Tracking Start is non-financial. Present OD-05 separately to the Project Owner before schema/UnitOfWork design for Account creation is finalized.
+
+### OD-06 — Imported transactions dated before Tracking Start
+
+The treatment of historical transactions imported from other personal-finance applications when their dates precede an Account's Tracking Start or financial Opening Balance date remains an open Owner question. This amendment does not choose backdating, exclusion, balance recalculation, a new opening boundary, or any ordering policy.
+
+### Other technical details outside this amendment
+
+This draft does not select:
+- the physical table(s), columns, enum values, keys, indexes, triggers or foreign keys for Tracking Start;
+- mutability, correction, deletion, retention or audit policy for Tracking Start;
+- source/provenance type taxonomy;
+- migration/backfill treatment for existing Accounts and historical Genesis records;
+- whether Tracking Start date/instant is represented by one field or multiple fields; or
+- any changes to D-13 replay or First Slice Receipt semantics.
+
+These are not to be designed implicitly while reviewing the wording of this ADR amendment.
+
+## 6. Historical implementation and verification record
+
+The current Accepted ADR-021 records historical implementation and verification of zero-value Genesis behavior, including a successful zero-opening scenario. Those statements describe the prior implementation and its historical verification; they are not evidence that the newly approved Tracking Start direction has been implemented or tested.
+
+If this amendment is accepted, preserve that historical record with a clear note that the zero-Genesis behavior is superseded prospectively by this amendment. Do not rewrite historical test results as though the new behavior had already been verified.
+
+The new behavior will require its own implementation and tests after separate Owner acceptance and authorization, including at minimum:
+- every Account receives Tracking Start;
+- explicit zero is distinguishable from no opening amount entered;
+- neither explicit zero nor missing amount creates financial rows;
+- a confirmed positive amount creates the valid positive Opening Balance operation through FinancialOperationEngine;
+- asset and liability posting directions remain correct under ADR-082; and
+- all created financial records are atomic.
+
+These are proposed future acceptance conditions, not tests run or passed by this draft.
+
+## 7. Proposed ADR-021 amendment disposition
+
+If accepted by the Project Owner, this amendment will supersede only the ADR-021 passages that require a zero-value Genesis Financial Operation for every Account and the dependent universal-Genesis workflow/consequences. All unrelated ADR-021 decisions remain in force.
+
+Until explicit Owner acceptance:
+- the existing ADR-021 remains the accepted canonical ADR;
+- this file remains a review draft only;
+- no schema design, SQL, Drift source, generated code, Dart/application implementation, dependency change or migration is authorized by this draft; and
+- OD-05 and OD-06 remain open.
+
+---
+
+## Review checklist for the Project Owner
+
+- [ ] The distinction between Tracking Start and Financial Opening Balance is accurately stated.
+- [ ] Every Account receives a Tracking Start record.
+- [ ] Confirmed zero is distinct from no opening amount entered.
+- [ ] Only a confirmed positive, non-zero amount creates Transaction + Journal + Ledger Entries through FinancialOperationEngine.
+- [ ] ADR-082 positive amount and asset/liability posting rules remain unchanged.
+- [ ] Gold V1 wording is limited to “Tracking Start then Position Recognition” without prematurely defining its technical operation.
+- [ ] OD-05 remains unresolved.
+- [ ] OD-06 remains unresolved.
+- [ ] Historical zero-Genesis verification remains historical, not a claim that the new direction is implemented.
+- [ ] No schema or implementation design has been smuggled into the ADR text.
+
+**Owner decision:** PENDING — review this draft and approve, request changes, or reject before any schema design for Tracking Start / Opening Balance.
