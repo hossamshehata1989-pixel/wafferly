@@ -160,6 +160,24 @@ EV-01 to EV-08 remain open: atomic Principal+Book+initial Member bootstrap and f
 - The legacy `LedgerPurpose` values (`expense`, `income`, `transfer`, `debt`, `adjustment`, `investment`) are persisted in the inspected Hive snapshot. In that builder, `debt` denotes the Credit Card liability line, not all Debt products. Preserve Hive compatibility until every semantic consumer is migrated and tested.
 - The 2.31.0 isolated package evidence belongs to D2 Restored (19 tables, 14 indexes, 46 triggers, 1 view), not Prime 86. Prime 86's recorded probe uses Drift 2.35.3 / drift_dev 2.35.2 / sqlite3 3.8.0. Prime has no demonstrated target-2.31 codegen/runtime acceptance. Do not substitute either lane for the root app combined-dependency test.
 
+### 2A. Operation → Journal/Ledger readiness crosswalk (Prime 86 static review)
+
+This matrix records candidate DDL behavior from Rev 4, not runtime acceptance or permission to enable commands.
+
+| Operation / event | D-13 First Slice | Prime 86 static posting evidence | Required boundary before enablement |
+|---|---|---|---|
+| Expense | IN | Explicit Expense Journal validation; Expense requires one Category; source Account and Expense Ledger directions are checked. | Enforce First Slice namespace; atomic Receipt + one/many Transactions + Journal + Ledger Entries + ordered result links; one Category per Transaction; Book-scoped Uncategorized and Expense Ledger Account must exist. |
+| Opening Balance / Genesis | IN | Typed Opening Balance detail and Asset/Liability posting directions are checked; detail/Transaction/Entries must be positive. | Resolve OD-01: ADR-021 requires one Genesis even at zero, while ADR-082/Prime require positive amounts. Then prove the typed detail, Journal and D-13 replay are atomic. |
+| Balance Reconciliation | OUT | Typed detail stores observed/reference/signed difference; Journal validation uses the absolute difference for lines. | Fix TC-01: candidate SQL does not prove Transaction amount equals absolute detail difference. Add a DB invariant or tested same-UoW invariant; include positive/negative sign cases. |
+| Income | OUT | Transaction name and basic destination checks exist; no equivalent Income Journal posting-shape validation is present. | Define its operation/Journal/Income Ledger Account rules and tests before exposing the command. |
+| Transfer | OUT | Transaction type is allowed, but no equivalent Transfer Journal posting-shape validation is present. | Prove source/destination posting, same-currency checks, all command guards and atomicity. Different-currency transfer stays rejected until a separate FX operation exists. |
+| Credit Card Charge | OUT | Basic liability Account type/currency checks exist; no complete Credit Card Charge Journal-shape validation. | Keep Card as a specialist Generic Debt Core adapter. Do not treat legacy LedgerPurpose `debt` on a Card liability line as all Debt products; no second balance/ledger. |
+| Debt / Balance Adjustment | OUT | SQL type labels alone; no complete product-specific posting/Journal contracts. | Define six Debt specialist contracts and operation-to-ledger mapping; enable only after Generic Debt Core routing and Engine/UoW tests. |
+| Correction / Invalidation | OUT | Append-only source records and reversal/replacement Journal roles are represented; candidate date equality currently implies a source policy that the later contract leaves open. | Complete TC-02 before freezing date triggers. Map `adjustment` legacy purpose and prove reversal, replacement and invalidation semantics. |
+| Investment operations / valuation | OUT of D-13 and not represented as typed Investment V4 persistence in Prime 86. | Prime shared core does not prove asset-class operation or Position Register persistence. | Define asset-class-specific operations, Position Register and valuation history. FinancialOperationEngine/shared Ledger records cash effects; price/NAV/valuation observations do not post to Ledger. |
+
+**Enablement rule:** D-13 remains limited to `expense` and `opening_balance`. Do not infer executable readiness from the SQL Transaction type CHECK, a row shape, or a successful isolated DDL probe. Each later operation needs its own accepted contract and test gate.
+
 ### 3. Required scope control
 
 The successor matrix must carry two independent columns:
