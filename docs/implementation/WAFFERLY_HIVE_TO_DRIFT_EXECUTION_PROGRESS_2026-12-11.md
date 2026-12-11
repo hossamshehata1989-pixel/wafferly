@@ -8,7 +8,7 @@
 **Governance branch:** docs/hive-to-drift-execution-v2-20261211 (merged)  
 **Current Phase 1 branch:** feature/drift-cutover  
 **Base branch:** feature/drift-cutover  
-**Base commit:** c9ad130a6e31aad2b523a7fd53d730971d2306b3 (PR #5 and PR #6 merged)
+**Base commit:** deefcbb3abea9aac792955c55dc28fd3463757f8 (PR #5, PR #6 and PR #7 merged)
 
 ## Operating rule
 
@@ -55,7 +55,7 @@ These are the recorded baseline statuses from the owner-approved Version 2 plan 
 ## Current active work
 
 **Phase:** 1 — Schema V1 decision  
-**Status:** IN PROGRESS — source/authority and candidate review only. PR #3 merged as ab3b0e76859884132d3424d0f3c83b035b721b4e; PR #4 merged as 6c3971821b30bc0da04a876f351c072951a9f32d; PR #5 merged with the Rev 11 classification correction, source-identity reconciliation and Owner decisions; PR #6 merged the separate V2 plan clarifications. This follow-up records the Owner's CSV/Excel source-scope clarification. No schema candidate has been selected or promoted; no SQL, Drift source, app code, dependencies or generated files have been changed.  
+**Status:** IN PROGRESS — source/authority and candidate review only. PR #3 merged as ab3b0e76859884132d3424d0f3c83b035b721b4e; PR #4 merged as 6c3971821b30bc0da04a876f351c072951a9f32d; PR #5 merged with the Rev 11 classification correction and source reconciliation; PR #6 merged the separate V2 plan clarifications; PR #7 merged the V1 CSV/Excel source-scope clarification. PR #8 carries the separate ADR-021 Tracking Start amendment draft for Owner review. No schema candidate has been selected or promoted; no SQL, Drift source, app code, dependencies or generated files have been changed.  
 **Phase 0 remains non-blocking** and must not delay Phase 1.
 
 
@@ -179,7 +179,7 @@ This matrix records candidate DDL behavior from Rev 4, not runtime acceptance or
 | Operation / event | D-13 First Slice | Prime 86 static posting evidence | Required boundary before enablement |
 |---|---|---|---|
 | Expense | IN | Explicit Expense Journal validation; Expense requires one Category; source Account and Expense Ledger directions are checked. | Enforce First Slice namespace; atomic Receipt + one/many Transactions + Journal + Ledger Entries + ordered result links; one Category per Transaction; Book-scoped Uncategorized and Expense Ledger Account must exist. |
-| Tracking Start / Opening Balance | IN: non-financial Tracking Start; financial Opening Balance only when non-zero | Prime 86 requires positive financial detail/Transaction/Entries; it does not model Tracking Start as a separate non-financial record. | Draft and review the ADR-021 amendment before schema design. Preserve explicit-zero vs no-entry state; create Transaction + Journal + Ledger Entries only for a positive non-zero Opening Balance. Keep Tracking Start Receipt/Idempotency unresolved under OD-05. |
+| Tracking Start / Opening Balance | D-13 opening_balance applies only to a positive, non-zero financial Opening Balance; Tracking Start is non-financial and is not automatically a D-13 financial result | Prime 86 requires positive financial detail/Transaction/Entries and does not represent Tracking Start separately. | Record Tracking Start for every Account and distinguish explicit zero from no amount entered. Create Transaction + Journal + Ledger Entries only for a confirmed positive, non-zero Opening Balance through FinancialOperationEngine. Keep Tracking Start Receipt/Idempotency unresolved under OD-05. ADR-021 amendment is in PR #8 for Owner review; no schema design before acceptance. |
 | Balance Reconciliation | OUT | Typed detail stores observed/reference/signed difference; Journal validation uses the absolute difference for lines. | Fix TC-01: candidate SQL does not prove Transaction amount equals absolute detail difference. Add a DB invariant or tested same-UoW invariant; include positive/negative sign cases. |
 | Income | OUT | Transaction name and basic destination checks exist; no equivalent Income Journal posting-shape validation is present. | Define its operation/Journal/Income Ledger Account rules and tests before exposing the command. |
 | Transfer | OUT | Transaction type is allowed, but no equivalent Transfer Journal posting-shape validation is present. | Prove source/destination posting, same-currency checks, all command guards and atomicity. Different-currency transfer stays rejected until a separate FX operation exists. |
@@ -269,7 +269,7 @@ This is a candidate-level static crosswalk, not an implementation pass. “Prese
 | Exact money / currency | Integer minor-unit columns and bounded amounts; currency master has scale. Account/Transaction currency guards preserve same-currency operations. | Apply ADR-081 end-to-end: Decimal domain, exact scale conversion, no REAL/double, no silent rounding, checked int64/BigInt aggregate bounds. Keep cross-currency transfers blocked until a separate FX operation/rate contract is approved. |
 | Later operation types | SQL names Income, Transfer, Credit Card Charge, Debt and Balance Adjustment, but reviewed posting validator does not fully define all their Journal shapes. | Keep these paths disabled until each has an accepted operation/authorization/Journal/Ledger/Idempotency contract and tests. Do not infer readiness from a Transaction type CHECK. |
 
-**First Slice closeout result:** Prime 86 is structurally closer to the approved First Slice contract than D2 Restored, especially for the Receipt-before-Transaction identity guard, Categories and D-13 one-to-many results. OD-01's direction is now Owner-approved: Tracking Start is non-financial and a positive Opening Balance is created only when non-zero; the explicit ADR-021 amendment text remains to be drafted and reviewed. TC-01, bootstrap and production-UoW evidence gaps remain, and no target-2.31.0 Prime codegen/runtime has been proven. No Schema V1 recommendation is final until those items are resolved.
+**First Slice closeout result:** Prime 86 is structurally closer to the approved First Slice contract than D2 Restored, especially for the Receipt-before-Transaction identity guard, Categories and D-13 one-to-many results. OD-01's direction is Owner-approved: Tracking Start is non-financial and a positive Opening Balance is created only when non-zero. The ADR-021 amendment wording is now in a separate draft under PR #8 for Owner review; it is not accepted and does not authorize schema design. TC-01, bootstrap and production-UoW evidence gaps remain, and no target-2.31.0 Prime codegen/runtime has been proven. No Schema V1 recommendation is final until those items are resolved.
 
 ### 2E. Preliminary successor direction — NOT a Schema V1 selection
 
@@ -303,8 +303,8 @@ This milestone is document/source reconciliation only. No SQL, Drift codegen, Da
 
 ### Remaining Phase 1 work
 
-1. First Slice static contract matrix is recorded above. Remaining evidence: bootstrap/BookAccess runtime, Category and Expense Ledger provisioning, target-2.31 candidate codegen/fresh-create, complete D-13 DTO/UoW/failure-injection tests, OD-01 and TC-01.
-2. Resolve OD-01's zero-Genesis conflict before claiming full Opening Balance coverage. Keep OD-02 candidate acceptance as a separate final owner action after technical evidence.
+1. First Slice static contract matrix is recorded above. Remaining evidence: Owner review/acceptance of the ADR-021 amendment before any Tracking Start schema design; bootstrap/BookAccess runtime; Category and Expense Ledger provisioning; target-2.31 candidate codegen/fresh-create; complete D-13 DTO/UoW/failure-injection tests; and TC-01.
+2. OD-01 direction is approved; obtain explicit Owner review/acceptance of the ADR-021 amendment before schema design. Keep OD-02 candidate acceptance as a separate final Owner action after the successor and target-toolchain evidence package exist.
 3. Finish the exact Prime 86 vs D2 Restored object/column/FK/trigger crosswalk; classify every trigger for the exact successor within one day, after its source identity is fixed.
 4. Product Release vs phase-aware cutover matrix now covers the V1 asset, real-estate, FX/valuation, Planning, Debt/Financing, Scheduling, Voice, SMS and Traceability domains. Remaining work is to reconcile any exact Planning/Debt release-placement clauses and bind each domain to its owning module and migration acceptance tests.
 5. Pin the actual target 2.31.0 dependency graph and map existing probe evidence versus uncovered acceptance requirements. Do not rerun already-passing isolated probes absent a specific gap; do not call Prime 2.35.3 evidence Gate C.
@@ -351,4 +351,5 @@ Previously approved engine boundaries remain unchanged:
 |---|---|---|---|---|
 | 2026-12-11 | Plan approval and Git registration | Owner approved Version 2 and the four decisions listed above; plan, progress register and Architecture Decision Log entry merged. | PR #3 merged; no code/schema tests run. | Merge: ab3b0e76859884132d3424d0f3c83b035b721b4e |
 | 2026-12-11 | Phase 1 source review / Rev 11 correction | PR #4 merged the preliminary source review. PR #5 consolidates Rev 11 classification, normalized D2 source identity, corrected Receipt-first analysis, Owner decisions and V1 scope coverage in this progress register. | Source/document inspection only; no SQL/codegen/app/runtime tests. | PR #4 merge 6c3971821b30bc0da04a876f351c072951a9f32d; PR #5 |
-| 2026-12-11 | CSV/Excel source-scope clarification | Distinguishes V1 historical transactions exported from other personal-finance apps (CSV/Excel) from V2 bank/broker statement imports and integrations; adds TC-14 and leaves OD-06 open for pre-Tracking-Start dates. PR #5 and PR #6 were already merged before this follow-up. | Source/document clarification only; no import design, schema, SQL, Drift, codegen or runtime tests. | Branch: correction/csv-import-source-scope-20261211; PR #7 OPEN |
+| 2026-12-11 | CSV/Excel source-scope clarification | Distinguishes V1 historical transactions exported from other personal-finance apps (CSV/Excel) from V2 bank/broker statement imports and integrations; adds TC-14 and leaves OD-06 open for pre-Tracking-Start dates. | Source/document clarification only; no import design, schema, SQL, Drift, codegen or runtime tests. | PR #7 merged: deefcbb3abea9aac792955c55dc28fd3463757f8 |
+| 2026-12-11 | ADR-021 Tracking Start amendment draft | Drafts the Owner-approved OD-01 direction as a standalone amendment proposal; preserves OD-05/OD-06 as unresolved and prohibits schema design before Owner acceptance. | Source-based wording review against current ADR-021 and ADR-082; no schema, SQL, Drift, codegen, Dart or runtime work. | Branch: adr/021-tracking-start-amendment-draft-20261211; PR #8 draft for Owner review |
