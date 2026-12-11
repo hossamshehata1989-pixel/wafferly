@@ -45,7 +45,7 @@ These are the recorded baseline statuses from the owner-approved Version 2 plan 
 | Phase | Name | Status | Exit evidence required | Commit / PR |
 |---|---|---|---|---|
 | 0 | Repository protection | NOT STARTED — NON-BLOCKING | Dedicated clean work branch; Windows clone check; verify the ten problematic filenames and references/hashes before any removal; preserve all protected worktrees and unrelated changes. | Pending |
-| 1 | Schema V1 decision | IN PROGRESS — READ-ONLY REVIEW | Within a maximum one-week timebox: select exact candidate + SHA256; map the shared core and V1 engine persistence; classify every trigger in one day; list pre-first-slice blockers, pre-release blockers, and explicitly deferred items; produce one .drift source; run codegen and fresh-create/FK/seed checks on the pinned 2.31.0 target graph; owner accepts the candidate. | Pending |
+| 1 | Schema V1 decision | IN PROGRESS — READ-ONLY REVIEW | Within a maximum one-week timebox: complete first-slice contract mapping and V1 scope disposition; classify every successor trigger within one day after source identity is fixed; produce one reconciled .drift source; run codegen and fresh-create/FK/seed checks on the pinned 2.31.0 target graph; obtain explicit Owner candidate acceptance. | PR #5 OPEN |
 | 2 | Drift app integration alongside Hive | BLOCKED BY PHASE 1 | Freeze Hive storage contract; verify no build/generation dependency before removing hive_generator; integrate pinned Drift stack; Android open/close/reopen; regression suite without new failures. | Pending |
 | 3 | Drift UnitOfWork and idempotency | BLOCKED BY PHASE 2 | Gate A Atomicity and Gate B Durable Idempotency have separate acceptance results on the same real Drift UnitOfWork; failure injection; deferred-FK commit failure; Created/Replay/Conflict; D-13 result-link completeness; restart; same-key concurrency; money precision and journal-shape tests. | Pending |
 | 4 | Manual Expense walking skeleton | BLOCKED BY PHASE 3 | Real mobile flow: screen → FinancialOperationEngine → Drift repositories → Transaction + Journal + Ledger Entries + Receipt + Result in one SQLite transaction; process restart; correct balance; no duplicate on repeated save. Opening Balance remains a separate operation. | Pending |
@@ -55,7 +55,7 @@ These are the recorded baseline statuses from the owner-approved Version 2 plan 
 ## Current active work
 
 **Phase:** 1 — Schema V1 decision  
-**Status:** IN PROGRESS — source/authority and candidate review only. PR #3 merged as ab3b0e76859884132d3424d0f3c83b035b721b4e; PR #4 merged as 6c3971821b30bc0da04a876f351c072951a9f32d. No schema candidate has been selected or promoted; no SQL, Drift source, app code, dependencies or generated files have been changed.  
+**Status:** IN PROGRESS — source/authority and candidate review only. PR #3 merged as ab3b0e76859884132d3424d0f3c83b035b721b4e; PR #4 merged as 6c3971821b30bc0da04a876f351c072951a9f32d; PR #5 is open for the Rev 11 status correction. No schema candidate has been selected or promoted; no SQL, Drift source, app code, dependencies or generated files have been changed.  
 **Phase 0 remains non-blocking** and must not delay Phase 1.
 
 
@@ -221,3 +221,4 @@ Previously approved engine boundaries remain unchanged:
 | Date | Phase / milestone | Change | Validation | Commit / PR |
 |---|---|---|---|---|
 | 2026-12-11 | Plan approval and Git registration | Owner approved Version 2 and the four decisions listed above; plan, progress register and Architecture Decision Log entry merged. | PR #3 merged; no code/schema tests run. | Merge: ab3b0e76859884132d3424d0f3c83b035b721b4e |
+| 2026-12-11 | Phase 1 source review / Rev 11 correction | PR #4 merged the preliminary source review; PR #5 records Rev 11's corrected status classes, first-slice implications and scope separation in this same progress register. | Source/document review only; no SQL/codegen/app/runtime tests. | PR #4 merge 6c3971821b30bc0da04a876f351c072951a9f32d; PR #5 open at 6b76c6ae39b2f9a0d9f17d8adcdc0007ed7537c7 |
