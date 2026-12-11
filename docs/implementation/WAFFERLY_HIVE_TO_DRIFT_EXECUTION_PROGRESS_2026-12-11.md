@@ -6,9 +6,9 @@
 **Owner:** Hossam Shehata  
 **Repository:** hossamshehata1989-pixel/wafferly  
 **Governance branch:** docs/hive-to-drift-execution-v2-20261211 (merged)  
-**Current Phase 1 branch:** phase1/rev11-status-correction-20261211  
+**Current Phase 1 branch:** feature/drift-cutover  
 **Base branch:** feature/drift-cutover  
-**Base commit:** 6c3971821b30bc0da04a876f351c072951a9f32d
+**Base commit:** c9ad130a6e31aad2b523a7fd53d730971d2306b3 (PR #5 and PR #6 merged)
 
 ## Operating rule
 
@@ -55,7 +55,7 @@ These are the recorded baseline statuses from the owner-approved Version 2 plan 
 ## Current active work
 
 **Phase:** 1 — Schema V1 decision  
-**Status:** IN PROGRESS — source/authority and candidate review only. PR #3 merged as ab3b0e76859884132d3424d0f3c83b035b721b4e; PR #4 merged as 6c3971821b30bc0da04a876f351c072951a9f32d; PR #5 carries the Rev 11 classification correction, source-identity reconciliation and Owner decisions recorded on 11 December. No schema candidate has been selected or promoted; no SQL, Drift source, app code, dependencies or generated files have been changed.  
+**Status:** IN PROGRESS — source/authority and candidate review only. PR #3 merged as ab3b0e76859884132d3424d0f3c83b035b721b4e; PR #4 merged as 6c3971821b30bc0da04a876f351c072951a9f32d; PR #5 merged with the Rev 11 classification correction, source-identity reconciliation and Owner decisions; PR #6 merged the separate V2 plan clarifications. This follow-up records the Owner's CSV/Excel source-scope clarification. No schema candidate has been selected or promoted; no SQL, Drift source, app code, dependencies or generated files have been changed.  
 **Phase 0 remains non-blocking** and must not delay Phase 1.
 
 
@@ -127,7 +127,7 @@ Prime 86 is the strongest design reference among the inspected candidates for Fi
 **OWNER-APPROVED — 11 DECEMBER 2026; DO NOT REOPEN THE APPROVED DIRECTION**
 
 - **OD-01 — Zero Genesis replacement direction:** every Account receives a non-financial `Tracking Start` record containing the Account, start date/instant, confirmed opening state and source. The record must distinguish explicitly confirmed zero from no opening amount entered. A financial Opening Balance (`Transaction` + `Journal` + `Ledger Entries`) is created only when the amount is non-zero; the amount remains positive as required by ADR-082 and Prime 86. No zero-value financial rows and no weakening of database constraints. ADR-021 requires an explicit amendment; amendment text must be drafted and reviewed before schema design for this path. For Gold V1, replace “zero Genesis then add existing gold” with “Tracking Start then Position Recognition”; review this flow when the ADR-021 amendment is drafted. **Unresolved and not decided:** whether Tracking Start participates in account-creation Receipt/Idempotency.
-- **CSV/Excel Import:** V1, as confirmed by the Decision Register dated 10 December and Owner confirmation on 11 December. PDF and image/OCR import remain V2.
+- **CSV/Excel Import — V1:** import historical transactions exported by the user from other personal-finance / expense-tracking applications. This does **not** include bank or broker statements. Bank/broker statement import in PDF/Excel/CSV formats and bank/broker integrations remain V2 under ADR-088; PDF and image/OCR import also remain V2. This clarifies two distinct use cases and does not amend the approved Product Scope Baseline.
 - **Voice Input:** V1 and highest priority; on-device speech recognition at launch. The Cloud path may be architecturally prepared but remains disabled at launch until compliance with Egypt's Personal Data Protection Law is established.
 
 **OWNER DECISION REQUIRED**
@@ -138,6 +138,7 @@ Prime 86 is the strongest design reference among the inspected candidates for Fi
 | OD-03 | Approve any material reduction/deferral of a capability already inside explicitly approved cutover scope. | Conditional: required only if a concrete scope-reduction proposal is made. Product Release Scope and Initial Drift Cutover Scope must be separate columns. |
 | OD-04 | Financial Attribution / joint-Account ownership semantics, only if a concrete V1 use case requires them. | Not a First Slice blocker. Keep distinct from Actor and do not invent a mapping. |
 | OD-05 | Decide whether non-financial `Tracking Start` participates in account-creation Receipt/Idempotency. | Explicitly unresolved. Do not encode a Receipt, idempotency key, result link or exemption in schema/DDL until presented to the Owner and decided. |
+| OD-06 | Decide how imported transactions dated before an account's `Tracking Start` or financial Opening Balance date are treated. | Open Owner question; present it before closing the CSV/Excel import contract. No backdating, exclusion, opening-balance recalculation or balance-order policy is selected. |
 
 **TECHNICAL / DOMAIN CONTRACT OPEN — approved direction exists**
 
@@ -156,6 +157,7 @@ Prime 86 is the strongest design reference among the inspected candidates for Fi
 | TC-11 | Transaction-type / executable-operation matrix | A declared SQL type does not enable a command. Map operation, authorization, Journal shape, ledger lines, idempotency and tests for each type. |
 | TC-12 | Financing allocations / historical settlement | Allocation, provenance, reversal and outstanding calculations without duplicate principal. |
 | TC-13 | Category / Budget relationship | Same-Book composite relationship and category granularity; include protected per-Book Uncategorized bootstrap. |
+| TC-14 | Historical transaction import from other personal-finance / expense apps via CSV/Excel | Define Import Batch and source provenance; prevent duplicate import of the same source file using source-level fingerprint/deduplication, separate from FinancialOperationEngine financial idempotency; map accounts and categories; require Review → Confirm before saving; route every financial effect through FinancialOperationEngine only. Keep OD-06 unresolved until its temporal/balance policy is owner-decided. |
 
 **IMPLEMENTATION / EVIDENCE PENDING**
 
@@ -177,7 +179,7 @@ This matrix records candidate DDL behavior from Rev 4, not runtime acceptance or
 | Operation / event | D-13 First Slice | Prime 86 static posting evidence | Required boundary before enablement |
 |---|---|---|---|
 | Expense | IN | Explicit Expense Journal validation; Expense requires one Category; source Account and Expense Ledger directions are checked. | Enforce First Slice namespace; atomic Receipt + one/many Transactions + Journal + Ledger Entries + ordered result links; one Category per Transaction; Book-scoped Uncategorized and Expense Ledger Account must exist. |
-| Opening Balance / Genesis | IN | Typed Opening Balance detail and Asset/Liability posting directions are checked; detail/Transaction/Entries must be positive. | Resolve OD-01: ADR-021 requires one Genesis even at zero, while ADR-082/Prime require positive amounts. Then prove the typed detail, Journal and D-13 replay are atomic. |
+| Tracking Start / Opening Balance | IN: non-financial Tracking Start; financial Opening Balance only when non-zero | Prime 86 requires positive financial detail/Transaction/Entries; it does not model Tracking Start as a separate non-financial record. | Draft and review the ADR-021 amendment before schema design. Preserve explicit-zero vs no-entry state; create Transaction + Journal + Ledger Entries only for a positive non-zero Opening Balance. Keep Tracking Start Receipt/Idempotency unresolved under OD-05. |
 | Balance Reconciliation | OUT | Typed detail stores observed/reference/signed difference; Journal validation uses the absolute difference for lines. | Fix TC-01: candidate SQL does not prove Transaction amount equals absolute detail difference. Add a DB invariant or tested same-UoW invariant; include positive/negative sign cases. |
 | Income | OUT | Transaction name and basic destination checks exist; no equivalent Income Journal posting-shape validation is present. | Define its operation/Journal/Income Ledger Account rules and tests before exposing the command. |
 | Transfer | OUT | Transaction type is allowed, but no equivalent Transfer Journal posting-shape validation is present. | Prove source/destination posting, same-currency checks, all command guards and atomicity. Different-currency transfer stays rejected until a separate FX operation exists. |
@@ -190,7 +192,7 @@ This matrix records candidate DDL behavior from Rev 4, not runtime acceptance or
 
 ### 2B. Product Release Scope vs Initial Drift Cutover Scope — V1 domain coverage
 
-**Controlling product source:** `Wafferly_Product_Scope_Baseline_V1_V2_AR_v1.0.docx` (4 December 2026; scope approved through Q190). Its approval is at product/user-behavior level only; it is not technical approval of tables, DDL, ADR implementation or tests. The two scope columns below must therefore remain separate. The Project Owner confirmed on 11 December that CSV/Excel import is V1; PDF and image/OCR import remain V2.
+**Controlling product source:** `Wafferly_Product_Scope_Baseline_V1_V2_AR_v1.0.docx` (4 December 2026; scope approved through Q190). Its approval is at product/user-behavior level only; it is not technical approval of tables, DDL, ADR implementation or tests. The two scope columns below must therefore remain separate. On 11 December the Project Owner clarified that V1 CSV/Excel import means historical transaction files exported from other personal-finance / expense apps. It excludes bank/broker statements. ADR-088's V2 treatment of bank/broker statement import in PDF/Excel/CSV formats and bank/broker integrations remains unchanged; PDF and image/OCR import also remain V2. This is a clarification of distinct use cases, not a change to the approved Product Scope Baseline.
 
 | Product capability | Product Release Scope | Candidate persistence coverage (D2 Restored / Prime 86) | Initial Drift Cutover / phase disposition |
 |---|---|---|---|
@@ -201,7 +203,7 @@ This matrix records candidate DDL behavior from Rev 4, not runtime acceptance or
 | Bonds / T-bills | V1. Face, purchase price, contractual value, coupons, sale and settlement are distinct; manual market value allowed. | No typed instrument/holding, coupon schedule/receipt, accrued-interest or contractual/market valuation records. | Phase 5 V1 migration before release; maturity is not settlement. |
 | Certificates / Term Deposits | V1. Each certificate/deposit is an independent contract-backed asset; break/penalty and actual settlement are tracked. | No typed deposit contract, accrual, premature-break or maturity-settlement records. | Phase 5 V1 migration before release; reuse shared financial truth, no asset-class Ledger. |
 | Other Investments | V1 manual record for permitted asset types, with minimum identity/cost-or-start-value/tracking-start fields; current value optional and typed. Crypto excluded. | No typed asset identity/position/valuation record beyond broad Account classification. | Phase 5 V1 manual persistence before release; no universal catch-all Engine and no Crypto. |
-| CSV / Excel Import | V1, confirmed by the Project Owner on 11 December based on the 10 December Decision Register. | Import-source/provenance and user-confirmed import workflow persistence still require mapping; no assumption that this is already implemented by either schema candidate. | Map the V1 CSV/Excel import persistence and lifecycle into the successor before V1 release. PDF and image/OCR import remain V2. |
+| CSV / Excel Import from Other Apps | V1: historical transactions exported by the user from other personal-finance / expense apps in CSV/Excel. Bank and broker statements are excluded. | Import Batch, source provenance, file-level duplicate detection, account/category mapping and review/confirmation persistence still require a technical contract; neither candidate proves this workflow. | Define the V1 import contract before release; require Review → Confirm and route every financial save through FinancialOperationEngine. Bank/broker statement imports in PDF/Excel/CSV and bank/broker integrations remain V2 under ADR-088; PDF/image/OCR import remains V2. OD-06 temporal handling is open. |
 | Direct Real Estate | V1: ownership share, property/purpose, manual valuation history, inclusion choice, partial/full sale history. | No typed property, ownership-share, building/unit or valuation-history persistence in either candidate. | Phase 5 V1 property migration before release; prevent building + units double-counting. |
 | Basic Rental / Lease | V1: per-unit lease, tenant/unit, term, rent/currency/frequency/due and occupancy, collected/receivable/arrears/partial collection, advance rent and deposit semantics. Complex revenue-linked/overlapping schedules are V2. | No typed property-unit lease/tenancy/collection lifecycle in either candidate. | Phase 5 V1 basic lease migration before release; complex V2 lease variants remain deferred. |
 | Off-plan Property | V1: project/unit/contract/ownership and actual Developer Advances. Unpaid installments remain expected obligations, not posted liabilities/assets; complex cancellation/claim lifecycle is V2. | No typed project/unit/contract/advance record in either candidate. | Phase 5 V1 off-plan migration before release; only actual paid advances create financial effects. |
@@ -213,7 +215,7 @@ This matrix records candidate DDL behavior from Rev 4, not runtime acceptance or
 | SMS / bank-message intake | Owner-directed local-first, Regex-first, Suggest → Confirm → Save path; final ADR-074 acceptance remains separate from these persistence findings. | No new financial Transaction/ledger type merely for the message source; sender/instrument/account resolution and review provenance still need mapping. | Phase 5 only after Gate A/B; live SMS and optional independently consented backfill; ambiguous/cross-currency messages remain Review, not auto-post. |
 | Traceability | Required separate audit/diagnostic contract; distinct from D-13 Replay and Source Attribution. | Prime 86 has no typed Traceability persistence. | Phase 3–5: typed Traceability contract and consumers must be mapped before Hive compatibility is retired; keep it separate from D-13. |
 
-**V2 / excluded boundaries from the Product Scope Baseline:** advanced performance analytics (TWR/XIRR, benchmark comparisons, advanced look-through), PDF and image/OCR import, bank/broker integrations, incomplete broker transfers, real-time pricing and automated non-primary markets, advanced corporate actions, complex rentals/partner workflows, advanced property management/ERP, complex off-plan cancellation/claims, and advanced unlisted-REIT redemption are V2. CSV/Excel import is V1 per the Owner decision recorded on 11 December 2026. Crypto, personal-use assets inside Investment Domain, generic per-investment attachments, brokerage/property-management ERP, a new universal Investment Engine, per-asset-class Ledgers and Ledger postings from price/NAV changes are excluded.
+**V2 / excluded boundaries from the Product Scope Baseline:** advanced performance analytics (TWR/XIRR, benchmark comparisons, advanced look-through), PDF and image/OCR import, **bank/broker statement import in PDF/Excel/CSV formats and bank/broker integrations**, incomplete broker transfers, real-time pricing and automated non-primary markets, advanced corporate actions, complex rentals/partner workflows, advanced property management/ERP, complex off-plan cancellation/claims, and advanced unlisted-REIT redemption are V2. V1 CSV/Excel import is limited to historical transaction files exported by the user from other personal-finance / expense apps; this is not bank/broker statement import and does not amend ADR-088. Crypto, personal-use assets inside Investment Domain, generic per-investment attachments, brokerage/property-management ERP, a new universal Investment Engine, per-asset-class Ledgers and Ledger postings from price/NAV changes are excluded.
 
 **Cutover rule:** this matrix does not yet mark any omitted V1 capability as deferred. The final successor package must identify which required V1 persistence is present in the initial cutover and which, if any, needs an explicit owner-approved sequencing decision with a concrete pre-release migration path. V2 work should not be pulled forward merely because an old v3 proposal contains tables.
 
@@ -321,7 +323,7 @@ The Project Owner approved on 11 December 2026:
 2. Schema V1 timebox of no more than one week, with Prime 86 as a reference only and target validation pinned to Drift 2.31.0 / sqlite3 2.9.4.
 3. One-day trigger classification into four categories, with no automatic deletion.
 4. Freeze of Hive Models, Type IDs, field order and generated Adapters for the transition.
-5. CSV/Excel Import remains in V1; PDF and image/OCR import remain V2.
+5. Historical transaction import from other personal-finance / expense apps via CSV/Excel remains in V1. Bank/broker statement import in PDF/Excel/CSV formats, bank/broker integrations, and PDF/image/OCR import remain V2 under ADR-088; this is a clarification, not a Baseline amendment.
 6. Voice recognition is on-device at launch; the Cloud path may be architecturally prepared but remains disabled at launch until compliance with Egypt's Personal Data Protection Law is established.
 7. OD-01 direction replaces zero-value financial Genesis postings with non-financial Tracking Start; non-zero positive Opening Balance remains a financial operation. ADR-021 amendment text is pending and must be reviewed before schema design. Tracking Start's Receipt/Idempotency treatment remains undecided.
 
@@ -349,3 +351,4 @@ Previously approved engine boundaries remain unchanged:
 |---|---|---|---|---|
 | 2026-12-11 | Plan approval and Git registration | Owner approved Version 2 and the four decisions listed above; plan, progress register and Architecture Decision Log entry merged. | PR #3 merged; no code/schema tests run. | Merge: ab3b0e76859884132d3424d0f3c83b035b721b4e |
 | 2026-12-11 | Phase 1 source review / Rev 11 correction | PR #4 merged the preliminary source review. PR #5 consolidates Rev 11 classification, normalized D2 source identity, corrected Receipt-first analysis, Owner decisions and V1 scope coverage in this progress register. | Source/document inspection only; no SQL/codegen/app/runtime tests. | PR #4 merge 6c3971821b30bc0da04a876f351c072951a9f32d; PR #5 |
+| 2026-12-11 | CSV/Excel source-scope clarification | Distinguishes V1 historical transactions exported from other personal-finance apps (CSV/Excel) from V2 bank/broker statement imports and integrations; adds TC-14 and leaves OD-06 open for pre-Tracking-Start dates. PR #5 and PR #6 were already merged before this follow-up. | Source/document clarification only; no import design, schema, SQL, Drift, codegen or runtime tests. | Branch: correction/csv-import-source-scope-20261211; PR #7 OPEN |
