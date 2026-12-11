@@ -51,7 +51,7 @@ This preserves the rule that a real financial opening-balance effect cannot be w
 
 Add the following definition:
 
-> **Tracking Start** is the non-financial record that marks the initial tracking boundary for an Account. Each newly created Account SHALL receive a Tracking Start record.
+> **Tracking Start** is the non-financial record that marks the initial tracking boundary for an Account. Every Account SHALL have an initial Tracking Start record. The Account creation workflow SHALL create that record as part of Account creation.
 >
 > The record SHALL identify:
 > - the affected Account;
