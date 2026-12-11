@@ -6,9 +6,9 @@
 **Owner:** Hossam Shehata  
 **Repository:** hossamshehata1989-pixel/wafferly  
 **Governance branch:** docs/hive-to-drift-execution-v2-20261211 (merged)  
-**Current Phase 1 branch:** phase1/schema-v1-decision-20261211  
+**Current Phase 1 branch:** phase1/rev11-status-correction-20261211  
 **Base branch:** feature/drift-cutover  
-**Base commit:** ab3b0e76859884132d3424d0f3c83b035b721b4e
+**Base commit:** 6c3971821b30bc0da04a876f351c072951a9f32d
 
 ## Operating rule
 
@@ -55,14 +55,14 @@ These are the recorded baseline statuses from the owner-approved Version 2 plan 
 ## Current active work
 
 **Phase:** 1 — Schema V1 decision  
-**Status:** IN PROGRESS — source/authority and candidate review only. PR #3 was merged as commit ab3b0e76859884132d3424d0f3c83b035b721b4e. No schema candidate has been selected or promoted; no SQL, Drift source, app code, dependencies or generated files have been changed.  
+**Status:** IN PROGRESS — source/authority and candidate review only. PR #3 merged as ab3b0e76859884132d3424d0f3c83b035b721b4e; PR #4 merged as 6c3971821b30bc0da04a876f351c072951a9f32d. No schema candidate has been selected or promoted; no SQL, Drift source, app code, dependencies or generated files have been changed.  
 **Phase 0 remains non-blocking** and must not delay Phase 1.
 
 
 ## Phase 1 — Preliminary read-only source review (11 December 2026)
 
-**Review branch:** phase1/schema-v1-decision-20261211  
-**Base:** feature/drift-cutover at ab3b0e76859884132d3424d0f3c83b035b721b4e  
+**Review branch:** phase1/rev11-status-correction-20261211  
+**Base:** feature/drift-cutover at 6c3971821b30bc0da04a876f351c072951a9f32d  
 **Review mode:** GitHub source inspection + Library artifact inspection. No local working tree, SQL execution, code generation, dependency resolution, or runtime test was run in this milestone.
 
 ### Source identities and candidate status
@@ -104,14 +104,87 @@ These are the recorded baseline statuses from the owner-approved Version 2 plan 
 
 Prime 86 is the strongest design reference among the inspected candidates for First Slice operation identity, ordered one-to-many result links, and persisted Book-scoped Categories. D2 Restored is the reference for the 46-trigger restored safeguard set and its explicit receipt-order conflict. D1 remains the historical baseline. **No candidate is accepted yet.** The successor must combine the accepted core contracts with explicit dispositions for all approved V1 source domains, retain source-domain ownership and required financial safeguards, and run against Drift 2.31.0 / sqlite3 2.9.4 before an owner selection.
 
+## Phase 1 — Rev 11 decision-status correction and crosswalk follow-through (11 December 2026)
+
+**Controlling source:** `WAFFERLY_SCHEMA_V3_TO_PRIME86_DECISION_STATUS_AND_BLOCKER_CLASSIFICATION_REV11_2026-12-09.md`. Rev 11 explicitly supersedes Rev 10 §4.3 **only for classification**. The technical findings in Rev 10 remain; its old OD-01…OD-10 labels must not be repeated as ten outstanding Owner Decisions.
+
+### 1. Correct status classification
+
+**OWNER-APPROVED — DO NOT REOPEN**
+
+- Principal is the stable local application identity; Book ownership is explicit; First Slice Book resolution and access are owner-only and fail closed.
+- Principal, Book Owner, Financial Member, Selected Member Actor and Financial Attribution are separate. No inferred Actor fallback. The Expense-page `ME` selection is UI/session-local only.
+- Legacy `Account.memberId` is not reinterpreted as Principal, Book Owner, Actor or Financial Attribution under the clean-start First Slice disposition.
+- One operation identity is `(book_id, operation_namespace, operation_id)`. One operation may produce multiple Transactions with ordered result links.
+- D-13 First Slice covers only `expense` and `opening_balance`; Replay Result and broader Traceability are separate. Excluding the two legacy idempotency result tables is conditional on the Engine/API/consumer transition; legacy Hive compatibility stays until coordinated cutover.
+- Generic Debt Core is one mandatory ingress with six specialist products; Credit Card is included. FinancialOperationEngine and the shared Account/Transaction/Journal/Ledger remain the only financial-effect authority.
+- Investment Domain V4, ADR-081 exact-money rules, ADR-082 Book-scoped Ledger authority, ADR-087 versioned schema evolution, ADR-088 product-scope baseline, and the Scheduled Money/source-domain ownership boundary remain binding.
+
+**OWNER DECISION REQUIRED**
+
+| ID | Actual decision | Timing / effect |
+|---|---|---|
+| OD-01 | Resolve the zero-value Opening Balance Genesis conflict: ADR-021 requires one Genesis operation even at zero; ADR-082 describes positive Opening Balance detail; Prime 86 rejects zero Transaction/detail/Entry values. | Direct design blocker for complete Opening Balance acceptance. Do not invent a positive amount or weaken constraints without resolution. |
+| OD-02 | Accept the exact successor Schema candidate, path and SHA-256. | Only after the reconciled successor and target-toolchain evidence package exist. No candidate is currently selected. |
+| OD-03 | Approve any material reduction/deferral of a capability already inside explicitly approved cutover scope. | Conditional: required only if a concrete scope-reduction proposal is made. Product Release Scope and Initial Drift Cutover Scope must be separate columns. |
+| OD-04 | Financial Attribution / joint-Account ownership semantics, only if a concrete V1 use case requires them. | Not a First Slice blocker. Keep distinct from Actor and do not invent a mapping. |
+
+**TECHNICAL / DOMAIN CONTRACT OPEN — approved direction exists**
+
+| ID | Contract | Required closeout |
+|---|---|---|
+| TC-01 | Reconciliation amount/detail consistency | Enforce or prove `transactions.amount_minor = abs(reconciliation_details.difference_minor)` in the same operation, with negative tests. |
+| TC-02 | Correction/Invalidation dates and effect references | Separate typed contract; do not inherit candidate date assumptions before the later slice is defined. |
+| TC-03 | Legacy LedgerPurpose mapping | Map all six values and every producer/consumer; neither copy the field blindly nor remove its semantics. |
+| TC-04 | Traceability persistence | Typed target persistence for transaction/mutation audit IDs, lifecycle and queries, independent of D-13 Replay. |
+| TC-05 | Scheduling persistence | Domain-owned Commitment/Rule/Occurrence/execution lifecycle, ADR-076 recoverability and ADR-082 occurrence identity; Scheduled Money remains derived. |
+| TC-06 | Credit Card + Financing | Specialist card lifecycle and Financing V1.4 contracts, including allocation and historical settlement, without duplicate liability/balance. |
+| TC-07 | Other Debt products | Separate specialist contracts for Loans, BNPL, Temporary Debt, Borrowed Money and ROSCA behind the shared Core ingress. |
+| TC-08 | Investment V4 | Typed asset-class records, operations, Position Register, Book Basis and non-posting valuation/market observations. |
+| TC-09 | FX | Typed FX operation and historical rate/provenance; preserve same-currency guards until that contract is implemented. |
+| TC-10 | Planning | Goals, Goal Activities, Allocations and Budgets with derived progress; no shadow balance. |
+| TC-11 | Transaction-type / executable-operation matrix | A declared SQL type does not enable a command. Map operation, authorization, Journal shape, ledger lines, idempotency and tests for each type. |
+| TC-12 | Financing allocations / historical settlement | Allocation, provenance, reversal and outstanding calculations without duplicate principal. |
+| TC-13 | Category / Budget relationship | Same-Book composite relationship and category granularity; include protected per-Book Uncategorized bootstrap. |
+
+**IMPLEMENTATION / EVIDENCE PENDING**
+
+EV-01 to EV-08 remain open: atomic Principal+Book+initial Member bootstrap and fail-closed resolver; complete Principal/Book/operation provenance; D-13 Replay DTO/API and consumer transition; one real Drift FinancialUnitOfWork with failure injection; target dependency-graph codegen/parity/runtime; current-source reader/writer and migration mapping; Traceability/replay/ledger consistency tests; and separate Gate A/B/C plus migration/cutover evidence. None is marked PASS by this source review.
+
+### 2. First Slice implications confirmed by the crosswalk
+
+- Keep shared `chart_accounts` separate from Book-scoped `ledger_accounts`; Account ID, Ledger Account ID and Chart Account ID are distinct. Account-to-Ledger mapping must match Book, currency and nature and become immutable after posted history.
+- Categories are Book-scoped metadata. Every Expense Transaction has exactly one Category; missing selection resolves to that Book's protected `Uncategorized`. Subcategory is optional but must share Book and parent Category.
+- The partial unique index for an Expense Ledger Account permits **at most one** per `(book_id, currency_code)`; it does not create one. Bootstrap/provisioning must prove existence before Expense is enabled.
+- Receipt-first / Transaction / Journal / Ledger / D-13 link ordering must be valid under the exact successor's real constraints and one SQLite transaction. D2 Restored's `receipt_requires_posted_transaction_insert` conflicts with Receipt-first; Prime's operation-specific guards are a better design reference, not 2.31 acceptance evidence.
+- The legacy `LedgerPurpose` values (`expense`, `income`, `transfer`, `debt`, `adjustment`, `investment`) are persisted in the inspected Hive snapshot. In that builder, `debt` denotes the Credit Card liability line, not all Debt products. Preserve Hive compatibility until every semantic consumer is migrated and tested.
+- The 2.31.0 isolated package evidence belongs to D2 Restored (19 tables, 14 indexes, 46 triggers, 1 view), not Prime 86. Prime 86's recorded probe uses Drift 2.35.3 / drift_dev 2.35.2 / sqlite3 3.8.0. Prime has no demonstrated target-2.31 codegen/runtime acceptance. Do not substitute either lane for the root app combined-dependency test.
+
+### 3. Required scope control
+
+The successor matrix must carry two independent columns:
+
+1. `Product Release Scope`: V1 / V2 / Deferred / Excluded, per ADR-088.
+2. `Initial Drift Cutover Scope`: Included / Owner-approved defer / Not in this cutover.
+
+An approved V1 capability is not automatically a table/DDL approval, but it must not disappear from cutover without an explicit, reasoned scope decision. Do not pre-build tables for genuinely deferred features simply because they exist in v3.
+
+### 4. Validation declaration
+
+This milestone is document/source reconciliation only. No SQL, Drift codegen, Dart/Flutter tests, dependency resolution, Android runtime, or application source modification was run. No trigger was removed or weakened. Trigger classification for a successor remains pending until the exact source set is fixed; when started, complete it within the owner-approved one-day window and classify every trigger as `KEEP IN DATABASE / MOVE TO ENGINE / SIMPLIFY / NEEDS TEST`, with replacement evidence before any protection is removed.
+
+---
+
 ### Remaining Phase 1 work
 
-- Complete a concise object/column/FK/trigger inventory for the exact Prime 86 source and D2 Restored source identities; do not repeat the already-recorded broad v3 table inventory.
-- Resolve all Shared Core gaps required before the first Expense slice (identity/Book authorization, category bootstrap, D-13 receipt/result completeness, FX only if needed by the first slice, ledger/account mappings).
-- Classify the selected successor's triggers in the approved one-day window into the four owner-approved categories; no automatic deletion.
-- Produce a V1 domain disposition covering Debt, Scheduling, Investment, FX/Market Data, Real Estate/Rental/Off-plan, Planning, SMS/Voice, and any other approved V1 capability. Each disposition must be present at cutover, added by a pre-release migration, or separately presented for explicit Owner sequencing approval.
-- Pin the exact 2.31.0 dependency graph and identify which existing probes already cover each acceptance requirement; do not rerun successful isolated probes without a specific evidence gap.
-- Present exact candidate artifact names and fresh SHA-256 hashes, the proposed .drift source path, seed/bootstrap requirements, outstanding blockers and trigger dispositions for explicit Owner acceptance.
+1. Complete the successor's first-slice contract-to-DDL/Drift matrix: identity and Book authorization, Account/Ledger mappings, system seeds, Category/Uncategorized bootstrap, Receipt ordering, D-13 result links, operation namespace, Journal posting shape and exact-money behavior.
+2. Resolve OD-01's zero-Genesis conflict before claiming full Opening Balance coverage. Keep OD-02 candidate acceptance as a separate final owner action after technical evidence.
+3. Finish the exact Prime 86 vs D2 Restored object/column/FK/trigger crosswalk; classify every trigger for the exact successor within one day, after its source identity is fixed.
+4. Complete the separate Product Release Scope / Initial Drift Cutover Scope matrix for Scheduling, Planning, Card/Financing, six-product Debt, Investment V4, FX/valuation, Real Estate/Rental/Off-plan, Voice, SMS and Traceability. Do not silently defer any approved cutover requirement.
+5. Pin the actual target 2.31.0 dependency graph and map existing probe evidence versus uncovered acceptance requirements. Do not rerun already-passing isolated probes absent a specific gap; do not call Prime 2.35.3 evidence Gate C.
+6. Present one exact successor candidate path + fresh SHA-256, proposed .drift path, seeds/bootstrap, trigger classifications, technical-contract dispositions and test evidence for explicit Owner Schema Authority Decision.
+
+The Phase 1 timebox remains at most one week from 11 December 2026 (through 18 December 2026). No schema candidate has been selected.
 
 **Validation this milestone:** Source/document inspection only. No candidate schema run, codegen, Dart/Flutter test, Android build, SQL change or implementation. Gate A OPEN; Gate B OPEN; Gate C PARTIALLY VALIDATED / EVIDENCE INCOMPLETE; Schema V1 NOT APPROVED; Hive remains current app store.
 
