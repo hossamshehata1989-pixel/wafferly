@@ -76,7 +76,7 @@ Dec 11, 2026 · @Hossam Shehata
 
 ## الخطة: 7 مراحل بشروط إنهاء قابلة للقياس
 
-التقدير التخطيطي 8 إلى 12 أسبوعاً بدوام جزئي. المرحلة 5 بلا مدة ثابتة لأنها تتبع حصر مواضع Hive الفعلي. لا تبدأ مرحلة قبل إغلاق التي قبلها، ما عدا المرحلة 0.
+التقدير التخطيطي 8 إلى 12 أسبوعاً بدوام جزئي يغطي التأسيس والشرائح الأولى حتى إغلاق المرحلة 4 فقط؛ ولا يمثل تقديراً لإنهاء جميع مجالات V1 أو المرحلتين 5 و6. يُعاد تقدير المدة والجدول بعد إغلاق المرحلة 4، بناءً على حصر مواضع Hive الفعلي وتفصيل نطاقات الترحيل والقبول المتبقية. المرحلة 5 بلا مدة ثابتة لأنها تتبع ذلك الحصر. لا تبدأ مرحلة قبل إغلاق التي قبلها، ما عدا المرحلة 0.
 
 1. **المرحلة 0: حماية المستودع (يوم واحد، وليست شرطاً لبدء المرحلة 1).**
    - حذف 10 ملفات أسماؤها تالفة من الـ encoding، لأنها تكسر الـ clone على Windows.
@@ -97,7 +97,7 @@ Dec 11, 2026 · @Hossam Shehata
    - **شرط الإنهاء:** التطبيق يبني ويعمل على Android، والقاعدة تُفتح وتُغلق ويعاد فتحها، و`flutter test` بلا تراجع.
 4. **المرحلة 3: Unit of Work وIdempotency على Drift، بقبول منفصل لـ Gate A وGate B (4 إلى 6 أيام).**
    - `DriftFinancialUnitOfWork` ينفذ `FinancialUnitOfWork`، و`DriftIdempotencyStore` ينفذ `IdempotencyStore`، والإيصال يُكتب داخل نفس الـ transaction.
-   - **قبول Gate A (Atomicity):** ترتيب الكتابة المستهدف Receipt ثم Transactions ثم Journals ثم Ledger Entries ثم Result Links ثم Commit. فشل مُتعمد بعد كل خطوة، بما فيها حفظ روابط النتيجة، لا يترك أي صف؛ فشل FK مؤجل عند الـ commit يظهر ولا يترك أثراً؛ إعادة الفتح تؤكد الحالة بعد النجاح والفشل. تنبيه: مرشح D2 فيه trigger باسم `receipt_requires_posted_transaction_insert` يشترط وجود Transaction مُرحّلة قبل الإيصال، فيتعارض مع Receipt-first. يُحسم الترتيب النهائي مع المرشح المختار في المرحلة 1.
+   - **قبول Gate A (Atomicity):** ترتيب الكتابة المستهدف Receipt ثم Transactions ثم Journals ثم Ledger Entries ثم Result Links ثم Commit. فشل مُتعمد بعد كل خطوة، بما فيها حفظ روابط النتيجة، لا يترك أي صف؛ فشل FK مؤجل عند الـ commit يظهر ولا يترك أثراً؛ إعادة الفتح تؤكد الحالة بعد النجاح والفشل. **تصحيح توثيقي:** trigger باسم `receipt_requires_posted_transaction_insert` يعمل `BEFORE INSERT` على `idempotency_transactions`؛ أي إنه يحرس إدخال رابط النتيجة بعد وجود Transaction مُرحّلة، ولا يمنع إدخال Receipt أولاً ولا يشترط Transaction قبل Receipt. هذا trigger لا يمثل حارس ربط Transaction بالـ Receipt/initiator. في Prime 86 يوجد حارس مستقل هو `transaction_receipt_initiator_guard` لدعم Receipt-first، ويجب فحصه على المصدر الدقيق واختباره داخل UnitOfWork الحقيقي. يظل التسلسل الفعلي للمرشح المختار محسوماً بقيوده واختباراته في المرحلة 1.
    - **قبول Gate B (Durable Idempotency):** Created وReplay وConflict؛ كل Transaction أنشأتها العملية لها Result Link صحيح، وترتيب النتائج متصل يبدأ من 1 (عقد D-13)؛ الـ Replay يعيد بناء نفس النتيجة الأصلية من البيانات المحفوظة دون أثر مالي جديد؛ إعادة تشغيل التطبيق نفسه وليس الاتصال فقط؛ طلبان متزامنان بنفس المفتاح ينتجان أثراً مالياً واحداً؛ الفشل قبل الاكتمال لا يترك إيصالاً.
    - **اختبارات مالية مرافقة:** شكل القيد الصحيح لكل نوع عملية، وليس مجرد تساوي المدين والدائن (في المصروف مثلاً: الحسابات الصحيحة في الجانبين، والعملة، والمبلغ)؛ ارتباط كل Journal بالـ Ledger Entries الصحيحة؛ تحويل الفلوس إلى الوحدات الصغرى ورجوعها بلا فرق، ورفض الكسور الزائدة عن منازل العملة، ولا تقريب صامت.
    - **شرط الإنهاء:** المجموعتان أخضر على SQLite ملف حقيقي، ومرة على Android، وكل Gate له نتيجة مستقلة.
@@ -126,7 +126,7 @@ Drift هنا أساس تخزين لمحركات وفّرلي الحالية وا
 
 | المحرك | ما يُحسم في Schema V1 | الحد الفاصل |
 | --- | --- | --- |
-| Voice Input (أولوية V1 رقم 1، غير قابل للتأجيل) | Intent Source، Attribution، Review State، والحد الأدنى اللازم لمسار التأكيد | Voice ثم Intent ثم Review ثم Confirm ثم Engine. لا تسجيلات أو نصوص خام بلا حاجة. اختيار Local/Cloud/Hybrid حسب قرار المالك خارج قرار نقل القاعدة، ولا رفع تلقائي للصوت الخام |
+| Voice Input (أولوية V1 رقم 1، غير قابل للتأجيل) | Intent Source، Attribution، Review State، والحد الأدنى اللازم لمسار التأكيد | التعرف على الصوت يعمل على الجهاز (on-device) عند الإطلاق. يمكن تجهيز مسار Cloud معمارياً، لكنه يظل مغلقاً عند الإطلاق حتى تحقيق الالتزام بقانون حماية البيانات الشخصية المصري. Voice ثم Intent ثم Review ثم Confirm ثم Engine. لا تسجيلات أو نصوص خام بلا حاجة، ولا رفع تلقائي للصوت الخام |
 | SMS | Sender Registry، Parser Version، Source Fingerprint، Account Mapping | Local-first، Regex-first، Suggest ثم Confirm ثم Save. لا نصوص خام بلا حاجة، ولا قيود مباشرة |
 | Debt Generic Core | العقود والجداول والأقساط والتخصيصات المطلوبة لنطاق V1، مع تخصصات الأنواع | Generic Core مع قواعد Lifecycle متخصصة، لا محرك لكل نوع. لا دفتر موازٍ، والدفعات الفعلية عبر الـ Engine |
 | Investment Core V4 | Instruments، Asset Classes، Positions، Lots، Trades، Valuation History بحسب نطاق V1 | الـ Position Register ليس Ledger. التدفقات النقدية عبر الـ Engine، والتقييم لا ينشئ قيداً نقدياً |
@@ -200,7 +200,7 @@ Gate C يبقى، لكن كقائمة اختبارات محدودة قابلة �
 | تصنيف Triggers خلال يوم واحد | **APPROVED** | الفئات الأربع: KEEP IN DATABASE / MOVE TO ENGINE / SIMPLIFY / NEEDS TEST. التصنيف لا يعني حذفاً آلياً، ولا تُزال حماية قبل إثبات بديلها. |
 | تجميد عقد تخزين Hive خلال الانتقال | **APPROVED** | لا تغيير في Model fields أو Type IDs أو ترتيب الحقول أو Generated Adapters حتى نقل كل Domain. يمكن تعديل Controllers وServices وRepositories. |
 
-**قرارات محركات معتمدة سابقاً وتظل ثابتة:** Voice Input ضمن V1 وأعلى أولوية؛ SMS Local-first وRegex-first وSuggest → Confirm → Save؛ Debt Generic Core مع Lifecycle متخصص؛ Investment Core V4 والـ Position Register ليس Ledger.
+**قرارات محركات معتمدة سابقاً وتظل ثابتة:** Voice Input ضمن V1 وأعلى أولوية، مع التعرف على الجهاز عند الإطلاق وإغلاق مسار Cloud حتى تحقيق الالتزام بقانون حماية البيانات الشخصية المصري؛ SMS Local-first وRegex-first وSuggest → Confirm → Save؛ Debt Generic Core مع Lifecycle متخصص؛ Investment Core V4 والـ Position Register ليس Ledger.
 
 **حدود مهمة:** هذا الاعتماد لا يختار D1 أو D2 أو D2 Restored أو Prime 71 أو Prime 86؛ ولا يعلن Gate A أو Gate B أو Gate C مغلقة؛ ولا يسمح بتجاوز اختبارات القبول. ترتيب INSERT الفعلي للـ Receipt تحسمه قيود المرشح النهائي في المرحلة 1، مع بقاء الذرّية واكتمال Receipt/Transactions/Journals/Ledger Entries/Result Links داخل SQLite transaction واحدة شرطاً غير قابل للتنازل.
 
