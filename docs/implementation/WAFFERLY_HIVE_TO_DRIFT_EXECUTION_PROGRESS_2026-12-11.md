@@ -258,6 +258,21 @@ This is a candidate-level static crosswalk, not an implementation pass. “Prese
 
 **First Slice closeout result:** Prime 86 is structurally closer to the approved First Slice contract than 6-Dec D2 Restored, especially for enforced Receipt-before-Transaction identity, Categories and D-13 one-to-many results. It still has OD-01 and TC-01 blockers, bootstrap and production-UoW evidence gaps, and no verified target-2.31.0 Prime codegen/runtime. No Schema V1 recommendation is final until those are resolved.
 
+### 2E. Preliminary successor direction — NOT a Schema V1 selection
+
+**Technical recommendation for the next design pass:** prepare one reconciled **Prime-derived successor** as the leading candidate, rather than promoting Prime 86 unchanged or copying Schema v3 wholesale.
+
+Why this is the current leading direction:
+- Prime 86 is closer to the approved shared core for explicit Principal/Book identity, Chart-vs-Book Ledger separation, Book-scoped Categories/Subcategories, Receipt-before-Transaction guards, and D-13 ordered one-to-many Transaction results.
+- D2 Restored remains useful for the earlier 2.31.0 isolated probe lane and its 6-Dec integrity/immutability baseline, but the exact B7CB artifact lacks the Prime-level Receipt-before-Transaction guard and typed Category/Subcategory model.
+- Schema v3 contributes useful domain capability inventory, but its older identity/Account/Ledger/Scheduler/Idempotency shapes conflict with later approved boundaries and must not be copied as a complete table set.
+- Neither candidate is a complete Wafferly V1 schema: typed Investment V4, FX history/operations, Planning, specialist Debt/Financing, source-owned Scheduling, Real Estate/Rental/Off-plan and Traceability need explicit successor contracts.
+- Prime's package toolchain is 2.35.3/2.35.2/sqlite3 3.8.0, whereas target validation is pinned to Drift 2.31.0/sqlite3 2.9.4. The existing 2.31 isolated evidence is D2 Restored, not Prime.
+
+**Proposed successor design principles:** keep the shared Transaction → Journal → Posted Ledger core and one FinancialOperationEngine; add only typed, domain-owned persistence needed by approved V1 capabilities; preserve Position Register as distinct from Ledger; keep market valuation non-posting; let each source domain own its schedule lifecycle; retain one shared Generic Debt ingress with specialist adapters; keep Planning progress/reserves/available money derived; and keep Traceability separate from D-13 Replay.
+
+**Not authorized by this recommendation:** selecting Prime 86's current file/hash, adding v3 tables by default, changing SQL/Drift/Dart, changing dependencies, removing Hive protection, or closing any Gate. Exact successor path + fresh SQL/Drift hashes + target-2.31 evidence still go to the Owner for the separate OD-02 Schema Authority Decision.
+
 ### 3. Required scope control
 
 The successor matrix must carry separate release and migration timing fields:
