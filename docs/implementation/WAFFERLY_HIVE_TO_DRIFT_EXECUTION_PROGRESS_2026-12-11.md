@@ -31,7 +31,7 @@ A Git commit is a traceability checkpoint, not proof that a phase passed. A phas
 |---|---|
 | Active app persistence | Hive remains the current application store |
 | Drift in root application | Not yet integrated |
-| Schema V1 | No candidate selected |
+| Schema V1 | No production Schema V1 approved; exact candidate accepted as Phase 2 baseline only under conditional OD-02 |
 | Gate A — Atomicity | OPEN |
 | Gate B — Durable Idempotency | OPEN |
 | Gate C — Target compatibility | PARTIALLY VALIDATED / EVIDENCE INCOMPLETE |
@@ -45,7 +45,7 @@ These are the recorded baseline statuses from the owner-approved Version 2 plan 
 | Phase | Name | Status | Exit evidence required | Commit / PR |
 |---|---|---|---|---|
 | 0 | Repository protection | NOT STARTED — NON-BLOCKING | Dedicated clean work branch; Windows clone check; verify the ten problematic filenames and references/hashes before any removal; preserve all protected worktrees and unrelated changes. | Pending |
-| 1 | Schema V1 decision | OD-02 OWNER-ACCEPTED WITH CONDITIONS — 14 DECEMBER 2026 | Exact successor candidate accepted as the Schema baseline for Phase 2 only. Candidate identity is corrected to the raw/canonical SHA-256 pair below and Git blob `f80e67a7`. Eight NEEDS TEST triggers must pass before their associated domains are enabled; D-13 namespace allow-list is an Engine requirement for Phase 3. This acceptance closes no Gate and authorizes no cutover or Hive removal. OD-06, OD-07 and TC-01 remain pre-V1-release blockers. | PR #9 / OD-02 packet and owner decision recorded in progress register |
+| 1 | Schema V1 decision | PHASE 1 CLOSEOUT COMPLETE — OD-02 OWNER-ACCEPTED WITH CONDITIONS (14 DEC 2026) | Exact successor candidate accepted as the Schema baseline for Phase 2 only. Candidate identity is corrected to the raw/canonical SHA-256 pair below and Git blob `f80e67a7`. Eight NEEDS TEST triggers must pass before their associated domains are enabled; D-13 namespace allow-list is an Engine requirement for Phase 3. This acceptance closes no Gate and authorizes no cutover or Hive removal. OD-06, OD-07 and TC-01 remain pre-V1-release blockers. | PR #9 / OD-02 packet and owner decision recorded in progress register |
 | 2 | Drift app integration alongside Hive | AUTHORIZED TO BEGIN — OD-02 CONDITIONAL BASELINE | Use the accepted candidate as the Phase 2 Schema baseline only. Keep Hive as the current app store and alongside Drift during integration; no cutover/removal. Any later Schema addition must be a numbered migration under ADR-087. File-backed open/close/reopen, Android runtime and regression evidence remain required. | OD-02 owner acceptance 14 Dec 2026; PR #9 baseline |
 | 3 | Drift UnitOfWork and idempotency | BLOCKED BY PHASE 2 | Gate A Atomicity and Gate B Durable Idempotency have separate acceptance results on the same real Drift UnitOfWork; failure injection; deferred-FK commit failure; Created/Replay/Conflict; D-13 result-link completeness; restart; same-key concurrency; money precision and journal-shape tests. | Pending |
 | 4 | Manual Expense walking skeleton | BLOCKED BY PHASE 3 | Real mobile flow: screen → FinancialOperationEngine → Drift repositories → Transaction + Journal + Ledger Entries + Receipt + Result in one SQLite transaction; process restart; correct balance; no duplicate on repeated save. Opening Balance remains a separate operation. | Pending |
