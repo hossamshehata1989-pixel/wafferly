@@ -232,3 +232,13 @@ Verified scenarios:
 ✅ Genesis Transaction created
 ✅ Account balance derived correctly
 ✅ Financial Engine pipeline executed successfully
+
+---
+
+Amendment and prospective supersession note (14 December 2026)
+
+The Project Owner accepted the amendment **[ADR-021 Amendment — Non-Financial Tracking Start and Conditional Opening Balance](ADR-021-AMENDMENT-TRACKING-START-DRAFT-2026-12-11.md)** on 14 December 2026.
+
+Effective prospectively from 14 December 2026, the requirement in this ADR that every Account must generate a zero-value Opening Balance / Genesis Financial Operation, together with the dependent universal-Genesis Account-creation workflow and consequences, is superseded by the accepted amendment. Tracking Start is non-financial; a Financial Opening Balance is created only for a confirmed positive, non-zero amount, subject to the accepted amendment and ADR-082.
+
+This note records the prospective change only. The historical implementation notes, verification statements, test results and execution records above are retained unchanged as evidence of the former behavior. They must not be deleted, rewritten or presented as verification of the newly accepted Tracking Start behavior.
