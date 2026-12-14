@@ -32,7 +32,7 @@ Future<void> main() async {
     const expected = <String, int>{
       'table': 20,
       'index': 18,
-      'trigger': 53,
+      'trigger': 54,
       'view': 1,
     };
     for (final entry in expected.entries) {
