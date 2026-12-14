@@ -969,6 +969,13 @@ CREATE UNIQUE INDEX uq_opening_balance_single_result
 CREATE TRIGGER tracking_start_positive_result_guard_insert
 BEFORE INSERT ON tracking_starts
 WHEN NEW.opening_state_code='positive_confirmed'
+  AND EXISTS (
+    SELECT 1 FROM idempotency_transactions r
+    WHERE r.book_id=NEW.book_id
+      AND r.operation_namespace=NEW.opening_balance_operation_namespace
+      AND r.operation_id=NEW.opening_balance_operation_id
+      AND r.ordinal=NEW.opening_balance_result_ordinal
+  )
 BEGIN
   SELECT CASE WHEN NOT EXISTS (
     SELECT 1
@@ -1019,6 +1026,33 @@ BEFORE UPDATE OF book_id, account_id ON tracking_starts
 WHEN NEW.book_id IS NOT OLD.book_id OR NEW.account_id IS NOT OLD.account_id
 BEGIN
   SELECT RAISE(ABORT, 'Tracking Start Account identity is immutable');
+END;
+
+-- The inverse direction is also mandatory: an Opening Balance D-13 result
+-- may only be inserted when its positive-confirmed Tracking Start already
+-- references that same operation and its detail identifies the same Account.
+CREATE TRIGGER idempotency_opening_balance_tracking_start_guard
+BEFORE INSERT ON idempotency_transactions
+WHEN NEW.operation_namespace='opening_balance'
+BEGIN
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1
+    FROM tracking_starts ts
+    JOIN transactions t
+      ON t.book_id=NEW.book_id AND t.transaction_id=NEW.transaction_id
+    JOIN opening_balance_details d
+      ON d.book_id=t.book_id AND d.transaction_id=t.transaction_id
+    WHERE ts.book_id=NEW.book_id
+      AND ts.opening_state_code='positive_confirmed'
+      AND ts.opening_balance_operation_namespace=NEW.operation_namespace
+      AND ts.opening_balance_operation_id=NEW.operation_id
+      AND ts.opening_balance_result_ordinal=NEW.ordinal
+      AND t.operation_namespace=NEW.operation_namespace
+      AND t.operation_id=NEW.operation_id
+      AND t.transaction_type='initial_balance'
+      AND t.posting_state='posted'
+      AND d.account_id=ts.account_id
+  ) THEN RAISE(ABORT, 'Opening Balance D-13 result must match its positive Tracking Start and Account') END;
 END;
 
 CREATE TABLE schedule_occurrence_keys (
