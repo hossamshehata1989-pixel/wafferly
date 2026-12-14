@@ -20,6 +20,7 @@
 - Pinned target graph: Drift `2.31.0`, `drift_dev 2.31.0`, `sqlite3 2.9.4`, `build_runner 2.15.1`; code generation and Fresh Create reported PASS.
 - Probe report: **20/20 PASS**, `dart analyze` clean, process exit code 0. Runtime: Windows, `NativeDatabase.memory`, SQLite `3.43.2`.
 - Coverage includes the 12 Tracking Start cases and First-Slice scenarios: normal Category Expense; explicitly assigned system Uncategorized Expense; Receipt-first success and missing-Receipt rejection; rejection of Expense from an investments Account; D-13 result ordinal 1 success / ordinal 2 rejection; and Liability Opening Balance with Debit Opening Balance Equity / Credit Liability.
+- The Manual Expense probe uses `operation_namespace='expense'`, matching D-13 (the former `manual_expense` value was corrected). This proves the tested operation's namespace value; it does not enforce the schema-wide closed namespace allow-list described below. The Owner also reports that an independent Claude review on GitHub found the probe result consistent.
 - Exact-source review classified all 54 candidate triggers on 14 December 2026: 46 KEEP IN DATABASE, 8 NEEDS TEST, 0 MOVE TO ENGINE, 0 SIMPLIFY. No trigger or schema object was changed by this review.
 
 ## 3. Known limitations / unresolved evidence
