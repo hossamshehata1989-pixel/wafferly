@@ -21,11 +21,12 @@ This amendment formalizes that direction without weakening the positive-amount, 
 
 The following direction was approved by the Project Owner on 11 December 2026:
 
-1. Every Account receives a non-financial **Tracking Start** record.
-2. Tracking Start identifies the Account, the tracking start date/instant, the confirmed opening state, and the source/provenance of that state.
+1. Every Wafferly user Account receives a non-financial **Tracking Start** record. This includes system-managed user Accounts such as Temporary Debt; system Chart/Ledger Accounts are excluded.
+2. Tracking Start identifies the Account, the tracking start date/instant, the opening-information state category only, and the source/provenance. It does not store the numeric opening amount or a duplicate amount/balance snapshot.
 3. Tracking Start must distinguish an explicitly confirmed zero opening amount from a case where no opening amount was entered. These states are not interchangeable.
-4. A financial Opening Balance is created only when the confirmed opening amount is positive and non-zero.
-5. When created, the financial Opening Balance remains a normal FinancialOperationEngine operation and creates its required Transaction, Journal and Ledger Entries. It must satisfy ADR-082 and the positive-amount constraints; no zero-value financial rows are introduced and no database constraint is weakened.
+4. When the state is confirmed positive and non-zero, Tracking Start carries a logical reference to the Financial Opening Balance operation; the numeric amount exists only in that operation and its required financial/accounting records.
+5. A financial Opening Balance is created only when the confirmed opening amount is positive and non-zero.
+6. When created, the financial Opening Balance remains a normal FinancialOperationEngine operation and creates its required Transaction, Journal and Ledger Entries. It must satisfy ADR-082 and the positive-amount constraints; no zero-value financial rows are introduced and no database constraint is weakened.
 6. For Gold V1, the prior conceptual sequence “zero Genesis then add existing gold” is replaced by “Tracking Start then Position Recognition.” The detailed Position Recognition contract is not designed by this amendment.
 7. Whether Tracking Start participates in account-creation Receipt/Idempotency remains open under OD-05 and is not decided here.
 
