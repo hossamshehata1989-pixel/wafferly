@@ -1,0 +1,13 @@
+targets:
+  $default:
+    builders:
+      drift_dev:preparing_builder:
+        generate_for:
+          - lib/infrastructure/database/schema/schema_v4_prime86_successor.drift
+      drift_dev:drift_dev:
+        generate_for:
+          - lib/infrastructure/database/wafferly_database.dart
+          - lib/infrastructure/database/schema/schema_v4_prime86_successor.drift
+      source_gen:combining_builder:
+        generate_for:
+          - lib/infrastructure/database/wafferly_database.dart
