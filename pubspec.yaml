@@ -45,6 +45,10 @@ dependencies:
   audioplayers: ^6.0.0
   decimal: ^3.2.6
   crypto: ^3.0.8
+  drift: 2.31.0
+  sqlite3: 2.9.4
+  sqlite3_flutter_libs: 0.5.42
+  wafferly_storage: { path: packages/wafferly_storage }
 
 dev_dependencies:
   flutter_test:
