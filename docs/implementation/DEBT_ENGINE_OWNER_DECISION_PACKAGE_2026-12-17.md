@@ -1,7 +1,7 @@
 # Wafferly — Debt Engine Owner Decision Package
 
 **Date:** 2026-12-17
-**Status:** PROPOSED (revision 2). Each item waits for an owner decision. Nothing here is accepted until the owner marks it.
+**Status:** OWNER-APPROVED (revision 2, 2026-12-17). C1–C4 were approved directly. All other items were approved on the agreed Claude + ChatGPT recommendation, as revised. B5 approves only the logical contract; the physical schema stays with the Phase 3 schema gate. Section I gaps must still be closed before implementation. This package does not itself change any ADR status; the ADR-053 addendum and FIN-MVP amendment are separate changes.
 **Revision 2 (2026-12-17):** ChatGPT technical review incorporated. The advisor accepted all six of its objections (B5, C7, D1, D2, E1, E5), and the recommendations below are revised. Section I lists the extra gaps the review found. The owner approved C1–C4.
 **Purpose:** Collect every open Debt Engine question into one place before implementation, so that decisions are not reopened while the Core and adapters are built.
 **Scope:** Generic Debt Core, Credit Card adapter, Personal Debt, Loans, BNPL/Installments and Temporary Debt. Saving Circle is covered only for ordering.
@@ -55,7 +55,7 @@ Product modules own their source records (card profile, financing contract, pers
 
 **Recommendation: Approve.** A shared table would turn into a second balance source and would conflict with ADR-082, where Accounts/Ledger own the position.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### B2. Operations shared by all products in V1
 *Closes D1 Q2. Source: D2 §5, D2-R06.*
@@ -64,7 +64,7 @@ The shared items are the command context (Book, Principal, idempotency, source),
 
 **Recommendation: Approve.**
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### B3. Counterparty identity
 *Closes D1 Q3, D2 §16.3. Source: D2-R05, D3 `debt_counterparty_ref.dart`.*
@@ -73,7 +73,7 @@ The options are (a) Financial Member only, or (b) Financial Member **or** an ext
 
 **Recommendation: (b).** Most personal debts are with people who are not members of the Book (friends, relatives, a shop). Linking an external party to a member later must be an explicit relation, never an id swap. This is already implemented in D3.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### B4. No universal lifecycle enum
 *Closes D1 Q6. Source: D2 §11.1, D2-R08.*
@@ -82,7 +82,7 @@ Each product keeps its own state machine. Card statements, financing contracts a
 
 **Recommendation: Approve.**
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### B5. Durable source reference (`DebtSourceRef`) serialization
 *Closes D1 Q7, D2 §16.2 and §16.9. Source: D2-R §5.*
@@ -96,7 +96,7 @@ Every posted debt event must point back to its product record (`moduleCode`, `so
 
 **Recommendation (revised):** Approve only the **logical** typed contract `DebtSourceRef(moduleCode, sourceId, optional sourceVersion)`. An untyped string is not allowed. The **physical** storage is deferred to the governed Phase 3 schema decision. A module-code catalog FK alone does not prove that `sourceId` exists in the product table, because the reference is polymorphic. That decision must also define canonical serialization and versioning, same-Book validation, correction traceability and fingerprint compatibility before production writes. Options (a) and (b) above, or a dedicated source-link table, stay as candidates for that schema gate.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### B6. Book and Principal Initiator on every financial operation
 *Closes D2 §16.7. Source: D5-P0-03, D5-P0-04, ADR-083.*
@@ -105,7 +105,7 @@ Add `bookId` and `initiatedByPrincipalId` to the execution context and to the pe
 
 **Recommendation: Approve.** This is a D5 P0 blocker and belongs to the shared financial foundation (migration thread).
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### B7. Atomic product mutations, idempotency receipt and settlement re-check
 *Closes D2 §16.8. Source: D5-P0-01, D5-P0-02, D5-P1-06, D5 §§11–12.*
@@ -119,7 +119,7 @@ One SQLite transaction (the real Drift UnitOfWork) must contain all of the follo
 
 **Recommendation: Approve.** No production debt write is enabled before this is proven with injected-failure tests on a real SQLite file.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### B8. Corrections and reversals
 *Closes D1 Q8. Source: D2 §11.3, D5 posting matrix §3 rule 10.*
@@ -128,7 +128,7 @@ Corrections follow the existing append-only correction/invalidation model and ne
 
 **Recommendation: Approve the principle.** Product rules follow in each module's own document.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### B9. Credit Card adapter: mandatory routing
 *Closes D1 Q9. Source: D1 §8, D2 §5.6, correction pack 2026-12-05.*
@@ -141,14 +141,14 @@ Note: the 2026-12-17 ledger-writer audit found that `CreditCardFinancingConversi
 
 **Recommendation: Approve** (the owner already directed this on 2026-12-05; this records the command list).
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### B10. What must be closed before Personal Debt starts
 *Closes D1 Q10.*
 
 **Recommendation:** B1–B9 decided. Section C decided. D5 P0 closed (B6, B7). The Credit Card adapter is in place with a green regression (B9). The D3/D4 code is restored into the working tree, and `dart format`, `flutter analyze` and its tests pass for the first time.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ---
 
@@ -202,7 +202,7 @@ Each agreement gets its own Liability account (borrowed) or Receivable account (
 
 **Recommendation: Approve.** A shared account would need a second sub-ledger to tell which payment belongs to which agreement (D5-P1-05). Still to define: account lifecycle, visibility, naming, archive behaviour and atomic provisioning. The account must never become an independently writable balance.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### C6. Expected repayment date
 *Closes D2 §16.6.*
@@ -211,7 +211,7 @@ There is no repayment schedule in V1. The recommendation is to allow an **option
 
 **Recommendation: Approve.** Still to define: the date becomes a one-off Commitment occurrence, what reminder it produces, and how a change of date or a missed date is shown. It never posts money and never creates an "overdue" balance.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### C7. Existing "Borrowed Money" accounts from the Hive app
 `LiabilityCategory.borrowedMoney` exists in the current app, and Drift accepts the legacy `moneyBorrowed` type. Nothing exists for money lent.
@@ -225,7 +225,7 @@ Owner decision: ______
 
 The migration inventory records the old account id, Book, currency, nature, balance, counterparty evidence, and the target agreement and account. A reconciliation test must prove that no liability is lost or posted twice. ADR-083 forbids inferring ownership from legacy fields.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ---
 
@@ -244,7 +244,7 @@ The recommendation is a new contract field, `InterestCalculationMethod { reducin
 
 **Recommendation (revised): Approve as an ADR-053 addendum plus an explicit amendment to FIN-MVP §2.1**, which today allows only the reducing-balance method. The existing reducing-balance tests must stay unchanged.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### D2. Fee and insurance representation
 Bug risk found: `financing_schedule_generator.dart` adds the same `fees` value to **every** installment, so a one-time fee would be repeated in each one (also noted in `WAFFERLY_FULL_AUDIT_2026-11-22.md` §8.1).
@@ -266,7 +266,7 @@ The generator only adds `perInstallment` items to installments. No charge is rec
 
 **Recommendation: Approve.** Fix the generator before the loan screen is wired.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### D3. Manual-installment loans are tracked as total only
 Already approved in FIN-MVP §2.1 and confirmed by A4. Listed here for completeness.
@@ -276,7 +276,7 @@ They share the financing mechanics (contract, schedule, allocation) but stay sep
 
 **Recommendation: Approve.**
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ---
 
@@ -298,31 +298,31 @@ What is open: the origination trigger and the settlement policy (D1 §10, ADR-08
 
 It is never an automatic result of a Commitment, schedule occurrence, recurring execution or background process (commitments.md).
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### E2. Posting
 **Recommendation:** The expense is recognized now, in its real category. Debit the expense category and credit the Temporary Debt liability for the uncovered amount. If part of the amount was covered by a real account, that part is posted from that account in the same operation. Each originating expense and each settlement keeps a durable source link, so that E4's read-only list can be built.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### E3. Settlement
 **Recommendation:** A dedicated settlement operation moves money from a liquidity account to the Temporary Debt liability (debit liability, credit cash/bank). Partial and full settlement are allowed, and overpayment is rejected, as in C2. While a balance is outstanding, the app shows a reminder. It never auto-settles when income arrives.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### E4. One balance per Book
 Because the account is shared (ADR-082), Wafferly tracks one Temporary Debt balance per Book, not one per expense. The list of expenses that created it is a read-only view.
 
 **Recommendation: Approve.**
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ### E5. Safe to Spend
 Open. Should an outstanding Temporary Debt balance be reserved first in Safe to Spend?
 
 **Recommendation (revised):** Temporary Debt always counts as a liability in net worth. Safe to Spend does **not** automatically reserve the whole balance, because it has no statement or monthly due amount like a card. It reserves an amount only when a planned repayment exists or the user sets an amount for the cycle. Any further rule is decided with the Safe to Spend cycle policy.
 
-Owner decision: ______
+Owner decision: **Approved as revised** (Hossam, 2026-12-17, on Claude + ChatGPT consensus)
 
 ---
 
