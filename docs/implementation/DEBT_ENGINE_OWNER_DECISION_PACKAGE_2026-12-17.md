@@ -366,3 +366,30 @@ The 2026-12-17 progress register makes Simple Saving Circle a V1 launch blocker,
 7. **Ledger-writer guards:** assign owners for the `LedgerService` guard test, unused `LedgerSandboxService`, the `resetDb` flag and the stale `SINGLE_WRITER_AUDIT.md`, before production financial writes.
 8. **Branch reconciliation:** fix `allocation_record.dart` on `feature/drift-cutover` in a controlled change before restoring D3/D4 there.
 9. **D3/D4 evidence:** the hash manifest proves the archive's identity only. The gate is green only after the restored code passes analyze and tests in the current tree.
+
+---
+
+## J. Status mapping for D1 and D2 (apply when the docs branches are reconciled)
+
+D1 and D2 live on `feature/drift-cutover`, not on `main`. When that branch is reconciled (see G1), add this note to the top of each file: "Open questions decided by `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved rev 2)". Keep the documents' own text unchanged.
+
+| D1 §14.2 | Decided by | D2 §16 | Decided by |
+|---|---|---|---|
+| Q1 universal aggregate | B1 | 1 no universal aggregate | B1 |
+| Q2 generic operations | B2 | 2 source ref serialization | B5 (logical only; physical at schema gate) |
+| Q3 counterparty | B3 | 3 counterparty in V1 | B3 |
+| Q4 personal debt policies | C1–C4 | 4 personal debt interest/fees/early/overpay | C1–C3 |
+| Q5 account per agreement | C5 | 5 account granularity | C5 |
+| Q6 lifecycle vocabulary | B4 | 6 personal debt schedules | C6 |
+| Q7 source identity | B5 | 7 Book/Principal provenance | B6 (+ section I.1) |
+| Q8 corrections | B8 | 8 atomic domain mutations | B7 (+ section I.2) |
+| Q9 card adapter | B9 | 9 origin_reference vs typed ref | B5 |
+| Q10 Personal Debt prerequisites | B10 | | |
+
+The D2-R01…R10 working decisions in `GENERIC_DEBT_D2_RESOLUTIONS_AND_D3_SCOPE.md` are now owner-approved where the matching item above was approved.
+
+## K. Phase 0 follow-up documents (2026-12-17)
+
+- `docs/02-ADR/ADR-053-ADDENDUM-01-FLAT-RATE-CALCULATION-METHOD-2026-12-17.md`, which closes the D1 drafting work.
+- `docs/implementation/FINANCING_MVP_SCOPE_AMENDMENT_01_FLAT_RATE_2026-12-17.md`, which closes the FIN-MVP §2.1 amendment.
+- `docs/implementation/FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md`, which closes the D2 drafting work and A6.
