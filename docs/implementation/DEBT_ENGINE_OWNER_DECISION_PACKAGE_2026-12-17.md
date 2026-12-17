@@ -22,7 +22,7 @@ Each item has: the question, the sources, a recommendation, and an `Owner decisi
 | D4 | `GENERIC_DEBT_D4_PERSONAL_DEBT_MODULE.md` | Delta ZIP only |
 | D5 | `GENERIC_DEBT_D5_FINANCIAL_OPERATION_INTEGRATION.md`, `GENERIC_DEBT_D5_BLOCKER_REGISTER.md`, `GENERIC_DEBT_D5_POSTING_MATRIX.md` | `feature/drift-cutover` (posting matrix: Delta ZIP only) |
 | Delta | `WAFFERLY_DEBT_DELTA_RECONCILIATION_2026-12-05.md` | `feature/drift-cutover` |
-| FIN-MVP | `FINANCING_MVP_SCOPE_V1_3-APPROVED.md` (owner-approved 2026-11-18) | project files |
+| FIN-MVP | `FINANCING_MVP_SCOPE_V1_4-APPROVED.md` (current; supersedes V1.3, owner-approved 2026-11-18) | ChatGPT library; V1.3 in project files |
 | ADRs | ADR-050, ADR-053 (Accepted), ADR-082, ADR-083, `docs/domains/commitments.md` (Approved) | repository |
 
 D1 §14.2 and D2 §16 overlap. They are merged below. Each item lists the original question numbers it closes.
@@ -393,3 +393,4 @@ The D2-R01…R10 working decisions in `GENERIC_DEBT_D2_RESOLUTIONS_AND_D3_SCOPE.
 - `docs/02-ADR/ADR-053-ADDENDUM-01-FLAT-RATE-CALCULATION-METHOD-2026-12-17.md`, which closes the D1 drafting work.
 - `docs/implementation/FINANCING_MVP_SCOPE_AMENDMENT_01_FLAT_RATE_2026-12-17.md`, which closes the FIN-MVP §2.1 amendment.
 - `docs/implementation/FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md`, which closes the D2 drafting work and A6.
+- `docs/02-ADR/ADR-054-ADDENDUM-01-INSURANCE-IN-FIRST-ALLOCATION-TIER-2026-12-17.md`, the insurance allocation mapping (from the ChatGPT review).

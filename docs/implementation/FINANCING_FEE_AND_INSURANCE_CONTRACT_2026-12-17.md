@@ -2,7 +2,7 @@
 
 **Status:** Proposed. The owner approved the direction on 2026-12-17 (Debt Engine Owner Decision Package, A5, A6 and D2 as revised). This text still needs review.
 **Date:** 2026-12-17
-**Related:** ADR-052, ADR-053 (+ Addendum 01), ADR-054 (allocation order), ADR-082 (posting authority), `FINANCING_MVP_SCOPE_V1_3-APPROVED.md` §2.4, `FINANCING_MVP_SCOPE_AMENDMENT_01_FLAT_RATE_2026-12-17.md`
+**Related:** ADR-052, ADR-053 (+ Addendum 01), ADR-054 (allocation order), ADR-082 (posting authority), `FINANCING_MVP_SCOPE_V1_4-APPROVED.md` (fees section), ADR-054 Addendum 01, ADR-083 §2.7, `FINANCING_MVP_SCOPE_AMENDMENT_01_FLAT_RATE_2026-12-17.md`
 **Code, schema or ADR status changes made by this document:** None.
 
 ## 1. Problem
@@ -32,6 +32,13 @@ Rules:
 
 All postings go through `FinancialOperationEngine`. Nothing here is written directly.
 
+Every origination and payment operation must:
+- use one explicit Book, with every Account in that same Book (ADR-082);
+- use the contract currency, balanced per currency;
+- carry the authorized Principal Initiator (`initiated_by_principal_id`), kept separate from `actor_member_id` (ADR-083 §2.7). For a scheduled operation, the initiator is the Principal who authorized the applicable schedule-rule version, never the background scheduler.
+
+These are acceptance conditions. They depend on the shared foundation work (Decision Package B6/B7).
+
 ### 3.1 Issuance fee — `oneTimeUpfront`
 
 - **Not** part of any installment.
@@ -60,9 +67,18 @@ Same as 3.1, but the expense category is insurance (loan insurance). It is not p
 
 - Each scheduled installment has an **insurance component**, separate from principal, interest and fees.
 - Installment amount = principal + interest + insurance (+ any per-installment fee, which V1 does not have).
-- Allocation order: insurance sits in the **fees tier** of ADR-054 (`Fees/Insurance → Interest → Principal`), so ADR-054 itself does not change.
+- Allocation order: insurance takes **first-tier priority together with fees** (`Fees + Insurance → Interest → Principal`). This is made explicit in `ADR-054-ADDENDUM-01-INSURANCE-IN-FIRST-ALLOCATION-TIER-2026-12-17.md`. The allocation result keeps insurance and fees as separate amounts. Insurance is never stored as a generic fee and never posted to the loan-fees category.
 - Future insurance components are contractual expectations, not a liability today. This follows ADR-053's rule for future interest.
 - When an installment is paid, the insurance part posts as insurance expense. The interest part posts as interest expense, and the principal part reduces the liability.
+
+### 3.5 Total-only plans (manual installment)
+
+When the plan is **total-only** (the user entered the lender's installment with no reliable breakdown):
+
+- The entered installment is the **complete aggregate obligation**. It is assumed to already include any per-installment insurance.
+- **No separate `perInstallment` insurance component is added or allocated.** The screen hides or disables "insurance with each installment" for total-only plans. The installment is never silently increased (for example, 7,000 + 300 = 7,300).
+- Payments are allocated against the aggregate total only (FIN-MVP V1.4).
+- One-time insurance and the issuance fee (either timing) are still allowed, because they are outside the installment.
 
 ## 4. No double counting
 
@@ -97,7 +113,10 @@ For a total-only (manual installment) plan: total you will pay = installment × 
   - deducted-from-disbursement posting is balanced (debits = credits);
   - summary totals for reducing, flat and total-only plans;
   - rejection of a deducted fee ≥ principal;
-  - rejection of disallowed type/timing combinations, for example insurance deducted from disbursement.
+  - rejection of disallowed type/timing combinations, for example insurance deducted from disbursement;
+  - a total-only plan rejects per-installment insurance and never changes the entered installment;
+  - the allocation result keeps insurance and fee amounts separate;
+  - operations carry Book and Principal Initiator, and cross-Book accounts are rejected.
 
 ## 7. Out of scope in V1
 

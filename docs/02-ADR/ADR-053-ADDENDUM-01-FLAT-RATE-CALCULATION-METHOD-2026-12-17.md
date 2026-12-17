@@ -3,7 +3,7 @@
 **Status:** Proposed. The owner approved the direction on 2026-12-17 (Debt Engine Owner Decision Package, items A3, A4 and D1). This text still needs review before it is Accepted.
 **Date:** 2026-12-17
 **Amends:** ADR-053 (Accepted, 2026-09-27)
-**Related:** ADR-046 (due dates), ADR-052, ADR-054 (allocation order), ADR-056 (early settlement, not Accepted), `FINANCING_MVP_SCOPE_V1_3-APPROVED.md`, `FINANCING_MVP_SCOPE_AMENDMENT_01_FLAT_RATE_2026-12-17.md`, `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md`
+**Related:** ADR-046 (due dates), ADR-052, ADR-054 (allocation order), ADR-056 (early settlement, not Accepted), `FINANCING_MVP_SCOPE_V1_4-APPROVED.md`, `FINANCING_MVP_SCOPE_AMENDMENT_01_FLAT_RATE_2026-12-17.md`, `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md`
 
 ## Context
 
@@ -50,6 +50,7 @@ All of these must be explicit. None is inferred:
 All intermediate values use the existing exact rational arithmetic. No binary floating point is used.
 
 ```text
+annualRate       = ratePercent / 100                          (input 12 means 12% = 0.12)
 termYears        = installmentCount / periodsPerYear          (exact rational)
 totalInterest    = round( principal × annualRate × termYears )
 interestPerRow   = round( totalInterest / installmentCount )
@@ -61,6 +62,8 @@ payment          = principalPerRow + interestPerRow
 - **Final installment reconciliation:** the last row takes `principal − sum(previous principal components)` and `totalInterest − sum(previous interest components)`. The principal sum then equals the contract principal exactly, and the interest sum equals `totalInterest` exactly.
 - **Zero rate:** `totalInterest = 0`. The result is the same equal-principal schedule as the zero-rate reducing case.
 - **Interest per row is straight-line** (equal each period). Wafferly does not use the "rule of 78" or any other front-loaded split in V1.
+- **Rounding per component:** `totalInterest`, `interestPerRow` and `principalPerRow` are each rounded separately with the contract policy. The final row absorbs **both** remainders, interest and principal, independently.
+- **`termYears` is a regular-period-count convention**, not an actual-day-count. It does not model stub or irregular first periods.
 - **Periods:** flat interest does not depend on period length, so a short or long first period does not change any installment. Both methods assume regular periods for the calculation. Irregular-period interest stays out of scope, as it was already in ADR-053.
 
 Worked example: EGP 200,000, 12%, 36 monthly installments, scale 2, half-up rounding.
@@ -104,7 +107,7 @@ Unchanged. ADR-054 `Fees → Interest → Principal` applies to both methods. A 
 
 ### 7. Early settlement
 
-**Out of V1 for every method** (FIN-MVP §3; ADR-056 is not Accepted). Wafferly does not calculate early-settlement amounts, rebates of future interest, or flat-to-reducing conversions. It also does not offer a "type the bank's figure" shortcut in V1. Any later support needs its own approved policy covering the actual payment, schedule cancellation or supersession, and the contract transition.
+**Out of V1 for every method** (FIN-MVP V1.4; ADR-056 is not Accepted). Wafferly does not calculate early-settlement amounts, rebates of future interest, or flat-to-reducing conversions. It also does not offer a "type the bank's figure" shortcut in V1. Any later support needs its own approved policy covering the actual payment, schedule cancellation or supersession, and the contract transition.
 
 ### 8. Invariants (in addition to ADR-053)
 

@@ -2,7 +2,8 @@
 
 **Status:** Proposed. The owner approved the direction on 2026-12-17 (Debt Engine Owner Decision Package, A3, A4 and D1). This text still needs review.
 **Date:** 2026-12-17
-**Amends:** `FINANCING_MVP_SCOPE_V1_3-APPROVED.md` (approved product scope, 2026-11-18). That file is in project files, not in the repository.
+**Amends:** `FINANCING_MVP_SCOPE_V1_4-APPROVED.md`, the current approved scope, which supersedes V1.3. That file is in the ChatGPT project library, not in the repository. Section numbers below follow V1.3 and must be mapped to the matching V1.4 sections when the amendment is applied.
+**Change boundary:** this amendment changes only the calculation-method rule and adds the component-source rule. All other V1.4 boundaries and implementation gates stay as they are: componentized vs total-only, aggregate-only allocation for total-only, and early-settlement deferral.
 **Depends on:** `docs/02-ADR/ADR-053-ADDENDUM-01-FLAT-RATE-CALCULATION-METHOD-2026-12-17.md`
 
 This amendment changes product scope only. It does not authorize code or schema changes by itself.
