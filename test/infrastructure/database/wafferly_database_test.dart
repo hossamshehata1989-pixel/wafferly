@@ -9,7 +9,31 @@ import 'package:wafferly_storage/wafferly_storage.dart';
 
 const _options = DatabaseOptions(busyTimeout: Duration(milliseconds: 40));
 const _schemaPath =
+    'lib/infrastructure/database/schema/schema_v4_phase3_initial_baseline.drift';
+const _od02SchemaPath =
     'lib/infrastructure/database/schema/schema_v4_prime86_successor.drift';
+
+// Independent literal copy of PHASE3_1_PLAN §3.2 (sorted by type_code).
+const _expectedAccountTypes = <String>[
+  'bank|liquidity|asset',
+  'cash|liquidity|asset',
+  'certificates|investments|asset',
+  'creditCard|liabilities|liability',
+  'debitCard|liquidity|asset',
+  'debt|liabilities|liability',
+  'gold|investments|asset',
+  'installment|liabilities|liability',
+  'investment|investments|asset',
+  'lent|receivable|asset',
+  'loan|liabilities|liability',
+  'realSaving|savings|asset',
+  'rosca|receivable|asset',
+  'savingCircle|receivable|asset',
+  'stocks|investments|asset',
+  'wallet|liquidity|asset',
+];
+
+const _expectedNamespaces = <String>['expense', 'opening_balance'];
 
 const _expectedCurrencies = <String>[
   'AED|2|1',
@@ -31,13 +55,34 @@ const _expectedChartAccounts = <String>[
 ];
 
 void main() {
-  final declared = _declaredSchemaObjects();
+  final declared = _declaredSchemaObjects(_schemaPath);
 
-  test('schema file declares 20 tables, 18 indexes, 54 triggers, 1 view', () {
-    expect(declared['table']!.length, 20);
+  test('schema file declares 22 tables, 18 indexes, 59 triggers, 1 view', () {
+    expect(declared['table']!.length, 22);
     expect(declared['index']!.length, 18);
-    expect(declared['trigger']!.length, 54);
+    expect(declared['trigger']!.length, 59);
     expect(declared['view']!.length, 1);
+  });
+
+  test('Phase 3 baseline = OD-02 + exactly 2 catalog tables and '
+      '5 triggers (4 catalog immutability + amendment F); OD-02 unchanged', () {
+    final od02 = _declaredSchemaObjects(_od02SchemaPath);
+    expect(od02['table']!.length, 20);
+    expect(od02['trigger']!.length, 54);
+    expect(declared['table']!.difference(od02['table']!), {
+      'account_types',
+      'operation_namespaces',
+    });
+    expect(declared['trigger']!.difference(od02['trigger']!), {
+      'account_types_no_update',
+      'account_types_no_delete',
+      'operation_namespaces_no_update',
+      'operation_namespaces_no_delete',
+      'tracking_start_positive_no_downgrade_after_post',
+    });
+    for (final type in ['table', 'index', 'trigger', 'view']) {
+      expect(od02[type]!.difference(declared[type]!), isEmpty, reason: type);
+    }
   });
 
   for (final background in <bool>[false, true]) {
@@ -74,6 +119,8 @@ void main() {
         // A3
         expect(await database.currencyRows(), _expectedCurrencies);
         expect(await database.chartAccountRows(), _expectedChartAccounts);
+        expect(await database.accountTypeRows(), _expectedAccountTypes);
+        expect(await database.namespaceRows(), _expectedNamespaces);
         // A4
         expect(
           await database.customSelect('PRAGMA foreign_key_check').get(),
@@ -234,8 +281,8 @@ void main() {
 }
 
 /// Object names per type, parsed from the schema file on disk.
-Map<String, Set<String>> _declaredSchemaObjects() {
-  final source = File(_schemaPath).readAsStringSync();
+Map<String, Set<String>> _declaredSchemaObjects(String schemaPath) {
+  final source = File(schemaPath).readAsStringSync();
   final expression = RegExp(
     r'^CREATE\s+(TABLE|UNIQUE\s+INDEX|INDEX|TRIGGER|VIEW)\s+'
     r'(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z_][A-Za-z0-9_]*)',
@@ -356,6 +403,26 @@ class _RecordingDatabase extends WafferlyDatabase {
             '${row.read<String>('normal_side')}|'
             '${row.read<int>('is_system')}',
     ];
+  }
+
+  Future<List<String>> accountTypeRows() async {
+    final rows = await customSelect(
+      'SELECT type_code, group_code, nature_code FROM account_types '
+      'ORDER BY type_code',
+    ).get();
+    return [
+      for (final row in rows)
+        '${row.read<String>('type_code')}|${row.read<String>('group_code')}|'
+            '${row.read<String>('nature_code')}',
+    ];
+  }
+
+  Future<List<String>> namespaceRows() async {
+    final rows = await customSelect(
+      'SELECT operation_namespace FROM operation_namespaces '
+      'ORDER BY operation_namespace',
+    ).get();
+    return [for (final row in rows) row.read<String>('operation_namespace')];
   }
 }
 

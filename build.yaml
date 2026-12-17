@@ -3,11 +3,11 @@ targets:
     builders:
       drift_dev:preparing_builder:
         generate_for:
-          - lib/infrastructure/database/schema/schema_v4_prime86_successor.drift
+          - lib/infrastructure/database/schema/schema_v4_phase3_initial_baseline.drift
       drift_dev:drift_dev:
         generate_for:
           - lib/infrastructure/database/wafferly_database.dart
-          - lib/infrastructure/database/schema/schema_v4_prime86_successor.drift
+          - lib/infrastructure/database/schema/schema_v4_phase3_initial_baseline.drift
       source_gen:combining_builder:
         generate_for:
           - lib/infrastructure/database/wafferly_database.dart

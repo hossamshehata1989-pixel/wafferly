@@ -2673,6 +2673,287 @@ class ChartAccountsCompanion extends UpdateCompanion<ChartAccount> {
   }
 }
 
+class AccountTypes extends Table with TableInfo<AccountTypes, AccountTypeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  AccountTypes(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _typeCodeMeta = const VerificationMeta(
+    'typeCode',
+  );
+  late final GeneratedColumn<String> typeCode = GeneratedColumn<String>(
+    'type_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'PRIMARY KEY NOT NULL',
+  );
+  static const VerificationMeta _groupCodeMeta = const VerificationMeta(
+    'groupCode',
+  );
+  late final GeneratedColumn<String> groupCode = GeneratedColumn<String>(
+    'group_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _natureCodeMeta = const VerificationMeta(
+    'natureCode',
+  );
+  late final GeneratedColumn<String> natureCode = GeneratedColumn<String>(
+    'nature_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [typeCode, groupCode, natureCode];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'account_types';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AccountTypeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('type_code')) {
+      context.handle(
+        _typeCodeMeta,
+        typeCode.isAcceptableOrUnknown(data['type_code']!, _typeCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeCodeMeta);
+    }
+    if (data.containsKey('group_code')) {
+      context.handle(
+        _groupCodeMeta,
+        groupCode.isAcceptableOrUnknown(data['group_code']!, _groupCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupCodeMeta);
+    }
+    if (data.containsKey('nature_code')) {
+      context.handle(
+        _natureCodeMeta,
+        natureCode.isAcceptableOrUnknown(data['nature_code']!, _natureCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_natureCodeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {typeCode};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {typeCode, groupCode, natureCode},
+  ];
+  @override
+  AccountTypeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AccountTypeRow(
+      typeCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type_code'],
+      )!,
+      groupCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_code'],
+      )!,
+      natureCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nature_code'],
+      )!,
+    );
+  }
+
+  @override
+  AccountTypes createAlias(String alias) {
+    return AccountTypes(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'UNIQUE(type_code, group_code, nature_code)',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class AccountTypeRow extends DataClass implements Insertable<AccountTypeRow> {
+  final String typeCode;
+  final String groupCode;
+  final String natureCode;
+  const AccountTypeRow({
+    required this.typeCode,
+    required this.groupCode,
+    required this.natureCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['type_code'] = Variable<String>(typeCode);
+    map['group_code'] = Variable<String>(groupCode);
+    map['nature_code'] = Variable<String>(natureCode);
+    return map;
+  }
+
+  AccountTypesCompanion toCompanion(bool nullToAbsent) {
+    return AccountTypesCompanion(
+      typeCode: Value(typeCode),
+      groupCode: Value(groupCode),
+      natureCode: Value(natureCode),
+    );
+  }
+
+  factory AccountTypeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AccountTypeRow(
+      typeCode: serializer.fromJson<String>(json['type_code']),
+      groupCode: serializer.fromJson<String>(json['group_code']),
+      natureCode: serializer.fromJson<String>(json['nature_code']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'type_code': serializer.toJson<String>(typeCode),
+      'group_code': serializer.toJson<String>(groupCode),
+      'nature_code': serializer.toJson<String>(natureCode),
+    };
+  }
+
+  AccountTypeRow copyWith({
+    String? typeCode,
+    String? groupCode,
+    String? natureCode,
+  }) => AccountTypeRow(
+    typeCode: typeCode ?? this.typeCode,
+    groupCode: groupCode ?? this.groupCode,
+    natureCode: natureCode ?? this.natureCode,
+  );
+  AccountTypeRow copyWithCompanion(AccountTypesCompanion data) {
+    return AccountTypeRow(
+      typeCode: data.typeCode.present ? data.typeCode.value : this.typeCode,
+      groupCode: data.groupCode.present ? data.groupCode.value : this.groupCode,
+      natureCode: data.natureCode.present
+          ? data.natureCode.value
+          : this.natureCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountTypeRow(')
+          ..write('typeCode: $typeCode, ')
+          ..write('groupCode: $groupCode, ')
+          ..write('natureCode: $natureCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(typeCode, groupCode, natureCode);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AccountTypeRow &&
+          other.typeCode == this.typeCode &&
+          other.groupCode == this.groupCode &&
+          other.natureCode == this.natureCode);
+}
+
+class AccountTypesCompanion extends UpdateCompanion<AccountTypeRow> {
+  final Value<String> typeCode;
+  final Value<String> groupCode;
+  final Value<String> natureCode;
+  final Value<int> rowid;
+  const AccountTypesCompanion({
+    this.typeCode = const Value.absent(),
+    this.groupCode = const Value.absent(),
+    this.natureCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AccountTypesCompanion.insert({
+    required String typeCode,
+    required String groupCode,
+    required String natureCode,
+    this.rowid = const Value.absent(),
+  }) : typeCode = Value(typeCode),
+       groupCode = Value(groupCode),
+       natureCode = Value(natureCode);
+  static Insertable<AccountTypeRow> custom({
+    Expression<String>? typeCode,
+    Expression<String>? groupCode,
+    Expression<String>? natureCode,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (typeCode != null) 'type_code': typeCode,
+      if (groupCode != null) 'group_code': groupCode,
+      if (natureCode != null) 'nature_code': natureCode,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AccountTypesCompanion copyWith({
+    Value<String>? typeCode,
+    Value<String>? groupCode,
+    Value<String>? natureCode,
+    Value<int>? rowid,
+  }) {
+    return AccountTypesCompanion(
+      typeCode: typeCode ?? this.typeCode,
+      groupCode: groupCode ?? this.groupCode,
+      natureCode: natureCode ?? this.natureCode,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (typeCode.present) {
+      map['type_code'] = Variable<String>(typeCode.value);
+    }
+    if (groupCode.present) {
+      map['group_code'] = Variable<String>(groupCode.value);
+    }
+    if (natureCode.present) {
+      map['nature_code'] = Variable<String>(natureCode.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccountTypesCompanion(')
+          ..write('typeCode: $typeCode, ')
+          ..write('groupCode: $groupCode, ')
+          ..write('natureCode: $natureCode, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class LedgerAccounts extends Table
     with TableInfo<LedgerAccounts, LedgerAccount> {
   @override
@@ -3148,6 +3429,193 @@ class LedgerAccountsCompanion extends UpdateCompanion<LedgerAccount> {
   }
 }
 
+class OperationNamespaces extends Table
+    with TableInfo<OperationNamespaces, OperationNamespaceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  OperationNamespaces(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _operationNamespaceMeta =
+      const VerificationMeta('operationNamespace');
+  late final GeneratedColumn<String>
+  operationNamespace = GeneratedColumn<String>(
+    'operation_namespace',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'PRIMARY KEY NOT NULL CHECK (length(trim(operation_namespace)) > 0)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [operationNamespace];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'operation_namespaces';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OperationNamespaceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('operation_namespace')) {
+      context.handle(
+        _operationNamespaceMeta,
+        operationNamespace.isAcceptableOrUnknown(
+          data['operation_namespace']!,
+          _operationNamespaceMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_operationNamespaceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {operationNamespace};
+  @override
+  OperationNamespaceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OperationNamespaceRow(
+      operationNamespace: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}operation_namespace'],
+      )!,
+    );
+  }
+
+  @override
+  OperationNamespaces createAlias(String alias) {
+    return OperationNamespaces(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class OperationNamespaceRow extends DataClass
+    implements Insertable<OperationNamespaceRow> {
+  final String operationNamespace;
+  const OperationNamespaceRow({required this.operationNamespace});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['operation_namespace'] = Variable<String>(operationNamespace);
+    return map;
+  }
+
+  OperationNamespacesCompanion toCompanion(bool nullToAbsent) {
+    return OperationNamespacesCompanion(
+      operationNamespace: Value(operationNamespace),
+    );
+  }
+
+  factory OperationNamespaceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OperationNamespaceRow(
+      operationNamespace: serializer.fromJson<String>(
+        json['operation_namespace'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'operation_namespace': serializer.toJson<String>(operationNamespace),
+    };
+  }
+
+  OperationNamespaceRow copyWith({String? operationNamespace}) =>
+      OperationNamespaceRow(
+        operationNamespace: operationNamespace ?? this.operationNamespace,
+      );
+  OperationNamespaceRow copyWithCompanion(OperationNamespacesCompanion data) {
+    return OperationNamespaceRow(
+      operationNamespace: data.operationNamespace.present
+          ? data.operationNamespace.value
+          : this.operationNamespace,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OperationNamespaceRow(')
+          ..write('operationNamespace: $operationNamespace')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => operationNamespace.hashCode;
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OperationNamespaceRow &&
+          other.operationNamespace == this.operationNamespace);
+}
+
+class OperationNamespacesCompanion
+    extends UpdateCompanion<OperationNamespaceRow> {
+  final Value<String> operationNamespace;
+  final Value<int> rowid;
+  const OperationNamespacesCompanion({
+    this.operationNamespace = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OperationNamespacesCompanion.insert({
+    required String operationNamespace,
+    this.rowid = const Value.absent(),
+  }) : operationNamespace = Value(operationNamespace);
+  static Insertable<OperationNamespaceRow> custom({
+    Expression<String>? operationNamespace,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (operationNamespace != null) 'operation_namespace': operationNamespace,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OperationNamespacesCompanion copyWith({
+    Value<String>? operationNamespace,
+    Value<int>? rowid,
+  }) {
+    return OperationNamespacesCompanion(
+      operationNamespace: operationNamespace ?? this.operationNamespace,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (operationNamespace.present) {
+      map['operation_namespace'] = Variable<String>(operationNamespace.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OperationNamespacesCompanion(')
+          ..write('operationNamespace: $operationNamespace, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class FinancialIdempotencyReceipts extends Table
     with TableInfo<FinancialIdempotencyReceipts, FinancialIdempotencyReceipt> {
   @override
@@ -3411,6 +3879,7 @@ class FinancialIdempotencyReceipts extends Table
   List<String> get customConstraints => const [
     'PRIMARY KEY(book_id, operation_namespace, operation_id)',
     'FOREIGN KEY(book_id)REFERENCES books(book_id)ON UPDATE RESTRICT ON DELETE RESTRICT',
+    'FOREIGN KEY(operation_namespace)REFERENCES operation_namespaces(operation_namespace)ON UPDATE RESTRICT ON DELETE RESTRICT',
     'FOREIGN KEY(initiated_by_principal_id)REFERENCES principals(principal_id)ON UPDATE RESTRICT ON DELETE RESTRICT',
   ];
   @override
@@ -6557,8 +7026,7 @@ class Accounts extends Table with TableInfo<Accounts, Account> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints:
-        'NOT NULL CHECK (group_code IN (\'liquidity\', \'investments\', \'liabilities\', \'receivable\', \'savings\'))',
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _typeCodeMeta = const VerificationMeta(
     'typeCode',
@@ -6569,8 +7037,7 @@ class Accounts extends Table with TableInfo<Accounts, Account> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints:
-        'NOT NULL CHECK (type_code IN (\'cash\', \'bank\', \'wallet\', \'debitCard\', \'investment\', \'gold\', \'stocks\', \'certificates\', \'debt\', \'loan\', \'creditCard\', \'installment\', \'lent\', \'rosca\', \'realSaving\', \'savingCircle\', \'moneyBorrowed\'))',
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _natureCodeMeta = const VerificationMeta(
     'natureCode',
@@ -6581,8 +7048,7 @@ class Accounts extends Table with TableInfo<Accounts, Account> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints:
-        'NOT NULL CHECK (nature_code IN (\'asset\', \'liability\'))',
+    $customConstraints: 'NOT NULL',
   );
   static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
     'currencyCode',
@@ -6888,12 +7354,12 @@ class Accounts extends Table with TableInfo<Accounts, Account> {
     'UNIQUE(book_id, account_id, currency_code)',
     'UNIQUE(book_id, ledger_account_id)',
     'FOREIGN KEY(book_id)REFERENCES books(book_id)ON UPDATE RESTRICT ON DELETE RESTRICT',
+    'FOREIGN KEY(type_code, group_code, nature_code)REFERENCES account_types(type_code, group_code, nature_code)ON UPDATE RESTRICT ON DELETE RESTRICT',
     'FOREIGN KEY(book_id, ledger_account_id, nature_code)REFERENCES ledger_accounts(book_id, ledger_account_id, linked_account_nature)DEFERRABLE INITIALLY DEFERRED',
     'FOREIGN KEY(book_id, account_id)REFERENCES tracking_starts(book_id, account_id)DEFERRABLE INITIALLY DEFERRED',
     'CHECK((account_origin = \'system\' AND system_key IS NOT NULL)OR(account_origin = \'user\' AND system_key IS NULL))',
     'CHECK(system_key IS NULL OR system_key <> \'temp_debt_account\' OR(account_origin = \'system\' AND group_code = \'liabilities\' AND type_code = \'debt\' AND nature_code = \'liability\'))',
     'CHECK((lifecycle_state = \'archived\' AND archived_at_utc IS NOT NULL)OR lifecycle_state = \'active\')',
-    'CHECK((group_code = \'liquidity\' AND nature_code = \'asset\' AND type_code IN (\'cash\', \'bank\', \'wallet\', \'debitCard\'))OR(group_code = \'investments\' AND nature_code = \'asset\' AND type_code IN (\'investment\', \'gold\', \'stocks\', \'certificates\'))OR(group_code = \'liabilities\' AND nature_code = \'liability\' AND type_code IN (\'debt\', \'loan\', \'creditCard\', \'installment\', \'moneyBorrowed\'))OR(group_code = \'receivable\' AND nature_code = \'asset\' AND type_code IN (\'lent\', \'rosca\', \'savingCircle\'))OR(group_code = \'savings\' AND nature_code = \'asset\' AND type_code = \'realSaving\'))',
   ];
   @override
   bool get dontWriteConstraints => true;
@@ -12052,7 +12518,19 @@ abstract class _$WafferlyDatabase extends GeneratedDatabase {
     'CREATE TRIGGER chart_account_no_delete BEFORE DELETE ON chart_accounts BEGIN SELECT RAISE (ABORT, \'shared Chart Account definitions are immutable\');END',
     'chart_account_no_delete',
   );
+  late final AccountTypes accountTypes = AccountTypes(this);
+  late final Trigger accountTypesNoUpdate = Trigger(
+    'CREATE TRIGGER account_types_no_update BEFORE UPDATE ON account_types BEGIN SELECT RAISE (ABORT, \'account_types are immutable\');END',
+    'account_types_no_update',
+  );
+  late final Trigger accountTypesNoDelete = Trigger(
+    'CREATE TRIGGER account_types_no_delete BEFORE DELETE ON account_types BEGIN SELECT RAISE (ABORT, \'account_types are immutable\');END',
+    'account_types_no_delete',
+  );
   late final LedgerAccounts ledgerAccounts = LedgerAccounts(this);
+  late final OperationNamespaces operationNamespaces = OperationNamespaces(
+    this,
+  );
   late final FinancialIdempotencyReceipts financialIdempotencyReceipts =
       FinancialIdempotencyReceipts(this);
   late final Transactions transactions = Transactions(this);
@@ -12279,6 +12757,14 @@ abstract class _$WafferlyDatabase extends GeneratedDatabase {
     'CREATE TRIGGER posted_journal_no_delete BEFORE DELETE ON journals WHEN OLD.status = \'posted\' BEGIN SELECT RAISE (ABORT, \'posted Journal cannot be deleted\');END',
     'posted_journal_no_delete',
   );
+  late final Trigger operationNamespacesNoUpdate = Trigger(
+    'CREATE TRIGGER operation_namespaces_no_update BEFORE UPDATE ON operation_namespaces BEGIN SELECT RAISE (ABORT, \'operation_namespaces are immutable\');END',
+    'operation_namespaces_no_update',
+  );
+  late final Trigger operationNamespacesNoDelete = Trigger(
+    'CREATE TRIGGER operation_namespaces_no_delete BEFORE DELETE ON operation_namespaces BEGIN SELECT RAISE (ABORT, \'operation_namespaces are immutable\');END',
+    'operation_namespaces_no_delete',
+  );
   late final Trigger idempotencyTransactionResultGuard = Trigger(
     'CREATE TRIGGER idempotency_transaction_result_guard BEFORE INSERT ON idempotency_transactions BEGIN SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM transactions AS t WHERE t.book_id = NEW.book_id AND t.transaction_id = NEW.transaction_id AND t.operation_namespace = NEW.operation_namespace AND t.operation_id = NEW.operation_id AND t.posting_state = \'posted\') THEN RAISE (ABORT, \'Replay result may only reference a matching posted Transaction\') END;SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM transactions AS t JOIN financial_idempotency_receipts AS r ON r.book_id = NEW.book_id AND r.operation_namespace = NEW.operation_namespace AND r.operation_id = NEW.operation_id WHERE t.book_id = NEW.book_id AND t.transaction_id = NEW.transaction_id AND t.initiated_by_principal_id = r.initiated_by_principal_id) THEN RAISE (ABORT, \'Receipt initiator must match the created Transaction initiator\') END;SELECT CASE WHEN NEW.ordinal <> COALESCE((SELECT max(ordinal) + 1 FROM idempotency_transactions WHERE book_id = NEW.book_id AND operation_namespace = NEW.operation_namespace AND operation_id = NEW.operation_id), 1) THEN RAISE (ABORT, \'Replay result ordinals must be contiguous and start at 1\') END;END',
     'idempotency_transaction_result_guard',
@@ -12302,6 +12788,10 @@ abstract class _$WafferlyDatabase extends GeneratedDatabase {
   late final Trigger trackingStartAccountIdentityImmutable = Trigger(
     'CREATE TRIGGER tracking_start_account_identity_immutable BEFORE UPDATE OF book_id, account_id ON tracking_starts WHEN NEW.book_id IS NOT OLD.book_id OR NEW.account_id IS NOT OLD.account_id BEGIN SELECT RAISE (ABORT, \'Tracking Start Account identity is immutable\');END',
     'tracking_start_account_identity_immutable',
+  );
+  late final Trigger trackingStartPositiveNoDowngradeAfterPost = Trigger(
+    'CREATE TRIGGER tracking_start_positive_no_downgrade_after_post BEFORE UPDATE OF opening_state_code ON tracking_starts WHEN OLD.opening_state_code = \'positive_confirmed\' AND NEW.opening_state_code IS NOT \'positive_confirmed\' AND EXISTS (SELECT 1 FROM idempotency_transactions AS r JOIN transactions AS t ON t.book_id = r.book_id AND t.transaction_id = r.transaction_id WHERE r.book_id = OLD.book_id AND r.operation_namespace = OLD.opening_balance_operation_namespace AND r.operation_id = OLD.opening_balance_operation_id AND r.ordinal = OLD.opening_balance_result_ordinal AND t.posting_state = \'posted\') BEGIN SELECT RAISE (ABORT, \'posted positive Tracking Start cannot leave positive_confirmed; use a correction operation\');END',
+    'tracking_start_positive_no_downgrade_after_post',
   );
   late final Trigger idempotencyOpeningBalanceTrackingStartGuard = Trigger(
     'CREATE TRIGGER idempotency_opening_balance_tracking_start_guard BEFORE INSERT ON idempotency_transactions WHEN NEW.operation_namespace = \'opening_balance\' BEGIN SELECT CASE WHEN NOT EXISTS (SELECT 1 FROM tracking_starts AS ts JOIN transactions AS t ON t.book_id = NEW.book_id AND t.transaction_id = NEW.transaction_id JOIN opening_balance_details AS d ON d.book_id = t.book_id AND d.transaction_id = t.transaction_id WHERE ts.book_id = NEW.book_id AND ts.opening_state_code = \'positive_confirmed\' AND ts.opening_balance_operation_namespace = NEW.operation_namespace AND ts.opening_balance_operation_id = NEW.operation_id AND ts.opening_balance_result_ordinal = NEW.ordinal AND t.operation_namespace = NEW.operation_namespace AND t.operation_id = NEW.operation_id AND t.transaction_type = \'initial_balance\' AND t.posting_state = \'posted\' AND d.account_id = ts.account_id) THEN RAISE (ABORT, \'Opening Balance D-13 result must match its positive Tracking Start and Account\') END;END',
@@ -12349,7 +12839,11 @@ abstract class _$WafferlyDatabase extends GeneratedDatabase {
     chartAccounts,
     chartAccountNoUpdate,
     chartAccountNoDelete,
+    accountTypes,
+    accountTypesNoUpdate,
+    accountTypesNoDelete,
     ledgerAccounts,
+    operationNamespaces,
     financialIdempotencyReceipts,
     transactions,
     idempotencyTransactions,
@@ -12413,12 +12907,15 @@ abstract class _$WafferlyDatabase extends GeneratedDatabase {
     transactionPostRequiresJournal,
     postedJournalImmutable,
     postedJournalNoDelete,
+    operationNamespacesNoUpdate,
+    operationNamespacesNoDelete,
     idempotencyTransactionResultGuard,
     ixTrackingStartsBookDate,
     uqOpeningBalanceSingleResult,
     trackingStartPositiveResultGuardInsert,
     trackingStartPositiveResultGuardUpdate,
     trackingStartAccountIdentityImmutable,
+    trackingStartPositiveNoDowngradeAfterPost,
     idempotencyOpeningBalanceTrackingStartGuard,
     scheduleOccurrenceKeys,
     idempotencyReceiptNoUpdate,
@@ -12480,6 +12977,20 @@ abstract class _$WafferlyDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'account_types',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'account_types',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'ledger_accounts',
         limitUpdateKind: UpdateKind.insert,
       ),
@@ -12740,6 +13251,20 @@ abstract class _$WafferlyDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'journals',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'operation_namespaces',
+        limitUpdateKind: UpdateKind.update,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'operation_namespaces',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [],
@@ -12755,6 +13280,13 @@ abstract class _$WafferlyDatabase extends GeneratedDatabase {
       on: TableUpdateQuery.onTableName(
         'tracking_starts',
         limitUpdateKind: UpdateKind.insert,
+      ),
+      result: [],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tracking_starts',
+        limitUpdateKind: UpdateKind.update,
       ),
       result: [],
     ),
@@ -15123,6 +15655,170 @@ typedef $ChartAccountsProcessedTableManager =
       ChartAccount,
       PrefetchHooks Function({bool ledgerAccountsRefs})
     >;
+typedef $AccountTypesCreateCompanionBuilder =
+    AccountTypesCompanion Function({
+      required String typeCode,
+      required String groupCode,
+      required String natureCode,
+      Value<int> rowid,
+    });
+typedef $AccountTypesUpdateCompanionBuilder =
+    AccountTypesCompanion Function({
+      Value<String> typeCode,
+      Value<String> groupCode,
+      Value<String> natureCode,
+      Value<int> rowid,
+    });
+
+class $AccountTypesFilterComposer
+    extends Composer<_$WafferlyDatabase, AccountTypes> {
+  $AccountTypesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get typeCode => $composableBuilder(
+    column: $table.typeCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get groupCode => $composableBuilder(
+    column: $table.groupCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get natureCode => $composableBuilder(
+    column: $table.natureCode,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $AccountTypesOrderingComposer
+    extends Composer<_$WafferlyDatabase, AccountTypes> {
+  $AccountTypesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get typeCode => $composableBuilder(
+    column: $table.typeCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupCode => $composableBuilder(
+    column: $table.groupCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get natureCode => $composableBuilder(
+    column: $table.natureCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $AccountTypesAnnotationComposer
+    extends Composer<_$WafferlyDatabase, AccountTypes> {
+  $AccountTypesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get typeCode =>
+      $composableBuilder(column: $table.typeCode, builder: (column) => column);
+
+  GeneratedColumn<String> get groupCode =>
+      $composableBuilder(column: $table.groupCode, builder: (column) => column);
+
+  GeneratedColumn<String> get natureCode => $composableBuilder(
+    column: $table.natureCode,
+    builder: (column) => column,
+  );
+}
+
+class $AccountTypesTableManager
+    extends
+        RootTableManager<
+          _$WafferlyDatabase,
+          AccountTypes,
+          AccountTypeRow,
+          $AccountTypesFilterComposer,
+          $AccountTypesOrderingComposer,
+          $AccountTypesAnnotationComposer,
+          $AccountTypesCreateCompanionBuilder,
+          $AccountTypesUpdateCompanionBuilder,
+          (
+            AccountTypeRow,
+            BaseReferences<_$WafferlyDatabase, AccountTypes, AccountTypeRow>,
+          ),
+          AccountTypeRow,
+          PrefetchHooks Function()
+        > {
+  $AccountTypesTableManager(_$WafferlyDatabase db, AccountTypes table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $AccountTypesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $AccountTypesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $AccountTypesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> typeCode = const Value.absent(),
+                Value<String> groupCode = const Value.absent(),
+                Value<String> natureCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AccountTypesCompanion(
+                typeCode: typeCode,
+                groupCode: groupCode,
+                natureCode: natureCode,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String typeCode,
+                required String groupCode,
+                required String natureCode,
+                Value<int> rowid = const Value.absent(),
+              }) => AccountTypesCompanion.insert(
+                typeCode: typeCode,
+                groupCode: groupCode,
+                natureCode: natureCode,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $AccountTypesProcessedTableManager =
+    ProcessedTableManager<
+      _$WafferlyDatabase,
+      AccountTypes,
+      AccountTypeRow,
+      $AccountTypesFilterComposer,
+      $AccountTypesOrderingComposer,
+      $AccountTypesAnnotationComposer,
+      $AccountTypesCreateCompanionBuilder,
+      $AccountTypesUpdateCompanionBuilder,
+      (
+        AccountTypeRow,
+        BaseReferences<_$WafferlyDatabase, AccountTypes, AccountTypeRow>,
+      ),
+      AccountTypeRow,
+      PrefetchHooks Function()
+    >;
 typedef $LedgerAccountsCreateCompanionBuilder =
     LedgerAccountsCompanion Function({
       required String bookId,
@@ -15561,6 +16257,142 @@ typedef $LedgerAccountsProcessedTableManager =
       (LedgerAccount, $LedgerAccountsReferences),
       LedgerAccount,
       PrefetchHooks Function({bool chartAccountId, bool currencyCode})
+    >;
+typedef $OperationNamespacesCreateCompanionBuilder =
+    OperationNamespacesCompanion Function({
+      required String operationNamespace,
+      Value<int> rowid,
+    });
+typedef $OperationNamespacesUpdateCompanionBuilder =
+    OperationNamespacesCompanion Function({
+      Value<String> operationNamespace,
+      Value<int> rowid,
+    });
+
+class $OperationNamespacesFilterComposer
+    extends Composer<_$WafferlyDatabase, OperationNamespaces> {
+  $OperationNamespacesFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get operationNamespace => $composableBuilder(
+    column: $table.operationNamespace,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $OperationNamespacesOrderingComposer
+    extends Composer<_$WafferlyDatabase, OperationNamespaces> {
+  $OperationNamespacesOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get operationNamespace => $composableBuilder(
+    column: $table.operationNamespace,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $OperationNamespacesAnnotationComposer
+    extends Composer<_$WafferlyDatabase, OperationNamespaces> {
+  $OperationNamespacesAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get operationNamespace => $composableBuilder(
+    column: $table.operationNamespace,
+    builder: (column) => column,
+  );
+}
+
+class $OperationNamespacesTableManager
+    extends
+        RootTableManager<
+          _$WafferlyDatabase,
+          OperationNamespaces,
+          OperationNamespaceRow,
+          $OperationNamespacesFilterComposer,
+          $OperationNamespacesOrderingComposer,
+          $OperationNamespacesAnnotationComposer,
+          $OperationNamespacesCreateCompanionBuilder,
+          $OperationNamespacesUpdateCompanionBuilder,
+          (
+            OperationNamespaceRow,
+            BaseReferences<
+              _$WafferlyDatabase,
+              OperationNamespaces,
+              OperationNamespaceRow
+            >,
+          ),
+          OperationNamespaceRow,
+          PrefetchHooks Function()
+        > {
+  $OperationNamespacesTableManager(
+    _$WafferlyDatabase db,
+    OperationNamespaces table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $OperationNamespacesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $OperationNamespacesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $OperationNamespacesAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> operationNamespace = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OperationNamespacesCompanion(
+                operationNamespace: operationNamespace,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String operationNamespace,
+                Value<int> rowid = const Value.absent(),
+              }) => OperationNamespacesCompanion.insert(
+                operationNamespace: operationNamespace,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $OperationNamespacesProcessedTableManager =
+    ProcessedTableManager<
+      _$WafferlyDatabase,
+      OperationNamespaces,
+      OperationNamespaceRow,
+      $OperationNamespacesFilterComposer,
+      $OperationNamespacesOrderingComposer,
+      $OperationNamespacesAnnotationComposer,
+      $OperationNamespacesCreateCompanionBuilder,
+      $OperationNamespacesUpdateCompanionBuilder,
+      (
+        OperationNamespaceRow,
+        BaseReferences<
+          _$WafferlyDatabase,
+          OperationNamespaces,
+          OperationNamespaceRow
+        >,
+      ),
+      OperationNamespaceRow,
+      PrefetchHooks Function()
     >;
 typedef $FinancialIdempotencyReceiptsCreateCompanionBuilder =
     FinancialIdempotencyReceiptsCompanion Function({
@@ -20131,8 +20963,12 @@ class $WafferlyDatabaseManager {
       $SubcategoriesTableManager(_db, _db.subcategories);
   $ChartAccountsTableManager get chartAccounts =>
       $ChartAccountsTableManager(_db, _db.chartAccounts);
+  $AccountTypesTableManager get accountTypes =>
+      $AccountTypesTableManager(_db, _db.accountTypes);
   $LedgerAccountsTableManager get ledgerAccounts =>
       $LedgerAccountsTableManager(_db, _db.ledgerAccounts);
+  $OperationNamespacesTableManager get operationNamespaces =>
+      $OperationNamespacesTableManager(_db, _db.operationNamespaces);
   $FinancialIdempotencyReceiptsTableManager get financialIdempotencyReceipts =>
       $FinancialIdempotencyReceiptsTableManager(
         _db,
