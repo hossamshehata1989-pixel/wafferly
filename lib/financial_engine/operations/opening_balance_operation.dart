@@ -6,6 +6,7 @@ import '../interpretation/normalized_intent.dart';
 import '../planning/planning_context.dart';
 import '../resolution/resolution.dart';
 import 'financial_operation.dart';
+import 'operation_kind.dart';
 
 final class OpeningBalanceOperation extends FinancialOperation {
   final OpeningBalanceIntent intent;
@@ -18,6 +19,9 @@ final class OpeningBalanceOperation extends FinancialOperation {
     required this.context,
     super.resolution,
   });
+
+  @override
+  OperationKind get operationKind => OperationKind.openingBalance;
 
   @override
   OpeningBalanceOperation resolve(Resolution resolution) {

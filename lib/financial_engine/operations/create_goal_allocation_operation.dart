@@ -6,6 +6,7 @@ import '../interpretation/normalized_intent.dart';
 import '../planning/planning_context.dart';
 import '../resolution/resolution.dart';
 import 'financial_operation.dart';
+import 'operation_kind.dart';
 
 final class CreateGoalAllocationOperation extends FinancialOperation {
   final String accountId;
@@ -25,6 +26,9 @@ final class CreateGoalAllocationOperation extends FinancialOperation {
     required this.context,
     super.resolution,
   });
+
+  @override
+  OperationKind get operationKind => OperationKind.createGoalAllocation;
 
   @override
   CreateGoalAllocationOperation resolve(Resolution resolution) {

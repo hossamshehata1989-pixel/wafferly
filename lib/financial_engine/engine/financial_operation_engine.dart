@@ -16,6 +16,7 @@ import '../integrity/financial_integrity_checker.dart';
 import '../interpretation/financial_interpreter.dart';
 import '../operations/financial_operation.dart';
 import '../planning/financial_planner.dart';
+import '../policies/operation_namespace_policy.dart';
 import '../policies/policy_pipeline.dart';
 import '../policies/policy_result.dart';
 import '../results/operation_result.dart';
@@ -29,6 +30,7 @@ final class FinancialOperationEngine {
   final FinancialExecutor _executor;
   final IdempotencyGuard _idempotencyGuard;
   final TraceabilityPort _traceabilityPort;
+  final OperationNamespacePolicy _namespacePolicy;
 
   const FinancialOperationEngine({
     required FinancialInterpreter interpreter,
@@ -38,6 +40,7 @@ final class FinancialOperationEngine {
     required FinancialExecutor executor,
     required IdempotencyGuard idempotencyGuard,
     required TraceabilityPort traceabilityPort,
+    required OperationNamespacePolicy namespacePolicy,
     PolicyPipeline policyPipeline = const PolicyPipeline(),
   }) : _interpreter = interpreter,
        _domainGuardPipeline = domainGuardPipeline,
@@ -46,7 +49,8 @@ final class FinancialOperationEngine {
        _integrityChecker = integrityChecker,
        _executor = executor,
        _idempotencyGuard = idempotencyGuard,
-       _traceabilityPort = traceabilityPort;
+       _traceabilityPort = traceabilityPort,
+       _namespacePolicy = namespacePolicy;
 
   /// Executes a financial operation through the fingerprint-aware guard.
   ///
@@ -56,6 +60,18 @@ final class FinancialOperationEngine {
     FinancialOperation operation,
     ExecutionContext context,
   ) async {
+    // D-13 path-scoped allow-list. This must stay the first statement:
+    // before the clock, the fingerprint, the idempotency guard, the store,
+    // any pipeline stage and any trace, and outside the try/catch below, so a
+    // rejected operation has no side effect and cannot become a failure.
+    final operationKind = operation.operationKind;
+    if (!_namespacePolicy.admits(operationKind)) {
+      return OperationRejected(
+        reason: '$operationNamespaceNotAllowedReason:'
+            '${operationKind.wireName}',
+      );
+    }
+
     final startedAt = DateTime.now();
     _FinancialOperationExecution? execution;
 

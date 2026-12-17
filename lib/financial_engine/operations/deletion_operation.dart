@@ -8,6 +8,7 @@ import '../planning/deletion_context.dart';
 import '../planning/planning_context.dart';
 import '../resolution/resolution.dart';
 import 'financial_operation.dart';
+import 'operation_kind.dart';
 
 final class DeleteOperation extends FinancialOperation {
   final DeleteTransactionIntent intent;
@@ -20,6 +21,9 @@ final class DeleteOperation extends FinancialOperation {
     required this.context,
     super.resolution,
   });
+
+  @override
+  OperationKind get operationKind => OperationKind.deletion;
 
   @override
   DeleteOperation resolve(Resolution resolution) {

@@ -6,6 +6,7 @@ import '../interpretation/normalized_intent.dart';
 import '../planning/planning_context.dart';
 import '../resolution/resolution.dart';
 import 'financial_operation.dart';
+import 'operation_kind.dart';
 
 /// Explicit settlement of a Credit Card liability from an Asset Account.
 ///
@@ -26,6 +27,9 @@ final class CreditCardPaymentOperation extends FinancialOperation {
     required this.context,
     super.resolution,
   });
+
+  @override
+  OperationKind get operationKind => OperationKind.creditCardPayment;
 
   @override
   CreditCardPaymentOperation resolve(Resolution resolution) {

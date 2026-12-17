@@ -7,6 +7,7 @@ import '../planning/correction_context.dart';
 import '../planning/planning_context.dart';
 import '../resolution/resolution.dart';
 import 'financial_operation.dart';
+import 'operation_kind.dart';
 
 final class CorrectionOperation extends FinancialOperation {
   final CorrectionIntent intent;
@@ -19,6 +20,9 @@ final class CorrectionOperation extends FinancialOperation {
     required this.context,
     super.resolution,
   });
+
+  @override
+  OperationKind get operationKind => OperationKind.correction;
 
   @override
   CorrectionOperation resolve(Resolution resolution) {

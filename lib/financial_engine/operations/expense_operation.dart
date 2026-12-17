@@ -6,6 +6,7 @@ import '../interpretation/normalized_intent.dart';
 import '../planning/planning_context.dart';
 import '../resolution/resolution.dart';
 import 'financial_operation.dart';
+import 'operation_kind.dart';
 
 /// Rich Expense Operation.
 ///
@@ -29,6 +30,9 @@ final class ExpenseOperation extends FinancialOperation {
     required this.context,
     super.resolution,
   });
+
+  @override
+  OperationKind get operationKind => OperationKind.expense;
 
   @override
   ExpenseOperation resolve(Resolution resolution) {

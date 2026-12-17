@@ -7,6 +7,7 @@ import '../planning/balance_reconciliation_context.dart';
 import '../planning/planning_context.dart';
 import '../resolution/resolution.dart';
 import 'financial_operation.dart';
+import 'operation_kind.dart';
 
 final class BalanceReconciliationOperation extends FinancialOperation {
   final BalanceReconciliationIntent intent;
@@ -19,6 +20,9 @@ final class BalanceReconciliationOperation extends FinancialOperation {
     required this.context,
     super.resolution,
   });
+
+  @override
+  OperationKind get operationKind => OperationKind.balanceReconciliation;
 
   @override
   BalanceReconciliationOperation resolve(Resolution resolution) {

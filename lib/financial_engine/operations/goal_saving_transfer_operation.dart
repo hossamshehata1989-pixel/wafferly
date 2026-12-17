@@ -6,6 +6,7 @@ import '../commands/shared/transaction_metadata.dart';
 import '../execution_context/execution_context.dart';
 import '../resolution/resolution.dart';
 import 'financial_operation.dart';
+import 'operation_kind.dart';
 
 /// Moves real money from a source account to a savings account for a Goal
 /// when there is no existing Goal allocation that must be released.
@@ -29,6 +30,9 @@ final class GoalSavingTransferOperation extends FinancialOperation {
     required this.context,
     super.resolution,
   });
+
+  @override
+  OperationKind get operationKind => OperationKind.goalSavingTransfer;
 
   @override
   GoalSavingTransferOperation resolve(Resolution resolution) {

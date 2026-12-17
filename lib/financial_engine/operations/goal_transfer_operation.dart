@@ -6,6 +6,7 @@ import '../commands/shared/transaction_metadata.dart';
 import '../execution_context/execution_context.dart';
 import '../resolution/resolution.dart';
 import 'financial_operation.dart';
+import 'operation_kind.dart';
 
 /// Financial operation for moving real money from an account into
 /// a savings account in the context of a Goal.
@@ -30,6 +31,9 @@ final class GoalTransferOperation extends FinancialOperation {
     required this.context,
     super.resolution,
   });
+
+  @override
+  OperationKind get operationKind => OperationKind.goalTransfer;
 
   @override
   GoalTransferOperation resolve(Resolution resolution) {

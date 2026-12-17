@@ -6,6 +6,7 @@ import '../interpretation/normalized_intent.dart';
 import '../planning/planning_context.dart';
 import '../resolution/resolution.dart';
 import 'financial_operation.dart';
+import 'operation_kind.dart';
 
 final class TransferOperation extends FinancialOperation {
   final TransferIntent intent;
@@ -18,6 +19,9 @@ final class TransferOperation extends FinancialOperation {
     required this.context,
     super.resolution,
   });
+
+  @override
+  OperationKind get operationKind => OperationKind.transfer;
 
   @override
   TransferOperation resolve(Resolution resolution) {

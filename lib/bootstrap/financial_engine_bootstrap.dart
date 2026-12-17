@@ -32,6 +32,7 @@ import '../financial_engine/adapters/hive_traceability_port.dart';
 import '../financial_engine/planning/account_mapping.dart';
 import '../financial_engine/planning/chart_of_accounts.dart';
 import '../financial_engine/planning/default_financial_planner.dart';
+import '../financial_engine/policies/operation_namespace_policy.dart';
 import '../financial_engine/ports/traceability_port.dart';
 import '../financial_engine/domain_guard/balance_domain_guard.dart';
 import '../financial_engine/domain_guard/credit_card_charge_domain_guard.dart';
@@ -231,6 +232,8 @@ final class FinancialEngineBootstrap {
       executor: executor,
       idempotencyGuard: idempotencyGuard,
       traceabilityPort: traceabilityPort,
+      // Hive path: every operation kind is admitted (current behavior).
+      namespacePolicy: const OperationNamespacePolicy.unrestricted(),
     );
 
     return FinancialEngineContext(
