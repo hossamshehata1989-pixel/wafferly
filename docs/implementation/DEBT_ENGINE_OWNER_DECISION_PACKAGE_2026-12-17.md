@@ -1,7 +1,8 @@
 # Wafferly — Debt Engine Owner Decision Package
 
 **Date:** 2026-12-17
-**Status:** PROPOSED. Each item waits for an owner decision. Nothing here is accepted until the owner marks it.
+**Status:** PROPOSED (revision 2). Each item waits for an owner decision. Nothing here is accepted until the owner marks it.
+**Revision 2 (2026-12-17):** ChatGPT technical review incorporated. The advisor accepted all six of its objections (B5, C7, D1, D2, E1, E5), and the recommendations below are revised. Section I lists the extra gaps the review found. The owner approved C1–C4.
 **Purpose:** Collect every open Debt Engine question into one place before implementation, so that decisions are not reopened while the Core and adapters are built.
 **Scope:** Generic Debt Core, Credit Card adapter, Personal Debt, Loans, BNPL/Installments and Temporary Debt. Saving Circle is covered only for ordering.
 **Code, schema or ADR status changes made by this document:** None.
@@ -93,7 +94,7 @@ Every posted debt event must point back to its product record (`moduleCode`, `so
 | (a) Structured columns | `source_module_code` (FK to a module catalog), `source_id` and `source_version` on the transaction provenance. The existing `origin_reference` stays for legacy and non-debt use. |
 | (b) Versioned string | Encode the reference into `origin_reference`, for example `v1:personal_debt:<id>`. |
 
-**Recommendation: (a) structured columns.** They can be validated by foreign keys and catalogs, which matches the Phase 3 catalog direction. They can be queried for history, and they avoid parsing strings. The module code catalog must contain the six codes: `credit_card`, `loan`, `bnpl`, `temporary_debt`, `personal_debt`, `saving_circle`. The exact column placement is decided with the Phase 3 schema work in the migration thread.
+**Recommendation (revised):** Approve only the **logical** typed contract `DebtSourceRef(moduleCode, sourceId, optional sourceVersion)`. An untyped string is not allowed. The **physical** storage is deferred to the governed Phase 3 schema decision. A module-code catalog FK alone does not prove that `sourceId` exists in the product table, because the reference is polymorphic. That decision must also define canonical serialization and versioning, same-Book validation, correction traceability and fingerprint compatibility before production writes. Options (a) and (b) above, or a dedicated source-link table, stay as candidates for that schema gate.
 
 Owner decision: ______
 
@@ -160,21 +161,21 @@ No interest or fees in Personal Debt V1.
 
 **Recommendation: Approve.** Loans with interest belong to the Loans module.
 
-Owner decision: ______
+Owner decision: **Approved** (Hossam, 2026-12-17)
 
 ### C2. Partial and full settlement; reject overpayment
 Each repayment or collection is the amount actually paid now. If the amount is more than the outstanding balance, it is rejected. It is never silently capped and never creates an unapplied credit.
 
 **Recommendation: Approve.**
 
-Owner decision: ______
+Owner decision: **Approved** (Hossam, 2026-12-17)
 
 ### C3. Early repayment
 With no schedule, there is no "early" repayment. The user may repay at any time.
 
 **Recommendation: Approve** (it follows from C2 and C6).
 
-Owner decision: ______
+Owner decision: **Approved** (Hossam, 2026-12-17)
 
 ### C4. Forgiveness
 Not covered in any document so far. Forgiveness is common in personal lending.
@@ -188,16 +189,18 @@ The recommendation is a separate, explicit financial operation, not a status cha
 
 Partial forgiveness is allowed. It cannot exceed the outstanding amount, under the same rule as C2.
 
+Required tests: full and partial forgiveness in both directions, category treatment, rejection of over-forgiveness, idempotency, and correction/reversal. Forgiveness changes the position only through a FinancialOperation, never by editing the agreement.
+
 **Recommendation: Include in V1 as above.**
 
-Owner decision: ______
+Owner decision: **Approved** (Hossam, 2026-12-17)
 
 ### C5. One position account per agreement
 *Closes D1 Q5, D2 §16.5.*
 
 Each agreement gets its own Liability account (borrowed) or Receivable account (lent). The account is created automatically with the agreement, in the same transaction. The user sees people and agreements, not technical accounts.
 
-**Recommendation: Approve.** A shared account would need a second sub-ledger to tell which payment belongs to which agreement (D5-P1-05).
+**Recommendation: Approve.** A shared account would need a second sub-ledger to tell which payment belongs to which agreement (D5-P1-05). Still to define: account lifecycle, visibility, naming, archive behaviour and atomic provisioning. The account must never become an independently writable balance.
 
 Owner decision: ______
 
@@ -206,16 +209,21 @@ Owner decision: ______
 
 There is no repayment schedule in V1. The recommendation is to allow an **optional single expected date**. It creates a reminder through the Commitments domain only, and that reminder never posts money.
 
-**Recommendation: Approve.**
+**Recommendation: Approve.** Still to define: the date becomes a one-off Commitment occurrence, what reminder it produces, and how a change of date or a missed date is shown. It never posts money and never creates an "overdue" balance.
 
 Owner decision: ______
 
 ### C7. Existing "Borrowed Money" accounts from the Hive app
 `LiabilityCategory.borrowedMoney` exists in the current app, and Drift accepts the legacy `moneyBorrowed` type. Nothing exists for money lent.
 
-The recommendation is that during migration each existing borrowed-money account becomes one Personal Debt agreement (side `borrowed`). It gets an external-party counterparty taken from the account name and an opening balance equal to the migrated balance.
+**Recommendation (revised):** Do **not** convert automatically. Classify each legacy account first:
 
-**Recommendation: Approve. Coordinate with the migration inventory.**
+| Case | Action |
+|---|---|
+| Clearly one agreement with one person | Create the Personal Debt agreement and link or migrate its position exactly once |
+| Mixes several debts or people, or ownership is unclear | Keep the legacy position as is and send it to migration review. Do not invent a counterparty and do not split the balance |
+
+The migration inventory records the old account id, Book, currency, nature, balance, counterparty evidence, and the target agreement and account. A reconciliation test must prove that no liability is lost or posted twice. ADR-083 forbids inferring ownership from legacy fields.
 
 Owner decision: ______
 
@@ -230,24 +238,31 @@ The recommendation is a new contract field, `InterestCalculationMethod { reducin
 
 - `reducingBalance`: the current ADR-053 behaviour, unchanged.
 - `flat`: total interest = principal × annual rate × years. Installment = (principal + total interest) ÷ number of installments. Each installment's interest = total interest ÷ number of installments (straight-line). The last installment absorbs rounding.
-- Early-settlement amounts for flat loans are **not** calculated by Wafferly in V1. The user enters the bank's settlement figure (ADR-056 boundary).
+- The addendum must define exactly how "years" comes from the term and payment frequency (`periodsPerYear`), the rounding rule, final-installment reconciliation, zero rate, and a short or irregular first period. The UI must not infer periodicity.
+- **Early settlement stays out of V1** for all loans (FIN-MVP §3; ADR-056 is not Accepted). There is no "enter the bank's figure" shortcut.
+- When the user confirms that the calculated installment matches the bank's, that confirms the **total** only. The principal/interest split is labelled "calculated by Wafferly", never "provided by the bank".
 
-**Recommendation: Approve as an ADR-053 addendum.** The existing reducing-balance tests must stay unchanged.
+**Recommendation (revised): Approve as an ADR-053 addendum plus an explicit amendment to FIN-MVP §2.1**, which today allows only the reducing-balance method. The existing reducing-balance tests must stay unchanged.
 
 Owner decision: ______
 
 ### D2. Fee and insurance representation
 Bug risk found: `financing_schedule_generator.dart` adds the same `fees` value to **every** installment, so a one-time fee would be repeated in each one (also noted in `WAFFERLY_FULL_AUDIT_2026-11-22.md` §8.1).
 
-The recommendation is that each fee or insurance line on the contract has a timing:
+**Revised recommendation:** two separate dimensions, limited to the owner's A5 choices.
 
-| Timing | Effect |
+| Charge type | Allowed timings |
 |---|---|
-| `oneTimeUpfront` | One expense at origination, paid from a chosen account. It is not part of any installment. |
-| `deductedFromDisbursement` | The bank account receives principal − fee. The posting credits the loan liability by the full principal, debits the bank by the amount actually received, and debits expense by the fee. |
-| `perInstallment` | Added to each installment as a fee component. This is the current generator behaviour, now opt-in only. |
+| `issuanceFee` | `oneTimeUpfront` (default), `deductedFromDisbursement` |
+| `insurancePremium` | `oneTimeUpfront` (default), `perInstallment` |
+| `otherContractualFee` | Only with an explicit contractual basis (FIN-MVP §2.4); timing defined when needed |
 
-The generator only adds `perInstallment` items to installments.
+Effects:
+- `oneTimeUpfront`: one expense at origination from a chosen account. It is never part of an installment.
+- `deductedFromDisbursement`: the bank receives principal − fee. Credit the loan liability by the full principal, debit the bank by the amount received, debit expense by the fee.
+- `perInstallment` insurance: it stays identifiable as insurance inside the installment and is not merged into a generic fee.
+
+The generator only adds `perInstallment` items to installments. No charge is recognized twice (once as a schedule component and again as a separately captured expense).
 
 **Recommendation: Approve.** Fix the generator before the loan screen is wired.
 
@@ -275,12 +290,18 @@ What is already decided:
 What is open: the origination trigger and the settlement policy (D1 §10, ADR-082). D0 found that `BalancePolicy` offers `Resolution.tempDebt`, but the expense path does not post to the temporary debt liability.
 
 ### E1. Trigger
-**Recommendation:** Temporary Debt is created only from a **manual expense**, when available funds are insufficient **and** the user explicitly chooses "record as temporary debt" on the insufficient-funds prompt. It is never created from commitments, schedules, SMS, voice or import drafts without that same explicit confirmation.
+**Recommendation (revised):** Temporary Debt can be created from **any user-confirmed expense**, whatever channel the draft came from (manual, voice, SMS, import), only when all of these hold:
+1. The user reviewed and confirmed the draft.
+2. Available liquidity **after active reservations** (ADR-082) is insufficient.
+3. The user separately chooses "record as temporary debt".
+4. That choice is recorded in the operation's intent and provenance.
+
+It is never an automatic result of a Commitment, schedule occurrence, recurring execution or background process (commitments.md).
 
 Owner decision: ______
 
 ### E2. Posting
-**Recommendation:** The expense is recognized now, in its real category. Debit the expense category and credit the Temporary Debt liability for the uncovered amount. If part of the amount was covered by a real account, that part is posted from that account in the same operation.
+**Recommendation:** The expense is recognized now, in its real category. Debit the expense category and credit the Temporary Debt liability for the uncovered amount. If part of the amount was covered by a real account, that part is posted from that account in the same operation. Each originating expense and each settlement keeps a durable source link, so that E4's read-only list can be built.
 
 Owner decision: ______
 
@@ -299,7 +320,7 @@ Owner decision: ______
 ### E5. Safe to Spend
 Open. Should an outstanding Temporary Debt balance be reserved first in Safe to Spend?
 
-**Recommendation:** Yes, treat it like a card amount due this month. The final decision goes with the Safe to Spend cycle definition (still open).
+**Recommendation (revised):** Temporary Debt always counts as a liability in net worth. Safe to Spend does **not** automatically reserve the whole balance, because it has no statement or monthly due amount like a card. It reserves an amount only when a planned repayment exists or the user sets an amount for the cycle. Any further rule is decided with the Safe to Spend cycle policy.
 
 Owner decision: ______
 
@@ -307,7 +328,7 @@ Owner decision: ______
 
 ## F. Saving Circle (ordering only)
 
-The 2026-12-17 progress register makes Simple Saving Circle a V1 launch blocker, with no shared ledger and no collaboration with the other party. The liability is recognized only when the actual payout is received. Its detailed policy goes in its own document. Here it only affects the build order (section H).
+The 2026-12-17 progress register makes Simple Saving Circle a V1 launch blocker, with no shared ledger and no collaboration with the other party. The liability is recognized only when the actual payout is received. Its detailed policy goes in its own document, with approved scenarios and tests: contribution, payout confirmation, liability only after actual payout, missed contribution, cancellation and correction. Here it only affects the build order (section H).
 
 ---
 
@@ -329,5 +350,19 @@ The 2026-12-17 progress register makes Simple Saving Circle a V1 launch blocker,
 | 2 | Generic Core ingress + Credit Card adapter (B9). Restore D3/D4 into the tree and run their tests. | All existing card tests unchanged and green; no bypass path |
 | 3 | Personal Debt (section C) | Borrow/lend/repay/collect/forgive posting matrix tests; overpayment rejected under concurrency |
 | 4 | Loans and BNPL as separate modules (section D) | Reducing and flat schedule tests; fee timing tests |
-| 5 | Simple Saving Circle (launch blocker) | Its own policy document |
+| 5 | Simple Saving Circle (launch blocker) | Approved policy, scenarios and passing tests |
 | 6 | Temporary Debt (section E) | Manual-expense trigger plus settlement end-to-end |
+
+---
+
+## I. Additional gaps from the ChatGPT review (to close before implementation)
+
+1. **B6 provenance detail:** where Book and Principal are stored for transactions, corrections, invalidations and idempotency receipts, and whether Principal enters the fingerprint without changing replay semantics. ADR-083 is Accepted only for its human-authorized-origin policy; the rest is still Proposed.
+2. **B7 atomicity matrix:** injected failure after each participant, retry/replay, idempotency conflict, concurrent settlement, on a real SQLite file.
+3. **Settlement read consistency:** the outstanding amount is re-read inside the same transaction that checks overpayment and posts. A UI preview is not enough.
+4. **B9 card command inventory:** a complete list of existing debt-affecting card entry points, before routing.
+5. **BNPL acceptance cases:** merchant/purchase context, provider terms, settlement and correction, without inheriting loan assumptions.
+6. **Loan schedule inputs:** explicit frequency, number of installments, first due date and how the term maps to `periodsPerYear`.
+7. **Ledger-writer guards:** assign owners for the `LedgerService` guard test, unused `LedgerSandboxService`, the `resetDb` flag and the stale `SINGLE_WRITER_AUDIT.md`, before production financial writes.
+8. **Branch reconciliation:** fix `allocation_record.dart` on `feature/drift-cutover` in a controlled change before restoring D3/D4 there.
+9. **D3/D4 evidence:** the hash manifest proves the archive's identity only. The gate is green only after the restored code passes analyze and tests in the current tree.
