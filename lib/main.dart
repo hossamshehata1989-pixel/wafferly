@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
+import 'infrastructure/database/wafferly_database_holder.dart';
 
 import 'features/members/controllers/members_controller.dart';
 import 'features/members/models/member_model.dart';
@@ -396,6 +397,11 @@ CommitmentActionProvider(
       Hive.box<CreditCardProfile>('credit_card_profiles'),
     ),
   );
+
+  // ====================================================
+  // Drift database (Phase 2.6): opened once, non-fatal, not a source of truth
+  // ====================================================
+  await WafferlyDatabaseHolder.shared.open();
 
   final engine = engineContext.engine;
   runApp(
