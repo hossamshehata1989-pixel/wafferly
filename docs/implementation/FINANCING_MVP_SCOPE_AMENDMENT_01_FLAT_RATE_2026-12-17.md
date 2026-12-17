@@ -1,6 +1,6 @@
 # Financing MVP Scope — Amendment 01: Flat Rate and Component Source
 
-**Status:** Proposed. The owner approved the direction on 2026-12-17 (Debt Engine Owner Decision Package, A3, A4 and D1). This text still needs review.
+**Status:** Accepted by the owner on 2026-12-18, after the ChatGPT technical review. Accepting this document does not authorize code or schema changes; the migration and implementation gates still apply.
 **Date:** 2026-12-17
 **Amends:** `FINANCING_MVP_SCOPE_V1_4-APPROVED.md`, the current approved scope, which supersedes V1.3. That file is in the ChatGPT project library, not in the repository. Section numbers below follow V1.3 and must be mapped to the matching V1.4 sections when the amendment is applied.
 **Change boundary:** this amendment changes only the calculation-method rule and adds the component-source rule. All other V1.4 boundaries and implementation gates stay as they are: componentized vs total-only, aggregate-only allocation for total-only, and early-settlement deferral.

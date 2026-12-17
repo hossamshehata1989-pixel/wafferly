@@ -361,7 +361,7 @@ The 2026-12-17 progress register makes Simple Saving Circle a V1 launch blocker,
 2. **B7 atomicity matrix:** injected failure after each participant, retry/replay, idempotency conflict, concurrent settlement, on a real SQLite file.
 3. **Settlement read consistency:** the outstanding amount is re-read inside the same transaction that checks overpayment and posts. A UI preview is not enough.
 4. **B9 card command inventory:** a complete list of existing debt-affecting card entry points, before routing.
-5. **BNPL acceptance cases:** merchant/purchase context, provider terms, settlement and correction, without inheriting loan assumptions.
+5. **BNPL acceptance cases:** the owner confirmed on 2026-12-18 that BNPL cases were already settled with ChatGPT. They are covered by the Financing MVP scope (V1.4), the existing-financing onboarding in `MIGRATION_GATE_STATUS(6)_existing_debt_onboarding.md`, and ADR-086 (paying BNPL with a credit card creates a separate card liability; the purchase expense is not recorded again). No new work is needed here beyond mapping these to the BNPL adapter.
 6. **Loan schedule inputs:** explicit frequency, number of installments, first due date and how the term maps to `periodsPerYear`.
 7. **Ledger-writer guards:** assign owners for the `LedgerService` guard test, unused `LedgerSandboxService`, the `resetDb` flag and the stale `SINGLE_WRITER_AUDIT.md`, before production financial writes.
 8. **Branch reconciliation:** fix `allocation_record.dart` on `feature/drift-cutover` in a controlled change before restoring D3/D4 there.

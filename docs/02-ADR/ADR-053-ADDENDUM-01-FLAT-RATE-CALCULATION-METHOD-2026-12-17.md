@@ -1,6 +1,6 @@
 # ADR-053 Addendum 01 — Interest Calculation Method: Flat Rate
 
-**Status:** Proposed. The owner approved the direction on 2026-12-17 (Debt Engine Owner Decision Package, items A3, A4 and D1). This text still needs review before it is Accepted.
+**Status:** Accepted by the owner on 2026-12-18, after the ChatGPT technical review. Accepting this document does not authorize code or schema changes; the migration and implementation gates still apply.
 **Date:** 2026-12-17
 **Amends:** ADR-053 (Accepted, 2026-09-27)
 **Related:** ADR-046 (due dates), ADR-052, ADR-054 (allocation order), ADR-056 (early settlement, not Accepted), `FINANCING_MVP_SCOPE_V1_4-APPROVED.md`, `FINANCING_MVP_SCOPE_AMENDMENT_01_FLAT_RATE_2026-12-17.md`, `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md`

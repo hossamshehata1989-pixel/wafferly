@@ -1,6 +1,6 @@
 # ADR-054 Addendum 01 — Insurance Components in the First Allocation Tier
 
-**Status:** Proposed
+**Status:** Accepted by the owner on 2026-12-18, after the ChatGPT technical review. Accepting this document does not authorize code or schema changes; the migration and implementation gates still apply.
 **Date:** 2026-12-17
 **Amends:** ADR-054 Financing Payment Allocation Order (Accepted)
 **Related:** `docs/implementation/FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md`, ADR-053 Addendum 01, `FINANCING_MVP_SCOPE_V1_4-APPROVED.md`

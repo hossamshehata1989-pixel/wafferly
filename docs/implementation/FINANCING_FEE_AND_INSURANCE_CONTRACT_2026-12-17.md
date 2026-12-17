@@ -1,6 +1,6 @@
 # Financing Fee and Insurance Contract — Loans V1
 
-**Status:** Proposed. The owner approved the direction on 2026-12-17 (Debt Engine Owner Decision Package, A5, A6 and D2 as revised). This text still needs review.
+**Status:** Accepted by the owner on 2026-12-18, after the ChatGPT technical review. Accepting this document does not authorize code or schema changes; the migration and implementation gates still apply.
 **Date:** 2026-12-17
 **Related:** ADR-052, ADR-053 (+ Addendum 01), ADR-054 (allocation order), ADR-082 (posting authority), `FINANCING_MVP_SCOPE_V1_4-APPROVED.md` (fees section), ADR-054 Addendum 01, ADR-083 §2.7, `FINANCING_MVP_SCOPE_AMENDMENT_01_FLAT_RATE_2026-12-17.md`
 **Code, schema or ADR status changes made by this document:** None.
