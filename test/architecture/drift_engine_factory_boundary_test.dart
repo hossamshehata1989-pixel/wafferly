@@ -15,11 +15,17 @@ import 'package:flutter_test/flutter_test.dart';
 ///    (no main.dart, bootstrap, UI or caller wiring in this step).
 /// 5. lib/financial_engine/ imports no infrastructure, drift, sqlite3 or
 ///    wafferly_storage code.
+/// 6. The owner-only Book access policy (D-4) is constructed only by the
+///    Drift factory and the account-opening service, and
+///    DriftFinancialEngine.execute checks it before the Engine.
 const _factoryFile = 'lib/infrastructure/database/drift_financial_engine_factory.dart';
 const _bootstrapFile = 'lib/bootstrap/financial_engine_bootstrap.dart';
 const _engineFile = 'lib/financial_engine/engine/financial_operation_engine.dart';
 const _policyFile = 'lib/financial_engine/policies/operation_namespace_policy.dart';
 const _databaseDirectory = 'lib/infrastructure/database/';
+const _bookAccessFile = 'lib/infrastructure/database/drift_book_access_policy.dart';
+const _accountOpeningFile =
+    'lib/infrastructure/database/drift_account_opening_service.dart';
 
 /// Drift-path types → the file that declares them (its declaration is not a
 /// construction).
@@ -38,6 +44,7 @@ const _driftConstructions = <String, String>{
 
 const _driftPathFiles = <String>{
   _factoryFile,
+  _bookAccessFile,
   'lib/infrastructure/database/drift_operation_persistence_coordinator.dart',
   'lib/infrastructure/database/drift_account_opening_service.dart',
   'lib/infrastructure/database/drift_idempotency_store.dart',
@@ -139,6 +146,22 @@ void main() {
         reason: entry.key,
       );
     }
+  });
+
+  test('the Book access policy is constructed only by the factory and the '
+      'account-opening service, and checked before the Engine', () {
+    expect(
+      filesMatching(
+        RegExp(r'\bDriftBookAccessPolicy\s*\('),
+        except: {_bookAccessFile},
+      ),
+      [_accountOpeningFile, _factoryFile],
+    );
+    final factory = sources[_factoryFile]!;
+    final check = factory.indexOf('_bookAccess.check(scope)');
+    final engineCall = factory.indexOf('_engine.execute(');
+    expect(check, isNonNegative);
+    expect(engineCall, greaterThan(check));
   });
 
   test('nothing outside lib/infrastructure/database/ imports the Drift path',

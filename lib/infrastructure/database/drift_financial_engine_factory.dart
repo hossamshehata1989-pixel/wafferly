@@ -16,6 +16,7 @@ import '../../financial_engine/policies/operation_namespace_policy.dart';
 import '../../financial_engine/ports/traceability_port.dart';
 import '../../financial_engine/results/operation_result.dart';
 import 'drift_account_opening_service.dart';
+import 'drift_book_access_policy.dart';
 import 'drift_idempotency_store.dart';
 import 'drift_operation_persistence_coordinator.dart';
 import 'drift_persistence_mappers.dart';
@@ -29,10 +30,11 @@ import 'wafferly_database_holder.dart';
 /// Not wired into `main.dart`, the bootstrap, UI or any application caller;
 /// Hive remains the source of truth.
 final class DriftFinancialEngine {
-  DriftFinancialEngine._(this._engine, this._accountOpening);
+  DriftFinancialEngine._(this._engine, this._accountOpening, this._bookAccess);
 
   final FinancialOperationEngine _engine;
   final DriftAccountOpeningService _accountOpening;
+  final DriftBookAccessPolicy _bookAccess;
 
   Future<OperationResult> execute(
     FinancialOperation operation,
@@ -47,12 +49,33 @@ final class DriftFinancialEngine {
         error: DriftOperationNotYetSupportedException(operation.operationKind),
       );
     }
-    return _engine.execute(operation, context, scope: scope);
+    // D-13 §5 step 1: authorization comes before the Engine and its Guard, so
+    // a denied request can neither replay a stored result nor share an
+    // in-flight one. A failed check is not an allowed one.
+    final DriftBookAccess access;
+    try {
+      access = await _bookAccess.check(scope);
+    } catch (error) {
+      return OperationFailed(error: error);
+    }
+    return switch (access) {
+      DriftBookAccess.denied => const OperationRejected(
+        reason: bookAccessDeniedReason,
+      ),
+      DriftBookAccess.bookNotFound => const OperationRejected(
+        reason: bookNotFoundReason,
+      ),
+      DriftBookAccess.allowed => await _engine.execute(
+        operation,
+        context,
+        scope: scope,
+      ),
+    };
   }
 
   /// Creates a user Account with its Ledger Account, Tracking Start and, for
   /// a positive opening, its D-13 Opening Balance in ONE transaction (Step
-  /// 4b, Option B).
+  /// 4b, Option B). The service checks Book access inside that transaction.
   Future<DriftAccountOpeningResult> openAccount(
     DriftAccountOpeningRequest request,
     ExecutionContext context, {
@@ -127,6 +150,10 @@ final class DriftFinancialEngineFactory {
       timeZoneResolver: timeZoneResolver,
       utcClock: utcClock,
     );
-    return DriftFinancialEngine._(engine, accountOpening);
+    return DriftFinancialEngine._(
+      engine,
+      accountOpening,
+      DriftBookAccessPolicy(database),
+    );
   }
 }

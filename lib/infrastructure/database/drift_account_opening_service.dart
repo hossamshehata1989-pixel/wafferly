@@ -8,6 +8,7 @@ import '../../financial_engine/execution/operation_execution_envelope.dart';
 import '../../financial_engine/execution_context/execution_context.dart';
 import '../../financial_engine/operations/opening_balance_operation.dart';
 import '../../financial_engine/results/operation_result.dart';
+import 'drift_book_access_policy.dart';
 import 'drift_operation_persistence_coordinator.dart';
 import 'drift_persistence_mappers.dart';
 import 'drift_time_zone_resolver.dart';
@@ -205,6 +206,7 @@ final class DriftAccountOpeningService {
     DriftLedgerAccountResolver ledgerAccountResolver =
         const DriftLedgerAccountResolver(),
   }) : _db = database,
+       _bookAccess = DriftBookAccessPolicy(database),
        _engine = engine,
        _expectations = openingBalanceExpectations,
        _timeZones = timeZoneResolver,
@@ -212,6 +214,7 @@ final class DriftAccountOpeningService {
        _ledgerAccounts = ledgerAccountResolver;
 
   final WafferlyDatabase _db;
+  final DriftBookAccessPolicy _bookAccess;
   final FinancialOperationEngine _engine;
   final DriftOpeningBalanceExpectations _expectations;
   final BookTimeZoneResolver _timeZones;
@@ -306,16 +309,24 @@ final class DriftAccountOpeningService {
     final bookId = scope.bookId;
     final opening = request.opening;
 
+    // ---- Authorization (D-4), before any stored state is classified, for
+    // creation and replay of every opening state.
+    switch (await _bookAccess.check(scope)) {
+      case DriftBookAccess.denied:
+        return const DriftAccountOpeningRejected(bookAccessDeniedReason);
+      case DriftBookAccess.bookNotFound:
+        return DriftAccountOpeningRejected(bookNotFoundReason, bookId);
+      case DriftBookAccess.allowed:
+        break;
+    }
+
     // ---- Reads and validation (no writes).
     final book = await _db
         .customSelect(
           'SELECT time_zone_id FROM books WHERE book_id = ?',
           variables: [Variable<String>(bookId)],
         )
-        .getSingleOrNull();
-    if (book == null) {
-      return DriftAccountOpeningRejected('book_not_found', bookId);
-    }
+        .getSingle();
     final timeZoneId = book.read<String>('time_zone_id');
     final localDate = _timeZones.localDateOf(opening.occurredAt, timeZoneId);
     final currency = await _db

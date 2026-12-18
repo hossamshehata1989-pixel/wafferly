@@ -730,10 +730,11 @@ void main() {
         await _open(engine, _request('cash1', opening: _positive('99'))),
         _conflict('opening_balance_request_differs'),
       );
-      // Another Principal (stored Principal isolation).
+      // Another Principal is denied before stored state is classified (D-4),
+      // so it learns nothing about the stored chain.
       expect(
         await _open(engine, _request('cash1'), principal: 'p2'),
-        _conflict('opening_balance_request_differs'),
+        _rejected('book_access_denied'),
       );
       // Each of the five Account attributes (Q7) and the ledger identity.
       for (final request in [

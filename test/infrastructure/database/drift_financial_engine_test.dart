@@ -343,6 +343,9 @@ Matcher _failedWith(String fragment) => isA<OperationFailed>().having(
   contains(fragment),
 );
 
+Matcher _rejectedFor(String reason) =>
+    isA<OperationRejected>().having((r) => r.reason, 'reason', reason);
+
 void main() {
   late _Env env;
 
@@ -677,8 +680,8 @@ void main() {
       expect(await financialCounts(), before);
     });
 
-    test('same D-2 key and fingerprint from another Principal after commit is '
-        'a conflict with zero new financial rows', () async {
+    test('same D-2 key and fingerprint from a non-owner after commit is denied '
+        'with no replay and zero new rows', () async {
       final ctx = _ctx('op-p-stored');
       final first = await env.engine().execute(
         _expense(ctx),
@@ -695,7 +698,7 @@ void main() {
         scope: _scope('b1', 'p2'),
       );
 
-      expect(other, _failedWith('IdempotencyConflictException'));
+      expect(other, _rejectedFor('book_access_denied'));
       expect(await financialCounts(), before);
       expect(
         await env.rows(
@@ -705,23 +708,16 @@ void main() {
           {'initiated_by_principal_id': 'p1'},
         ],
       );
-      // The existing conflict trace is the only new record.
-      expect(env.traces.records.length, tracesBefore + 1);
-      expect(
-        env.traces.records.values.where(
-          (r) => r.status == 'idempotency_conflict',
-        ),
-        hasLength(1),
-      );
+      // The Engine and its Guard were never reached.
+      expect(env.traces.records.length, tracesBefore);
     });
 
-    test('another Principal while the first is in flight is a conflict and '
-        'does not share its result; the first succeeds once', () async {
+    test('a non-owner while the first is in flight is denied and does not '
+        'share its result; the first succeeds once', () async {
       final ctx = _ctx('op-p-inflight');
       final engine = env.engine();
 
-      // Both calls start before either completes; the first reserves the D-2
-      // key synchronously.
+      // Both calls start before either completes.
       final firstFuture = engine.execute(
         _expense(ctx),
         ctx,
@@ -736,7 +732,7 @@ void main() {
       final second = await secondFuture;
 
       expect(first, isA<OperationSucceeded>());
-      expect(second, _failedWith('already executing a different request'));
+      expect(second, _rejectedFor('book_access_denied'));
       expect(await financialCounts(), {
         'financial_idempotency_receipts': 1,
         'transactions': 1,
@@ -935,7 +931,7 @@ void main() {
       expect(await env.counts(), before);
     });
 
-    test('a Principal that does not exist fails without partial rows',
+    test('a Principal that does not exist is denied without partial rows',
         () async {
       final before = await env.counts();
       final ctx = _ctx('op-no-principal');
@@ -946,7 +942,7 @@ void main() {
         scope: _scope('b1', 'p-unknown'),
       );
 
-      expect(result, isA<OperationFailed>());
+      expect(result, _rejectedFor('book_access_denied'));
       expect(await env.counts(), before);
     });
   });
