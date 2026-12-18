@@ -419,3 +419,5 @@ The D2-R01…R10 working decisions in `GENERIC_DEBT_D2_RESOLUTIONS_AND_D3_SCOPE.
 **Schema impact (migration thread, approved baseline change only):** a `PurchaseGroup` header plus a line link (group id, ordinal, transaction id), keyed with the operation identity per P0-12's `expense_operation_metadata` proposal.
 
 Owner decision: **Approved L1–L3** (Hossam, 2026-12-18). The ADR-080 addendum and schema change still need their own drafting and approval.
+
+**2026-12-18 follow-up:** L2 is correct for BNPL but does not fit credit cards: the bank charges only the financed part, while L2 would show the full price as card charges followed by a payment. L2 is reopened for credit cards. The options and the recommendation (a purchase-clearing account) are in `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md` §3. That decision and the ADR-080 addendum are deferred until the Phase 3 transaction-type catalog is set, at the owner's instruction not to create migration rework.
