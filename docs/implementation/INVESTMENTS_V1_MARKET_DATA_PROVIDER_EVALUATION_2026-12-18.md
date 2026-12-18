@@ -36,7 +36,7 @@ No provider has passed the gate yet: licence questions open, no cadence measurem
 
 ## 3. Design points this raises
 
-**P1 — Which buyback number feeds Net Worth (INV-17).** The feed offers a "best" (highest dealer buyback) and the individual dealers' quotes. "Best" is the most optimistic quote and overstates what a typical holder gets. **Recommendation:** Confirmed value = **median of the dealers' buyback quotes** for that karat at the same observation, with at least 2 dealers; with fewer, the price is "Last known". Every dealer quote is stored as a PriceObservation so the figure can always be explained. *Owner choice.*
+**P1 — Which buyback number feeds Net Worth (INV-17).** The feed offers a "best" (highest dealer buyback) and the individual dealers' quotes. "Best" is the most optimistic quote and overstates what a typical holder gets. **Recommendation:** Confirmed value = **median of the dealers' buyback quotes** for that karat at the same observation, with at least 2 dealers; with fewer, the price is "Last known". Every dealer quote is stored as a PriceObservation so the figure can always be explained. **OWNER DECISION 2026-12-18 (card): median of dealers.**
 
 **P2 — Karats the feed lacks (22K, 14K, half/quarter pound).** Recommendation: derive from the 24K buyback median by fineness (and coins from the per-gram price by unit weight and purity), labelled **Derived** with formula and source kept (Paper Test T22 pattern), only if Daleelak confirms derivation is allowed. Otherwise those lots show as Unvalued or Personal price.
 
@@ -61,7 +61,7 @@ No provider has passed the gate yet: licence questions open, no cadence measurem
 
 ## 6. Proposed package changes after owner approval (Rev 2.6)
 
-- INV-17: Confirmed buyback = median of dealers (P1), with the min-2 rule.
+- INV-17: Confirmed buyback = median of dealers (P1, owner-decided 2026-12-18), with the min-2 rule. Recorded in the package.
 - INV-19: Daleelak = primary candidate, conditional on §4 answers 1, 2, 4; iSagha = fallback inquiry.
 - INV-20: values stay provisional until §5 is done.
 - INV-37: CBE business-day calendar rule (P5).

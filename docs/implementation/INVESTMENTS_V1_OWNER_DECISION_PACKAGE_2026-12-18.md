@@ -97,7 +97,7 @@ Adopt Gold Drafts 01, 02, 03, 05 (Review 04 revised) and 09 (revised) as the V1 
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| **INV-17** | Price for Net Worth | **Local dealer buyback** per gram per karat, EGP. Retail sell price and global spot = information only. |
+| **INV-17** | Price for Net Worth | **Local dealer buyback** per gram per karat, EGP. Retail sell price and global spot = information only. **OWNER DECISION 2026-12-18:** when the source quotes several dealers, the Confirmed buyback = **median of the dealers' buyback quotes** for that karat at the same observation (at least 2 dealers, else "Last known"); never the single best quote. Each dealer quote is kept as a PriceObservation. See the provider evaluation doc. |
 | **INV-18** | Architecture | **Central Supabase price relay** (Edge Function + cache table): fetches on schedule, stores snapshots, serves all apps. Keys server-side only; no user data sent. Supabase and live prices are already in scope (Project Rules, Rule 26); this is its first production use and needs the owner's OK. Exact decimals only. |
 | **INV-19** | Provider | **Not chosen.** Evaluation gate: local EGP buyback by karat, cadence, uptime, licence (cache, redistribute, history), cost ≤ **2,000 EGP/month**. Candidates: Daleelak, goldpricez.com, iSagha; global spot API (goldapi.io / metals-api) only as a spot reference, never the Net Worth source. |
 | **INV-20** | Freshness (Draft 06 §9 rules; values provisional until 2 weeks of measuring the chosen provider) | Three times per price: `asOf` (market), `fetchedAt`, `recordedAt`; freshness uses `asOf` only. A price is **fresh** while it has missed fewer than **N** expected quote cycles of the provider's quote calendar **and** is younger than the absolute cap **C**. Holidays/announced closures are not missed cycles. Provisional: N = 2 cycles, C = 12 h → Confirmed. Beyond that up to 72 h → "Last known" (Extended view only). Beyond 72 h or none → Unvalued. Relay fetches every 30 min, 09:00–23:00 Cairo. |
@@ -254,6 +254,7 @@ Names are proposals; the migration thread fixes DDL. Option C style.
 | Rev | Date | Change |
 |---|---|---|
 | 1 | 2026-12-18 | Initial proposal (5419b3b). |
+| 2.5.1 | 2026-12-18 | Owner decision on INV-17: Net Worth buyback = median of dealers' buyback quotes (min 2). Source: provider evaluation `INVESTMENTS_V1_MARKET_DATA_PROVIDER_EVALUATION_2026-12-18.md`. |
 | 2.5 | 2026-12-18 | OWNER APPROVAL (design level): INV-1, INV-12, INV-13 (no 4th method), INV-18 (relay architecture only; provider still gated by licence/cost ≤2,000 EGP/month/reliability; no user financial data sent), INV-24 (upfront), INV-27, INV-44..49 (nisab default 85 g 24K at dealer buyback on zakat date, other method selectable; INV-49 due-by-zakat-date only). Schema/DDL/migration/implementation NOT authorised; still gated. |
 | 2.4b | 2026-12-18 | INV-51a tithe: V2 by owner; V1 adds expense category only. |
 | 2.4a | 2026-12-18 | Stale phrase in INV-34 execution states fixed: "refunded if the transfer is refunded" (was "reversed if refunded"). |
