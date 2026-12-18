@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 
 import '../domain_guard/domain_guard_pipeline.dart';
 import '../execution/financial_executor.dart';
+import '../execution/operation_execution_envelope.dart';
 import '../execution_context/execution_context.dart';
 import '../idempotency/financial_operation_fingerprint.dart';
 import '../idempotency/idempotency_guard.dart';
+import '../idempotency/operation_identity_key.dart';
 import '../mutations/create_correction_mutation.dart';
 import '../mutations/create_transaction_mutation.dart';
 import '../mutations/invalidate_transaction_mutation.dart';
@@ -56,10 +58,15 @@ final class FinancialOperationEngine {
   ///
   /// The guard reservation is created synchronously before store lookup or
   /// financial execution begins. Same-key/same-request calls share one Future.
+  ///
+  /// [scope] is the required per-call D-13 scope of a scoped (Drift-path)
+  /// Engine, whose executor is a [ScopedFinancialExecutor]. The Hive path
+  /// passes no scope and is unchanged.
   Future<OperationResult> execute(
     FinancialOperation operation,
-    ExecutionContext context,
-  ) async {
+    ExecutionContext context, {
+    OperationScope? scope,
+  }) async {
     // D-13 path-scoped allow-list. This must stay the first statement:
     // before the clock, the fingerprint, the idempotency guard, the store,
     // any pipeline stage and any trace, and outside the try/catch below, so a
@@ -72,6 +79,30 @@ final class FinancialOperationEngine {
       );
     }
 
+    // Drift-path scope (D1, D2). Also before any effect and outside the
+    // try/catch. An unscoped executor with no scope is the unchanged Hive path.
+    final executor = _executor;
+    final scopedExecutor = executor is ScopedFinancialExecutor ? executor : null;
+    final namespace = _namespacePolicy.namespaceFor(operationKind);
+    if (scopedExecutor == null) {
+      if (scope != null) {
+        return const OperationRejected(reason: operationScopeNotSupportedReason);
+      }
+    } else {
+      if (scope == null) {
+        return const OperationRejected(reason: operationScopeRequiredReason);
+      }
+      if (namespace == null) {
+        return OperationRejected(
+          reason: '$operationNamespaceNotAllowedReason:'
+              '${operationKind.wireName}',
+        );
+      }
+      if (context.idempotencyKey.trim().isEmpty) {
+        return const OperationRejected(reason: operationIdRequiredReason);
+      }
+    }
+
     final startedAt = DateTime.now();
     _FinancialOperationExecution? execution;
 
@@ -81,11 +112,47 @@ final class FinancialOperationEngine {
         executionContext: context,
       );
 
+      final envelope = scopedExecutor == null
+          ? null
+          : OperationExecutionEnvelope(
+              kind: operationKind,
+              namespace: namespace!,
+              operationId: context.idempotencyKey,
+              requestFingerprint: fingerprint,
+              scope: scope!,
+              context: context,
+            );
+
+      // Hive: the plain key. Drift: the D-2 tuple (book, namespace,
+      // operation id), so equal operation ids in another Book or namespace
+      // never coalesce, replay or conflict.
+      final guardKey = envelope == null
+          ? context.idempotencyKey
+          : OperationIdentityKey(
+              bookId: envelope.scope.bookId,
+              namespace: envelope.namespace,
+              operationId: envelope.operationId,
+            ).encode();
+
+      // Drift: the Guard compares (Principal, fingerprint), so the same D-2
+      // key from another Principal is a conflict, both in flight and when
+      // stored. Hive: the plain fingerprint, unchanged.
+      final guardRequestIdentity = envelope == null
+          ? fingerprint
+          : ScopedRequestIdentity(
+              principalId: envelope.scope.initiatedByPrincipalId,
+              requestFingerprint: fingerprint,
+            ).encode();
+
       final result = await _idempotencyGuard.run(
-        key: context.idempotencyKey,
-        requestFingerprint: fingerprint,
+        key: guardKey,
+        requestFingerprint: guardRequestIdentity,
         action: () async {
-          execution = await _executeOnce(operation: operation);
+          execution = await _executeOnce(
+            operation: operation,
+            envelope: envelope,
+            scopedExecutor: scopedExecutor,
+          );
           return execution!.result;
         },
       );
@@ -140,6 +207,8 @@ final class FinancialOperationEngine {
 
   Future<_FinancialOperationExecution> _executeOnce({
     required FinancialOperation operation,
+    OperationExecutionEnvelope? envelope,
+    ScopedFinancialExecutor? scopedExecutor,
   }) async {
     // ====================================================
     // Step 1 — Interpretation
@@ -213,7 +282,9 @@ final class FinancialOperationEngine {
       debugPrint('ENGINE: Integrity ✓');
 
       debugPrint('ENGINE: Executor...');
-      final result = await _executor.execute(plan);
+      final result = envelope == null
+          ? await _executor.execute(plan)
+          : await scopedExecutor!.executeScoped(plan, envelope);
       debugPrint('ENGINE RESULT = ${result.runtimeType}');
 
       if (result is OperationFailed) {
@@ -223,7 +294,8 @@ final class FinancialOperationEngine {
       return _FinancialOperationExecution(
         result: result,
         status: result is OperationSucceeded ? 'succeeded' : 'failed',
-        operationId: plan.operationId,
+        // Drift: the D-2 operation id, never the Planner placeholder.
+        operationId: envelope?.operationId ?? plan.operationId,
         transactionIds: _transactionIds(plan.mutations),
         mutationIds: _mutationIds(plan.mutations),
         error: result is OperationFailed ? result.error.toString() : null,

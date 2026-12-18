@@ -542,10 +542,10 @@ void main() {
         expect(harness.interpreter.calls, 1);
         expect(harness.planner.calls, 1);
         expect(harness.unitOfWork.calls, 1);
-        expect(harness.handledMutations, isNotEmpty);
+        // Exact mutation list and order handed to the executor.
         expect(
-          harness.handledMutations.whereType<CreateTransactionMutation>(),
-          hasLength(1),
+          harness.handledMutations.map((m) => m.runtimeType).toList(),
+          [JournalEntryMutation, CreateTransactionMutation],
         );
         expect(harness.traces.saved, hasLength(1));
         expect(harness.traces.saved.single.status, 'succeeded');
