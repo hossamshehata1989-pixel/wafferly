@@ -1,9 +1,10 @@
 # ADR-080 Addendum 01 — Itemized Financed Purchases (Credit Card Installments and BNPL)
 
-**Status:** Proposed (rev 3). It replaces Decision Package item L2 once the owner approves it.
+**Status:** Proposed (rev 4). It replaces Decision Package item L2 once the owner approves it.
 **Date:** 2026-12-18
 **Revision history:** rev 1 at b467bf6. Rev 2 applies the ChatGPT review of b467bf6 ("accept with changes", 8 required changes): explicit logical transaction roles and D-13 result, card and BNPL adapter paths, zero-clearing execution guard, refund links, BNPL refund scope, and the Phase 3 requirements update.
 Rev 3 (owner decision, 2026-12-18): BNPL merchant refunds are in V1, and provider plan changes after a refund are recorded by manual schedule revision (refund policy rev 3 §7.2, §8).
+Rev 4 applies the ChatGPT review of rev 3: product-neutral refund links, ADR-063 separation, Phase 3 reference, BNPL refund and lifecycle tests.
 **Amends:** ADR-080 (Accepted; implementation deferred until the Drift cutover gates pass)
 **Related:** P0-11A (owner-approved itemized bundle, 2026-11-23), P0-12, ADR-069, ADR-070, ADR-077, ADR-082, ADR-086, FIN-MVP V1.4, Generic Debt D1/D2, Decision Package section L, `CREDIT_CARD_REFUND_POLICY_2026-12-18.md`, `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md`
 **Migration alignment (confirmed by the migration thread, 2026-12-18):** Under enum Option C (owner decision 2026-12-17), debt kinds are operation namespaces plus product tables, not new `transaction_type` values. One operation → N transactions is supported. Each new posting shape needs its own validation branch and tests. A system purchase-clearing ledger account per Book/currency is acceptable. New namespaces are added only by an approved baseline change, with D-13 allow-list parity.
@@ -74,7 +75,7 @@ The Generic Debt Core routes a typed `FinancedPurchase` command. It never builds
 - `PurchaseGroup`: merchant, external order reference, purchase date, total P, currency, notes (ADR-080 §2.1).
 - Line link: (group id, ordinal) → `item_expense` transaction.
 - Funding links: (group id, role) → `down_payment_funding` / `financed_funding` transaction; group → financing contract (**exactly one**).
-- Refund link: refund operation → original item line (and through it the group) or the original card charge. The refund's amount, destination and category are read from its own transactions. The group record stores **no** refunded totals or balances.
+- Refund link: refund operation (`card_refund` or `bnpl_refund`) → original item line (and through it the group), and → the group's financing contract (card conversion or BNPL). The refund's amount, destination and category are read from its own transactions. The group record stores **no** refunded totals or balances.
 - ADR-080's "one active component per role" is relaxed only for the `item` role. `down_payment` and `financed` stay single.
 
 ### 2.8 Atomicity and idempotency
@@ -84,8 +85,9 @@ Group, line links, funding links, all journals, card conversion or BNPL contract
 ### 2.9 Edits and refunds
 
 - Editing an item's description, category or subcategory is item-level metadata or a category correction. Amount changes require the unified purchase workflow (ADR-080 §3).
-- **Card:** a merchant refund of one item or of the whole order follows `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (rev 3), including partial item refunds in V1 and manual schedule revision when the bank changes the plan.
-- **BNPL:** merchant refunds follow the same policy (§7.2, namespace `bnpl_refund`). When the provider changes the plan, the user records the new installments by manual schedule revision (§8). Wafferly never recalculates the plan.
+- Merchant refunds of one item or the whole order, for **card and BNPL**, follow `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (rev 4, "Financed Purchase Refund Policy"): partial item refunds, split posting between liability and money actually received, and, when the provider changes the plan, a refund-caused provider-entered schedule revision (ADR-058 Addendum 01, FIN-MVP Amendment 02). Wafferly never recalculates the plan.
+- A full refund changes the contract (ADR-061) only when the financing obligation is actually extinguished.
+- Money returned for installments already paid is a **financing-payment refund under ADR-063**, separate from the merchant purchase refund. The purchase expense is reversed exactly once.
 - No mixed currencies and no multiple financed sources in one group in V1.
 
 ## 3. What this replaces
@@ -94,7 +96,7 @@ Decision Package item **L2** ("down payment as an immediate liability repayment"
 
 ## 4. Phase 3 baseline impact
 
-Listed in `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md` (rev 2): purchase clearing ledger account, namespace `financed_purchase` with its D-13 allow-list entry and validation branch, group/line/funding/refund relationships. `transaction_type` stays small.
+Listed in `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md` (rev 3): purchase clearing ledger account; namespaces `financed_purchase`, `card_refund`, `bnpl_refund` with D-13 allow-list entries and validation branches; group/line/funding/refund relationships; refund-caused schedule-revision event and schedule versions. `transaction_type` stays small.
 
 ## 5. Required tests
 
@@ -107,4 +109,7 @@ Listed in `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md` (rev 2): pu
 7. Zero-clearing guard: a forced imbalance aborts the operation; nothing is committed.
 8. Routing: the Core routes the command to the card or BNPL adapter and writes no entries itself.
 9. Clearing account is absent from account pickers, account lists and net worth.
-10. BNPL group: one-item refund reduces the BNPL liability and that item's category only.
+10. BNPL group, one-item refund split between liability reduction and cash actually received: liability and that item's category only; unconfirmed cash leg not posted.
+11. BNPL group, full refund with the cash down payment returned: liability 0, cash +D, all item categories reversed once.
+12. BNPL group, full refund after installments were paid: ADR-063 payment refund separate; purchase expense reversed exactly once.
+13. A refund paid entirely in cash while the BNPL liability remains does not cancel or terminate the contract.

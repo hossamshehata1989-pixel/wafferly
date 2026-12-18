@@ -2,13 +2,13 @@
 
 **Status:** Requirements input for the Hive→Drift Phase 3 schema work. This is **not** a schema design and **not** a schema change.
 **Date:** 2026-12-18
-**Revision:** rev 2 (2026-12-18). Rev 1 said the catalog decision was pending and deferred two items. That is superseded: enum Option C was already decided by the owner (2026-12-17), and the migration thread confirmed it. The ADR-080 itemized addendum and the card refund policy are now written (Proposed, rev 2), and this file includes what they need.
+**Revision:** rev 3 (2026-12-18). Rev 3 adds `bnpl_refund`, BNPL split refunds, the refund-caused schedule-revision event and schedule versions (owner decision 2026-12-18, ChatGPT review of 9b8c2d2). Rev 2: Rev 1 said the catalog decision was pending and deferred two items. That is superseded: enum Option C was already decided by the owner (2026-12-17), and the migration thread confirmed it. The ADR-080 itemized addendum and the card refund policy are now written (Proposed), and this file includes what they need.
 
 **Why this exists:** The owner asked (2026-12-18) that debt design work must not conflict with the migration or cause rework. This file lists what the debt engine will need, so the Phase 3 baseline can include it once instead of being reworked later.
 
 **Enum policy (Option C):** `transaction_type` stays a small fixed set of money-movement shapes. Debt kinds are **operation namespaces** plus product tables and specialist validation/planner branches, never new generic transaction types. Each new namespace is added only by an approved baseline change, with D-13 allow-list parity.
 
-Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `ADR-080-ADDENDUM-01-ITEMIZED-FINANCED-PURCHASE-2026-12-18.md` (Proposed rev 2), `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (Proposed rev 2), `SAVING_CIRCLE_V1_POLICY_2026-12-18.md` (Accepted), `FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md` (Accepted), `CREDIT_CARD_DEBT_COMMAND_INVENTORY_2026-12-18.md`.
+Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `ADR-080-ADDENDUM-01-ITEMIZED-FINANCED-PURCHASE-2026-12-18.md` (Proposed rev 4), `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (Proposed rev 4, Financed Purchase Refund Policy), `ADR-058-ADDENDUM-01-REFUND-CAUSED-PROVIDER-ENTERED-REVISION-2026-12-18.md` (Proposed), `FINANCING_MVP_SCOPE_AMENDMENT_02_REFUND_CAUSED_REVISION_2026-12-18.md` (Proposed), `SAVING_CIRCLE_V1_POLICY_2026-12-18.md` (Accepted), `FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md` (Accepted), `CREDIT_CARD_DEBT_COMMAND_INVENTORY_2026-12-18.md`.
 
 ## 1. Account types and system accounts
 
@@ -37,13 +37,14 @@ Each is an operation namespace (Option C) mapped to existing transaction shapes,
 | Circle payout receipt | Cash + fee expense → receivable + liability (multi-line) | Saving Circle §5 |
 | Loan origination with fee deducted from disbursement | Bank + fee expense → liability (multi-line) | Fee contract §3.2 |
 | **`financed_purchase`** (itemized, card or BNPL) | Ordered transactions: N `item_expense` (expense ← clearing, one category each), optional `down_payment_funding` (clearing ← account, D), one `financed_funding` (clearing ← card or BNPL liability, P − D). No aggregate expense transaction. | ADR-080 Add. 01 §2.3–2.4 |
-| **`card_refund`** | Dr card liability (or receiving asset) / Cr original expense category | Refund policy §2 |
-| **`bnpl_refund`** | Dr BNPL liability (or receiving asset) / Cr original expense category | Refund policy §7.2 |
+| **`card_refund`** | Dr card liability R_L + Dr receiving asset R_C / Cr original item categories R (one credit per item line) | Refund policy §2 |
+| **`bnpl_refund`** | Same split shape with the BNPL liability | Refund policy §2, §7 |
 
 Validation branches needed for the new namespaces:
 - `financed_purchase`: Σ item amounts = P; 0 ≤ D < P; same Book and currency on every line; permitted source/destination accounts per role; exactly one financed component and one contract; **zero-clearing postcondition before commit** (abort on non-zero).
-- `card_refund`: R > 0; cumulative refunds per charge or item line ≤ original amount across all destinations, checked in-transaction; same currency as the card liability account (FX rejected in V1); card liability may go to a credit balance.
-- `bnpl_refund`: same cap and currency rules; the part credited to the BNPL liability cannot exceed that contract's outstanding liability (no BNPL credit balance in V1).
+- `card_refund`: R = R_L + R_C > 0; one logical operation may carry both debit legs and several category credits; cumulative refunds per charge or item line ≤ original amount across all destinations, checked in-transaction; same currency as the card liability account (FX rejected in V1); card liability may go to a credit balance.
+- `bnpl_refund`: same split, cap and currency rules (BNPL contract currency); R_L ≤ the contract's outstanding liability (no BNPL credit balance in V1).
+- ADR-063 financing-payment refund: a distinct compensating operation (Dr receiving account / Cr liability), never accepted under the two refund namespaces.
 
 Idempotency and atomicity for both: one durable operation identity; ordered created-transaction result (D-13) identical on replay; group, links, journals, card conversion or BNPL contract and schedule, and idempotency receipt commit or roll back together.
 
@@ -62,7 +63,9 @@ Names and keys are decided at the schema gate.
 - PurchaseGroup header (ADR-080) plus line link (group id, ordinal, transaction id) for itemized purchases.
 - Funding link (group id, role `down_payment` / `financed`, transaction id) and group → financing contract (exactly one).
 - Refund link: refund operation → original card charge or item line (and its group), plus financing contract when converted.
-- Financing schedule **versions**: a schedule revision event (ADR-058, refund-caused, provider-entered) that supersedes only future unpaid rows, keeps the old version, links to the causing refund, and stores `ComponentSource` per row (`providerConfirmed` or `totalOnly`). Non-financial: no journal.
+- **Refund-caused schedule revision event** (ADR-058 Addendum 01): its own stable identity, separate from the refund operation id; Book, Principal Initiator, contract id, causing refund id, effective date, old and new version ids; durable idempotency record. Non-financial: no journal, no `transaction_type`, empty D-13 transaction list; still a durable domain mutation committed in one Drift transaction.
+- Financing schedule **versions**: link old → new, mark the effective version, keep superseded rows. Row eligibility: settled rows, rows with any payment allocation and overdue rows are kept; no overlap between versions or with kept rows. `ComponentSource` per revised row is `providerConfirmed` or `totalOnly`; `wafferlyCalculated` is not allowed for revisions.
+- The financing contract keeps its original principal and terms; no mutable outstanding balance column.
 - These tables hold **relationships only**: no refunded totals, remaining balances or amounts that duplicate the ledger.
 - Loan contract charges (type × timing) and `InterestCalculationMethod` plus `ComponentSource` on the financing contract/schedule.
 
