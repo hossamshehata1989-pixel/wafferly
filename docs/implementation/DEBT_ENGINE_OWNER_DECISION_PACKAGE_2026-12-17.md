@@ -394,3 +394,28 @@ The D2-R01…R10 working decisions in `GENERIC_DEBT_D2_RESOLUTIONS_AND_D3_SCOPE.
 - `docs/implementation/FINANCING_MVP_SCOPE_AMENDMENT_01_FLAT_RATE_2026-12-17.md`, which closes the FIN-MVP §2.1 amendment.
 - `docs/implementation/FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md`, which closes the D2 drafting work and A6.
 - `docs/02-ADR/ADR-054-ADDENDUM-01-INSURANCE-IN-FIRST-ALLOCATION-TIER-2026-12-17.md`, the insurance allocation mapping (from the ChatGPT review).
+
+---
+
+## L. Itemized financed purchases (BNPL / credit card), added 2026-12-18 — PROPOSED
+
+**Owner requirement (2026-12-18):** one order (for example Amazon) with several products, paid through BNPL (for example valU) or a credit card, must record **each product as its own line** with its own category, for analytics.
+
+**Already approved:** `P0-11A_D1_PURCHASE_BUNDLE_OWNER_APPROVED_AMENDMENT_2026-11-23.md` (owner-approved 2026-11-23). One `expense` Operation may create N Expense Transactions, one per product line, each with exactly one category. This uses D-2's one-operation → many-transactions cardinality. Reporting derives from posted ledger entries joined to each Transaction's category.
+
+**Gap:** `P0-12_PURCHASE_BUNDLE_FINAL_IMPLEMENTATION_PLAN_2026-11-23.md` §2 explicitly excludes financing/BNPL. ADR-080 `PurchaseGroup` covers a single financed purchase (down payment + one financed charge) and allows only one active component per role. The current Phase 3 baseline (22 tables) has no BNPL/installment or bundle tables yet.
+
+**Recommendation L1 — mapping:** use **N transactions under one operation**, not one transaction with item lines:
+
+- Each product line is one Transaction with its own category: an expense funded by the card or BNPL liability, at the item's final price.
+- A `PurchaseGroup` (ADR-080) is the header: merchant, external order ref, purchase total, date. Every line links to it with its ordinal.
+- The financing contract (BNPL plan or card installment conversion) is **one per group**. Its principal is the financed total, linked to the group, not one contract per item.
+- Reason: category analytics then come from the ledger like every other expense (P0-11A). Item lines kept only as metadata would break that rule.
+
+**Recommendation L2 — down payment:** record it as an immediate partial repayment of the new liability (debit liability, credit cash/bank), **not** as a separate expense. Every item then keeps its full price in its own category, and no down payment has to be split across items. This changes ADR-080's down-payment representation for itemized groups only, so it needs an ADR-080 addendum.
+
+**Recommendation L3 — ADR-080 addendum:** for itemized groups, allow many `item_charge` components per group. The invariant becomes: purchase total = sum(item lines). Financed principal = total − down payment.
+
+**Schema impact (migration thread, approved baseline change only):** a `PurchaseGroup` header plus a line link (group id, ordinal, transaction id), keyed with the operation identity per P0-12's `expense_operation_metadata` proposal.
+
+Owner decision: ______
