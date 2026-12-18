@@ -38,10 +38,12 @@ Each is an operation namespace (Option C) mapped to existing transaction shapes,
 | Loan origination with fee deducted from disbursement | Bank + fee expense → liability (multi-line) | Fee contract §3.2 |
 | **`financed_purchase`** (itemized, card or BNPL) | Ordered transactions: N `item_expense` (expense ← clearing, one category each), optional `down_payment_funding` (clearing ← account, D), one `financed_funding` (clearing ← card or BNPL liability, P − D). No aggregate expense transaction. | ADR-080 Add. 01 §2.3–2.4 |
 | **`card_refund`** | Dr card liability (or receiving asset) / Cr original expense category | Refund policy §2 |
+| **`bnpl_refund`** | Dr BNPL liability (or receiving asset) / Cr original expense category | Refund policy §7.2 |
 
-Validation branches needed for the two new namespaces:
+Validation branches needed for the new namespaces:
 - `financed_purchase`: Σ item amounts = P; 0 ≤ D < P; same Book and currency on every line; permitted source/destination accounts per role; exactly one financed component and one contract; **zero-clearing postcondition before commit** (abort on non-zero).
 - `card_refund`: R > 0; cumulative refunds per charge or item line ≤ original amount across all destinations, checked in-transaction; same currency as the card liability account (FX rejected in V1); card liability may go to a credit balance.
+- `bnpl_refund`: same cap and currency rules; the part credited to the BNPL liability cannot exceed that contract's outstanding liability (no BNPL credit balance in V1).
 
 Idempotency and atomicity for both: one durable operation identity; ordered created-transaction result (D-13) identical on replay; group, links, journals, card conversion or BNPL contract and schedule, and idempotency receipt commit or roll back together.
 
@@ -60,6 +62,7 @@ Names and keys are decided at the schema gate.
 - PurchaseGroup header (ADR-080) plus line link (group id, ordinal, transaction id) for itemized purchases.
 - Funding link (group id, role `down_payment` / `financed`, transaction id) and group → financing contract (exactly one).
 - Refund link: refund operation → original card charge or item line (and its group), plus financing contract when converted.
+- Financing schedule **versions**: a schedule revision event (ADR-058, refund-caused, provider-entered) that supersedes only future unpaid rows, keeps the old version, links to the causing refund, and stores `ComponentSource` per row (`providerConfirmed` or `totalOnly`). Non-financial: no journal.
 - These tables hold **relationships only**: no refunded totals, remaining balances or amounts that duplicate the ledger.
 - Loan contract charges (type × timing) and `InterestCalculationMethod` plus `ComponentSource` on the financing contract/schedule.
 
