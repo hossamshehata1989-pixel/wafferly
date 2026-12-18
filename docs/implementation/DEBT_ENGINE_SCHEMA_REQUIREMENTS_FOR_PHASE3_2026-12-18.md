@@ -2,9 +2,13 @@
 
 **Status:** Requirements input for the Hive→Drift Phase 3 schema work. This is **not** a schema design and **not** a schema change.
 **Date:** 2026-12-18
-**Why this exists:** The owner asked (2026-12-18) that debt design work must not conflict with the migration or cause rework. Two remaining debt items, the ADR-080 itemized addendum and the card refund policy, need **new transaction shapes**. The Phase 3 baseline currently fixes `transaction_type` with shape CHECKs (`schema_v4_core.sql` ~L230–268: expense, income, transfer, credit_card_charge, initial_balance, balance_reconciliation, debt, balance_adjustment). Writing those two policies now would either be constrained by, or force changes to, a catalog that the migration thread is deciding (enum/CHECK policy A/B/C). **So both are deferred.** This file lists what the debt engine will need, so the baseline can leave room for it once instead of being reworked later.
+**Revision:** rev 2 (2026-12-18). Rev 1 said the catalog decision was pending and deferred two items. That is superseded: enum Option C was already decided by the owner (2026-12-17), and the migration thread confirmed it. The ADR-080 itemized addendum and the card refund policy are now written (Proposed, rev 2), and this file includes what they need.
 
-Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `SAVING_CIRCLE_V1_POLICY_2026-12-18.md` (Accepted), `FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md` (Accepted), `CREDIT_CARD_DEBT_COMMAND_INVENTORY_2026-12-18.md`.
+**Why this exists:** The owner asked (2026-12-18) that debt design work must not conflict with the migration or cause rework. This file lists what the debt engine will need, so the Phase 3 baseline can include it once instead of being reworked later.
+
+**Enum policy (Option C):** `transaction_type` stays a small fixed set of money-movement shapes. Debt kinds are **operation namespaces** plus product tables and specialist validation/planner branches, never new generic transaction types. Each new namespace is added only by an approved baseline change, with D-13 allow-list parity.
+
+Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `ADR-080-ADDENDUM-01-ITEMIZED-FINANCED-PURCHASE-2026-12-18.md` (Proposed rev 2), `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (Proposed rev 2), `SAVING_CIRCLE_V1_POLICY_2026-12-18.md` (Accepted), `FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md` (Accepted), `CREDIT_CARD_DEBT_COMMAND_INVENTORY_2026-12-18.md`.
 
 ## 1. Account types and system accounts
 
@@ -15,12 +19,14 @@ Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `S
 | Saving Circle receivable per share | Saving Circle §12 | Could reuse an existing receivable type; to be decided |
 | Temporary Debt system account `system_key = 'temp_debt_account'`, one per Book, lazy | ADR-082, E4 | Already decided |
 | Loan / BNPL liability per contract | D4 | Existing `loan` / `installment` types may suffice; verify |
+| **Purchase clearing** system ledger account, exactly one per (book_id, currency_code) | ADR-080 Add. 01 §2.3 | Ledger-only: not a user-facing Account, not selectable, not a balance source, excluded from net worth; does not replace the Expense Ledger Account |
+| Card liability able to hold a **credit balance** (refund larger than amount owed) | Refund policy §5 | Negative liability or explicit credit presentation; no second account or shadow balance |
 
-## 2. Transaction kinds the debt engine will post
+## 2. Operation kinds the debt engine will post
 
-Each needs either a catalog value or an approved mapping to an existing shape. The decision belongs to the migration thread's enum policy.
+Each is an operation namespace (Option C) mapped to existing transaction shapes, with its own posting-validation branch and tests. Exact row mapping is fixed at the schema gate.
 
-| Kind | Effect | Source |
+| Kind (namespace, indicative) | Effect | Source |
 |---|---|---|
 | Debt recognition (borrow / lend) | Cash ↔ liability/receivable | D5 posting matrix |
 | Debt settlement (repay / collect) | Cash ↔ liability/receivable | D5 posting matrix |
@@ -30,24 +36,18 @@ Each needs either a catalog value or an approved mapping to an existing shape. T
 | Circle contribution (one payment split across shares, receivable and/or liability) | Multi-line | Saving Circle §4 |
 | Circle payout receipt | Cash + fee expense → receivable + liability (multi-line) | Saving Circle §5 |
 | Loan origination with fee deducted from disbursement | Bank + fee expense → liability (multi-line) | Fee contract §3.2 |
-| **Card refund** (merchant refund of a card purchase) | Card liability decreases, category spend decreases | Card inventory gap 4. **Policy deferred until the catalog is set.** |
-| **Itemized financed purchase** (N item expenses funded by down payment + financed liability) | Multi-line, see §3 | Decision Package L. **ADR-080 addendum deferred until the catalog is set.** |
+| **`financed_purchase`** (itemized, card or BNPL) | Ordered transactions: N `item_expense` (expense ← clearing, one category each), optional `down_payment_funding` (clearing ← account, D), one `financed_funding` (clearing ← card or BNPL liability, P − D). No aggregate expense transaction. | ADR-080 Add. 01 §2.3–2.4 |
+| **`card_refund`** | Dr card liability (or receiving asset) / Cr original expense category | Refund policy §2 |
 
-Several of these are **multi-line** (one journal with three or more lines). The baseline should confirm that one operation can post a balanced multi-line journal, or that they map to N two-sided transactions under one operation (D-2 cardinality).
+Validation branches needed for the two new namespaces:
+- `financed_purchase`: Σ item amounts = P; 0 ≤ D < P; same Book and currency on every line; permitted source/destination accounts per role; exactly one financed component and one contract; **zero-clearing postcondition before commit** (abort on non-zero).
+- `card_refund`: R > 0; cumulative refunds per charge or item line ≤ original amount across all destinations, checked in-transaction; same currency as the card liability account (FX rejected in V1); card liability may go to a credit balance.
 
-## 3. Issue found in approved item L2 (itemized financed purchases)
+Idempotency and atomicity for both: one durable operation identity; ordered created-transaction result (D-13) identical on replay; group, links, journals, card conversion or BNPL contract and schedule, and idempotency receipt commit or roll back together.
 
-L2 (owner-approved 2026-12-18) records the down payment as an immediate repayment of the new liability. This works for BNPL, but **for credit cards it does not match the bank statement**. The card would show charges for the full price followed by a "payment". In reality the bank only charges the financed part (P − D), and the down payment goes to the merchant. This would also affect statement-due calculations.
+## 3. Itemized financed purchases: L2 replaced
 
-Options for the ADR-080 addendum (to decide together with the catalog):
-
-| Option | Idea | Schema impact |
-|---|---|---|
-| (a) Purchase clearing | Each item: Dr expense / Cr purchase clearing. Funding: Dr clearing / Cr cash D, Cr card or BNPL liability P − D. Clearing nets to zero inside the same atomic operation. The card charge equals P − D, matching the bank. | One system clearing ledger account per Book/currency; a "financed purchase funding" transaction kind |
-| (b) Pro-rata split | Each item split into a cash part and a financed part (≤ 2N transactions). | No new account, but the card shows N charges instead of one, and proration is against P0-11 guidance |
-| (c) L2 as approved | Down payment as liability repayment | Wrong for cards (above) |
-
-**Recommendation:** (a). The final decision and the ADR-080 addendum wait for the Phase 3 transaction-type catalog. L2 stays approved for BNPL. For credit cards it is **reopened** pending this decision.
+Rev 1 of this file reported that approved item L2 (down payment as liability repayment) is wrong for credit cards, and recommended a purchase-clearing account. That is now settled: ADR-080 Addendum 01 (Proposed rev 2) uses **purchase clearing for both card and BNPL** and replaces L2 entirely. L2 no longer stands for BNPL either. Option (b) pro-rata split was rejected.
 
 ## 4. Product (non-financial) tables
 
@@ -58,6 +58,9 @@ Names and keys are decided at the schema gate.
 - Debt source reference (`DebtSourceRef` physical storage, B5).
 - Saving Circle: circle, share, terms version, turn swap, dues link, payout reconciliation, allocation lines.
 - PurchaseGroup header (ADR-080) plus line link (group id, ordinal, transaction id) for itemized purchases.
+- Funding link (group id, role `down_payment` / `financed`, transaction id) and group → financing contract (exactly one).
+- Refund link: refund operation → original card charge or item line (and its group), plus financing contract when converted.
+- These tables hold **relationships only**: no refunded totals, remaining balances or amounts that duplicate the ledger.
 - Loan contract charges (type × timing) and `InterestCalculationMethod` plus `ComponentSource` on the financing contract/schedule.
 
 ## 5. Provenance on every financial record

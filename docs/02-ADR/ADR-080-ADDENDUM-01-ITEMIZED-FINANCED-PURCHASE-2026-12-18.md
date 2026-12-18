@@ -1,72 +1,109 @@
 # ADR-080 Addendum 01 — Itemized Financed Purchases (Credit Card Installments and BNPL)
 
-**Status:** Proposed. It replaces Decision Package item L2 once the owner approves it.
+**Status:** Proposed (rev 2). It replaces Decision Package item L2 once the owner approves it.
 **Date:** 2026-12-18
+**Revision history:** rev 1 at b467bf6. Rev 2 applies the ChatGPT review of b467bf6 ("accept with changes", 8 required changes): explicit logical transaction roles and D-13 result, card and BNPL adapter paths, zero-clearing execution guard, refund links, BNPL refund scope, and the Phase 3 requirements update.
 **Amends:** ADR-080 (Accepted; implementation deferred until the Drift cutover gates pass)
-**Related:** P0-11A (owner-approved itemized bundle, 2026-11-23), P0-12, ADR-069, ADR-070, ADR-077, ADR-082, Decision Package section L, `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md`
-**Migration alignment (confirmed by the migration thread, 2026-12-18):** Under enum Option C, debt kinds are operation namespaces plus product tables, not new `transaction_type` values. Balanced multi-line journals and one operation → N transactions are supported structurally. Each new posting shape needs its own validation branch and tests. A system purchase-clearing ledger account per Book/currency is acceptable and is added with the baseline change.
+**Related:** P0-11A (owner-approved itemized bundle, 2026-11-23), P0-12, ADR-069, ADR-070, ADR-077, ADR-082, ADR-086, FIN-MVP V1.4, Generic Debt D1/D2, Decision Package section L, `CREDIT_CARD_REFUND_POLICY_2026-12-18.md`, `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md`
+**Migration alignment (confirmed by the migration thread, 2026-12-18):** Under enum Option C (owner decision 2026-12-17), debt kinds are operation namespaces plus product tables, not new `transaction_type` values. One operation → N transactions is supported. Each new posting shape needs its own validation branch and tests. A system purchase-clearing ledger account per Book/currency is acceptable. New namespaces are added only by an approved baseline change, with D-13 allow-list parity.
 
 ## 1. Problem
 
 Owner requirement (2026-12-18): one order with several products, financed by a credit-card installment plan or BNPL (for example valU), records **each product as its own line with its own category**.
 
-ADR-080 allows one down payment and **one** financed charge per group. Approved item L2 recorded the down payment as an immediate repayment of the new liability. That fits BNPL but **not credit cards**. The bank charges the card only the financed part (P − D), so L2 would show the full price as card charges followed by a "payment", which does not match the statement and distorts the statement amount due.
+ADR-080 allows one down payment and **one** financed charge per group. Approved item L2 recorded the down payment as an immediate repayment of the new liability. That fits BNPL but **not credit cards**. The bank charges the card only the financed part (P − D), so L2 would show the full price as card charges followed by a "payment". That does not match the statement and distorts the amount due.
 
 ## 2. Decision
 
-### 2.1 Scope
+### 2.1 Scope and relationship to P0-11A / P0-12
 
-This applies to a `PurchaseGroup` in **itemized mode** (P0-11A) whose funding includes a financed part, either a credit-card installment conversion or a BNPL contract. Single-line financed purchases keep ADR-080 as it is.
+This applies to a `PurchaseGroup` in **itemized mode** whose funding includes a financed part: a credit-card installment conversion or a BNPL contract. Single-line financed purchases keep ADR-080 unchanged.
+
+This is a **separate financed-purchase extension**. It reuses P0-11A's rules: one operation creates N expense transactions; each has exactly one category; there is one system Expense Ledger Account per Book/currency. It also reuses P0-12's foundations: ordered replay result, transaction-level category, and an atomic Drift write. It does **not** change the P0-12 Expense First Slice, which excludes financing, BNPL, settlement, returns and refunds, and it is not covered by that approval.
 
 ### 2.2 Lines
 
-Each line has an ordinal, description, final amount (net of its own discount), exactly one category and an optional subcategory. Shipping is its own positive line (P0-11 Decision C). Quantity × unit price is deferred.
+Each line has an ordinal, a description, a final amount (net of its own discount), exactly one category and an optional subcategory. Shipping is its own positive line (P0-11 Decision C). Quantity × unit price is deferred.
 
-Invariant: **P (purchase total) = sum of line amounts.** Down payment D: 0 ≤ D < P (ADR-077). Financed principal = P − D.
+Invariants: **P = Σ aᵢ** (sum of line amounts); down payment 0 ≤ D < P (ADR-077); financed principal **F = P − D > 0**.
 
 ### 2.3 Posting: purchase clearing
 
-One logical operation (its own namespace, for example `financed_purchase`, added to the operation-namespace catalog and the engine D-13 allow-list by approved migration). It posts one balanced journal set:
-
-| Step | Debit | Credit |
+| Component | Debit | Credit |
 |---|---|---|
-| Each line i | Expense (category of line i): amount i | Purchase clearing: amount i |
-| Down payment (if any) | Purchase clearing: D | Chosen down-payment account: D |
-| Financed part | Purchase clearing: P − D | Card liability **or** BNPL liability: P − D |
+| Each line i | Expense (category of line i): aᵢ | Purchase clearing: aᵢ |
+| Down payment (if D > 0) | Purchase clearing: D | Chosen down-payment account: D |
+| Financed part | Purchase clearing: F | Card liability **or** BNPL liability: F |
 
-- The purchase clearing account is one system ledger account per Book/currency. It is **zero after every operation**. A non-zero clearing balance is an integrity violation.
-- **Credit card:** the financed part is **one card charge of P − D**, which matches the bank statement. It is then converted under ADR-070, inside the same atomic operation (ADR-080 §2.6), and statement treatment follows ADR-069. If the down payment uses the same card (ADR-077 allows this), it is a second, non-converted card amount D, shown separately on the statement.
-- **BNPL:** the financed part credits the BNPL liability for P − D. One financing contract per group, principal P − D.
-- **Category analytics** come from the item lines' expense postings. The funding lines carry no category.
-- The exact mapping to transaction rows (which shapes, and the `from`/`to` account semantics) is fixed at the Phase 3 schema gate. Each new shape needs its posting-validation branch and tests (migration thread note).
+Result: expenses increase by P exactly once; the down-payment account decreases by D; the liability increases by F; clearing ends at zero. There is no duplicate expense, no artificial card payment and no duplicate liability.
 
-### 2.4 Relationship records
+**Purchase clearing account.** A **ledger-only system account**, exactly one per (book_id, currency_code). It is not a user-facing Account: users cannot select it, and it is not shown in account lists. It is not a balance source and is excluded from net worth. It does not replace the Expense Ledger Account.
+
+### 2.4 Logical transactions and D-13 result
+
+One logical operation in namespace `financed_purchase` creates these transactions, in this order. The physical row shape and `from`/`to` columns are fixed at the Phase 3 schema gate. The roles and amounts below are the logical contract.
+
+| Order | Role | Count | Amount | Logical effect | Category |
+|---|---|---|---|---|---|
+| 1…N | `item_expense` | N (one per line, by ordinal) | aᵢ | Expense ← purchase clearing | Line's category (exactly one) |
+| N+1 | `down_payment_funding` | 0 or 1 (only if D > 0) | D | Clearing ← down-payment account. If the account is the same card, this is an ordinary card charge of D, **not converted**, and never a card payment or liability repayment. | None |
+| last | `financed_funding` | exactly 1 | F | Clearing ← card liability (card charge of F) or BNPL liability | None |
+
+- There is **no aggregate purchase expense transaction** for the group total. Expense appears only on the N item lines.
+- The D-13 ordered result lists exactly these transactions, in this order: N, N+1 or N+2 ids. A retry returns the same list.
+- Funding transactions carry no category. Category analytics come only from item lines.
+
+### 2.5 Adapter paths
+
+The Generic Debt Core routes a typed `FinancedPurchase` command. It never builds or writes accounting entries itself. The product adapter prepares the FinancialOperation, and the engine writes it through the same durable UnitOfWork (D1/D2).
+
+- **Credit card (`CreditCardDebtAdapter`).** `financed_funding` is a card-specific charge that debits clearing and credits card liability F. It does **not** debit Expense, because the item lines already recognise it. This F charge is the **originating charge** referenced by the ADR-070 conversion, which happens inside the same operation (ADR-080 §2.6). The F charge is never posted twice or replaced by another liability. The statement treats it under ADR-069 installment eligibility, and the original financed principal is not added again. A same-card D charge stays an ordinary statement item.
+- **BNPL (`BnplDebtAdapter`).** `financed_funding` credits the BNPL liability F. The adapter creates exactly **one financing contract per group**, with principal F, and its schedule, inside the same operation. FIN-MVP V1.4 applies: contracts and schedules are contractual tracking data, not a second balance ledger.
+- ADR-086 is unaffected: paying a later BNPL installment by card is a separate card event, and purchase clearing applies only to the original purchase.
+
+### 2.6 Zero-clearing execution guard
+
+1. Before the database transaction commits, the operation checks that the clearing account's net movement for this operation is exactly zero, and that clearing's balance for the Book/currency is zero.
+2. A non-zero result **aborts and rolls back the whole operation**. It is not a warning.
+3. Concurrent operations and interrupted or retried operations cannot leave residual amounts. Every write is inside one UnitOfWork with the idempotency receipt (B6/B7, D5-P0-02).
+4. Failure-injection tests (§5) prove rollback after each individual write.
+
+### 2.7 Relationship records
 
 - `PurchaseGroup`: merchant, external order reference, purchase date, total P, currency, notes (ADR-080 §2.1).
-- Line links: (group id, ordinal) → item transaction.
-- Funding links: down-payment component, financed component, and the financing contract. **Exactly one** financing contract per group.
+- Line link: (group id, ordinal) → `item_expense` transaction.
+- Funding links: (group id, role) → `down_payment_funding` / `financed_funding` transaction; group → financing contract (**exactly one**).
+- Refund link: refund operation → original item line (and through it the group) or the original card charge. The refund's amount, destination and category are read from its own transactions. The group record stores **no** refunded totals or balances.
 - ADR-080's "one active component per role" is relaxed only for the `item` role. `down_payment` and `financed` stay single.
 
-### 2.5 Atomicity and idempotency
+### 2.8 Atomicity and idempotency
 
-Unchanged from ADR-080 §2.6–2.7. Group, lines, down payment, financed charge or BNPL recognition, contract, schedule and idempotency receipt all commit together or not at all. A retry produces at most one effect.
+Group, line links, funding links, all journals, card conversion or BNPL contract and schedule, and the idempotency receipt commit together or not at all (ADR-080 §2.6–2.7). One durable operation identity; a retry produces at most one effect and the same ordered result.
 
-### 2.6 Edits, refunds and corrections
+### 2.9 Edits and refunds
 
 - Editing an item's description, category or subcategory is item-level metadata or a category correction. Amount changes require the unified purchase workflow (ADR-080 §3).
-- A merchant refund of one item follows the Credit Card Refund policy (`CREDIT_CARD_REFUND_POLICY_2026-12-18.md`). For BNPL refunds, the provider's adjustment follows ADR-059/061 contract rules. V1 scope is set in that policy.
+- **Card:** a merchant refund of one item or of the whole order follows `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (rev 2), including partial item refunds in V1.
+- **BNPL: merchant refunds are out of V1 for this feature.** BNPL providers usually reduce or reschedule the plan when a merchant refunds, which needs the rescheduling workflow (ADR-058) and cancellation/termination (ADR-061), not yet designed for BNPL. In V1 the app does not offer a refund action on a BNPL group. It tells the user that BNPL returns are not supported yet. A follow-up BNPL refund policy must be approved before this is enabled.
 - No mixed currencies and no multiple financed sources in one group in V1.
 
 ## 3. What this replaces
 
-Decision Package item **L2** ("down payment as an immediate liability repayment") is replaced by §2.3 for **both** credit card and BNPL, so one model is used. L1 (N lines under one operation) and L3 (many item components per group) are kept and refined here.
+Decision Package item **L2** ("down payment as an immediate liability repayment") is replaced by §2.3–2.4 for **both** credit card and BNPL, so there is one model. L1 (N lines under one operation) and L3 (many item components per group) are kept and refined here.
 
-## 4. Required tests
+## 4. Phase 3 baseline impact
 
-1. Three lines in different categories, card, no down payment: one card charge equal to P, converted; category totals equal the line amounts; clearing is zero.
-2. Same with a cash down payment: card charge equals P − D; cash decreases by D; categories carry full line amounts.
-3. Down payment from the same card: two card amounts, D (not converted) and P − D (converted). The statement shows both correctly.
-4. BNPL with a down payment: BNPL liability equals P − D; one contract per group.
-5. Rejections: sum(lines) ≠ P, D ≥ P, mixed currency, a second financing contract.
-6. Injected failure after each write leaves nothing. An idempotent retry gives one effect.
-7. The integrity check flags any non-zero clearing balance.
+Listed in `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md` (rev 2): purchase clearing ledger account, namespace `financed_purchase` with its D-13 allow-list entry and validation branch, group/line/funding/refund relationships. `transaction_type` stays small.
+
+## 5. Required tests
+
+1. Three lines in different categories, card, no down payment: one card charge equal to P, converted; category totals equal line amounts; clearing is zero; D-13 result lists N+1 ids in order.
+2. Same with a cash down payment: card charge equals F = P − D and only F is converted; cash decreases by D; categories carry full line amounts; result lists N+2 ids.
+3. Down payment from the same card: two card charges, D (not converted, not a payment) and F (converted). The statement shows D as an ordinary item and only eligible installments of F.
+4. BNPL with a down payment: BNPL liability equals F; exactly one contract per group, principal F.
+5. Rejections: Σ lines ≠ P, D ≥ P, mixed currency, a second financing contract, a second financed component.
+6. Failure injected after each individual write rolls back everything. An idempotent retry gives one effect and the same ordered result.
+7. Zero-clearing guard: a forced imbalance aborts the operation; nothing is committed.
+8. Routing: the Core routes the command to the card or BNPL adapter and writes no entries itself.
+9. Clearing account is absent from account pickers, account lists and net worth.
+10. BNPL group: refund action is unavailable in V1.
