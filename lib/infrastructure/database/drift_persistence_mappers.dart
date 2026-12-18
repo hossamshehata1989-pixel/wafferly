@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:drift/drift.dart';
 
 import '../../core/money/money.dart';
+import '../../financial_engine/planning/chart_of_accounts.dart';
 import 'wafferly_database.dart';
 
 /// Typed failure of the Drift persistence path, raised before any write.
@@ -57,7 +58,11 @@ final class MinorUnits {
 final class TransactionSourceCodes {
   const TransactionSourceCodes._();
 
-  static const Map<String, String> _codes = {'manual': 'manual'};
+  static const Map<String, String> _codes = {
+    'manual': 'manual',
+    // The Planner's Opening Balance source (Step 4b).
+    'account_creation': 'account_creation',
+  };
 
   static String toCode(String source) =>
       _codes[source] ??
@@ -68,14 +73,44 @@ final class TransactionSourceCodes {
 /// factory's Chart of Accounts maps every Expense category to it.
 const String driftExpenseAccountSymbol = 'expense_account';
 
+/// Symbolic Planner account for "the Book's Opening Balance Equity Ledger
+/// Account" (`ChartOfAccounts.openingBalanceEquityAccountId`; Step 4b).
+const String driftOpeningBalanceEquitySymbol =
+    ChartOfAccounts.openingBalanceEquityAccountId;
+
+/// The exact system identity a symbolic Planner account must resolve to
+/// (Step 4b R5): Chart Account id, class and normal side, `is_system = 1`.
+final class DriftSystemChartAccount {
+  final String chartAccountId;
+  final String accountClass;
+  final String normalSide;
+
+  const DriftSystemChartAccount(
+    this.chartAccountId,
+    this.accountClass,
+    this.normalSide,
+  );
+}
+
 /// Explicit resolver from a Planner `EntryLine.accountId` to the Book/currency
-/// `ledger_account_id` (Owner decision D7). No fuzzy or name-based lookup.
+/// `ledger_account_id` (Owner decision D7). No fuzzy or name-based lookup and
+/// no auto-creation: a missing system Ledger Account is a typed failure
+/// (provisioning is open item (h)).
 final class DriftLedgerAccountResolver {
   const DriftLedgerAccountResolver();
 
-  /// Symbolic Planner accounts → system Chart Account id.
-  static const Map<String, String> symbolicChartAccounts = {
-    driftExpenseAccountSymbol: 'expense',
+  /// Symbolic Planner accounts → system Chart Account identity.
+  static const Map<String, DriftSystemChartAccount> symbolicChartAccounts = {
+    driftExpenseAccountSymbol: DriftSystemChartAccount(
+      'expense',
+      'expense',
+      'debit',
+    ),
+    driftOpeningBalanceEquitySymbol: DriftSystemChartAccount(
+      'opening_balance_equity',
+      'equity',
+      'credit',
+    ),
   };
 
   Future<String> resolve(
@@ -84,17 +119,23 @@ final class DriftLedgerAccountResolver {
     required String currencyCode,
     required String accountId,
   }) async {
-    final chartAccountId = symbolicChartAccounts[accountId];
-    final rows = chartAccountId != null
+    final system = symbolicChartAccounts[accountId];
+    final rows = system != null
         ? await db
               .customSelect(
-                'SELECT ledger_account_id FROM ledger_accounts '
-                'WHERE book_id = ? AND chart_account_id = ? '
-                'AND currency_code = ? AND linked_account_id IS NULL',
+                'SELECT la.ledger_account_id FROM ledger_accounts la '
+                'JOIN chart_accounts c '
+                'ON c.chart_account_id = la.chart_account_id '
+                'WHERE la.book_id = ? AND la.chart_account_id = ? '
+                'AND la.currency_code = ? AND la.linked_account_id IS NULL '
+                'AND la.linked_account_nature IS NULL AND c.is_system = 1 '
+                'AND c.account_class = ? AND c.normal_side = ?',
                 variables: [
                   Variable<String>(bookId),
-                  Variable<String>(chartAccountId),
+                  Variable<String>(system.chartAccountId),
                   Variable<String>(currencyCode),
+                  Variable<String>(system.accountClass),
+                  Variable<String>(system.normalSide),
                 ],
               )
               .get()

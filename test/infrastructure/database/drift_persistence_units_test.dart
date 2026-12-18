@@ -105,7 +105,18 @@ void main() {
   group('TransactionSourceCodes (D8: explicit mapper)', () {
     test('maps only the listed sources', () {
       expect(TransactionSourceCodes.toCode('manual'), 'manual');
-      for (final source in ['Manual', 'account_creation', '', 'ui text']) {
+      // Step 4b: the Planner's Opening Balance source.
+      expect(
+        TransactionSourceCodes.toCode('account_creation'),
+        'account_creation',
+      );
+      for (final source in [
+        'Manual',
+        'Account_Creation',
+        'credit_card_charge',
+        '',
+        'ui text',
+      ]) {
         expect(
           () => TransactionSourceCodes.toCode(source),
           _persistenceFailure('unsupported_source'),
@@ -116,12 +127,26 @@ void main() {
   });
 
   group('DriftLedgerAccountResolver (D7)', () {
-    test('maps the Planner symbol expense_account to Chart Account expense',
+    test('maps exactly the Planner symbols expense_account and '
+        'opening_balance_equity to their system Chart Account identities',
         () {
-      expect(DriftLedgerAccountResolver.symbolicChartAccounts, {
-        driftExpenseAccountSymbol: 'expense',
+      final symbols = DriftLedgerAccountResolver.symbolicChartAccounts;
+      expect(symbols.keys.toSet(), {
+        driftExpenseAccountSymbol,
+        driftOpeningBalanceEquitySymbol,
       });
       expect(driftExpenseAccountSymbol, 'expense_account');
+      expect(driftOpeningBalanceEquitySymbol, 'opening_balance_equity');
+      final expense = symbols[driftExpenseAccountSymbol]!;
+      expect(
+        (expense.chartAccountId, expense.accountClass, expense.normalSide),
+        ('expense', 'expense', 'debit'),
+      );
+      final equity = symbols[driftOpeningBalanceEquitySymbol]!;
+      expect(
+        (equity.chartAccountId, equity.accountClass, equity.normalSide),
+        ('opening_balance_equity', 'equity', 'credit'),
+      );
     });
   });
 

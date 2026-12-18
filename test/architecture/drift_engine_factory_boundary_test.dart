@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///    by the single Drift factory.
 /// 2. Only the Drift factory uses OperationNamespacePolicy.d13FirstSlice(),
 ///    and it never uses unrestricted() or any Hive/Memory idempotency store.
-/// 3. The Drift executor, coordinator and idempotency store are constructed
+/// 3. The Drift executor, coordinator, idempotency store, Opening Balance
+///    expectations and account-opening service (Step 4b) are constructed
 ///    only by the Drift factory, with a dedicated IdempotencyGuard.
 /// 4. Nothing outside lib/infrastructure/database/ imports the Drift path
 ///    (no main.dart, bootstrap, UI or caller wiring in this step).
@@ -29,11 +30,16 @@ const _driftConstructions = <String, String>{
       'lib/infrastructure/database/drift_operation_persistence_coordinator.dart',
   'DriftIdempotencyStore':
       'lib/infrastructure/database/drift_idempotency_store.dart',
+  'DriftOpeningBalanceExpectations':
+      'lib/infrastructure/database/drift_operation_persistence_coordinator.dart',
+  'DriftAccountOpeningService':
+      'lib/infrastructure/database/drift_account_opening_service.dart',
 };
 
 const _driftPathFiles = <String>{
   _factoryFile,
   'lib/infrastructure/database/drift_operation_persistence_coordinator.dart',
+  'lib/infrastructure/database/drift_account_opening_service.dart',
   'lib/infrastructure/database/drift_idempotency_store.dart',
   'lib/infrastructure/database/drift_persistence_mappers.dart',
   'lib/infrastructure/database/drift_time_zone_resolver.dart',
@@ -121,8 +127,8 @@ void main() {
     }
   });
 
-  test('Drift executor, coordinator and store are constructed only by the '
-      'factory', () {
+  test('Drift executor, coordinator, store, Opening Balance expectations '
+      'and account-opening service are constructed only by the factory', () {
     for (final entry in _driftConstructions.entries) {
       expect(
         filesMatching(

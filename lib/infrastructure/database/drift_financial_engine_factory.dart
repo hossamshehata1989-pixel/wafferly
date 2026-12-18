@@ -15,29 +15,33 @@ import '../../financial_engine/planning/default_financial_planner.dart';
 import '../../financial_engine/policies/operation_namespace_policy.dart';
 import '../../financial_engine/ports/traceability_port.dart';
 import '../../financial_engine/results/operation_result.dart';
+import 'drift_account_opening_service.dart';
 import 'drift_idempotency_store.dart';
 import 'drift_operation_persistence_coordinator.dart';
 import 'drift_persistence_mappers.dart';
 import 'drift_time_zone_resolver.dart';
 import 'wafferly_database_holder.dart';
 
-/// The Drift-path Engine (Phase 3 Step 4a). Only [DriftFinancialEngineFactory]
-/// can create it. Every call carries the required [OperationScope] (D2).
+/// The Drift-path Engine (Phase 3 Steps 4a/4b). Only
+/// [DriftFinancialEngineFactory] can create it. Every call carries the
+/// required [OperationScope] (D2).
 ///
 /// Not wired into `main.dart`, the bootstrap, UI or any application caller;
 /// Hive remains the source of truth.
 final class DriftFinancialEngine {
-  DriftFinancialEngine._(this._engine);
+  DriftFinancialEngine._(this._engine, this._accountOpening);
 
   final FinancialOperationEngine _engine;
+  final DriftAccountOpeningService _accountOpening;
 
   Future<OperationResult> execute(
     FinancialOperation operation,
     ExecutionContext context, {
     required OperationScope scope,
   }) async {
-    // 4a: Opening Balance is D-13 admitted but not yet persisted on Drift
-    // (Owner decision D4, Step 4b). Fail closed before any read or write.
+    // Owner decision D4: an Opening Balance exists only as part of Account
+    // creation ([openAccount]). A standalone one fails closed before any
+    // read or write.
     if (operation.operationKind == OperationKind.openingBalance) {
       return OperationFailed(
         error: DriftOperationNotYetSupportedException(operation.operationKind),
@@ -45,11 +49,21 @@ final class DriftFinancialEngine {
     }
     return _engine.execute(operation, context, scope: scope);
   }
+
+  /// Creates a user Account with its Ledger Account, Tracking Start and, for
+  /// a positive opening, its D-13 Opening Balance in ONE transaction (Step
+  /// 4b, Option B).
+  Future<DriftAccountOpeningResult> openAccount(
+    DriftAccountOpeningRequest request,
+    ExecutionContext context, {
+    required OperationScope scope,
+  }) => _accountOpening.openAccount(request, context, scope: scope);
 }
 
 /// The single composition point of the Drift path. It pairs, and only it may
 /// pair, the holder's database, the Drift coordinator/executor, a dedicated
-/// Drift idempotency store and Guard, and the D-13 First Slice policy.
+/// Drift idempotency store and Guard, the account-opening service and the
+/// D-13 First Slice policy.
 final class DriftFinancialEngineFactory {
   const DriftFinancialEngineFactory._();
 
@@ -73,11 +87,16 @@ final class DriftFinancialEngineFactory {
     final idempotencyGuard = IdempotencyGuard(
       store: DriftIdempotencyStore(database),
     );
+    final openingBalanceExpectations = DriftOpeningBalanceExpectations();
     final executor = DriftFinancialExecutor(
       DriftOperationPersistenceCoordinator(
         database: database,
         timeZoneResolver: timeZoneResolver,
         utcClock: utcClock,
+        // Read-only use: re-validates a D-2 key committed by another Engine
+        // instance inside the coordinator's transaction.
+        committedResults: DriftIdempotencyStore(database),
+        openingBalanceExpectations: openingBalanceExpectations,
       ),
     );
 
@@ -101,6 +120,13 @@ final class DriftFinancialEngineFactory {
       traceabilityPort: traceabilityPort ?? MemoryTraceabilityPort(),
       namespacePolicy: const OperationNamespacePolicy.d13FirstSlice(),
     );
-    return DriftFinancialEngine._(engine);
+    final accountOpening = DriftAccountOpeningService(
+      database: database,
+      engine: engine,
+      openingBalanceExpectations: openingBalanceExpectations,
+      timeZoneResolver: timeZoneResolver,
+      utcClock: utcClock,
+    );
+    return DriftFinancialEngine._(engine, accountOpening);
   }
 }
