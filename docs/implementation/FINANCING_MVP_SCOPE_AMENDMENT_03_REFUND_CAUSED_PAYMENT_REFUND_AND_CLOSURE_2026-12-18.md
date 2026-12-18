@@ -1,6 +1,6 @@
 # Financing MVP Scope — Amendment 03: Refund-Caused Payment Refund and Contract Closure
 
-**Status:** Proposed. Awaiting owner decision (2026-12-18).
+**Status:** Proposed. Scope direction chosen by the owner 2026-12-18 (financial truth: a real money movement must always be recordable); awaiting formal acceptance of the text.
 **Date:** 2026-12-18
 **Amends:** `FINANCING_MVP_SCOPE_V1_4-APPROVED.md` (ChatGPT project library), §3 (financing-payment reversal/refund deferred) and §4 (settlement/closure transitions deferred).
 **Depends on:** ADR-061, ADR-063, ADR-058 Addendum 01, FIN-MVP Amendment 02, `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (rev 5)

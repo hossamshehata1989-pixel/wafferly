@@ -86,7 +86,7 @@ Group, line links, funding links, all journals, card conversion or BNPL contract
 
 - Editing an item's description, category or subcategory is item-level metadata or a category correction. Amount changes require the unified purchase workflow (ADR-080 §3).
 - Merchant refunds of one item or the whole order, for **card and BNPL**, follow `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (rev 4, "Financed Purchase Refund Policy"): partial item refunds, split posting between liability and money actually received, and, when the provider changes the plan, a refund-caused provider-entered schedule revision (ADR-058 Addendum 01, FIN-MVP Amendment 02). Wafferly never recalculates the plan.
-- A full refund changes the contract (ADR-061) only when the financing obligation is actually extinguished. In V1 this transition, and the ADR-063 payment refund below, exist only if FIN-MVP Amendment 03 is approved.
+- A full refund changes the contract (ADR-061) only when the financing obligation is actually extinguished. In V1 this transition and the ADR-063 payment refund below are refund-caused only (FIN-MVP Amendment 03).
 - Money returned for installments already paid is a **financing-payment refund under ADR-063**, separate from the merchant purchase refund. The purchase expense is reversed exactly once.
 - No mixed currencies and no multiple financed sources in one group in V1.
 
@@ -111,5 +111,5 @@ Listed in `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md` (rev 3): pu
 9. Clearing account is absent from account pickers, account lists and net worth.
 10. BNPL group, one-item refund split between liability reduction and cash actually received: liability and that item's category only; unconfirmed cash leg not posted.
 11. BNPL group, full refund with the cash down payment returned: liability 0, cash +D, all item categories reversed once.
-12. *(V1 only if FIN-MVP Amendment 03 is approved; otherwise future scope)* BNPL group, full refund after installments were paid: ADR-063 payment refund separate; purchase expense reversed exactly once.
+12. BNPL group, full refund after installments were paid: ADR-063 payment refund separate; purchase expense reversed exactly once.
 13. A refund paid entirely in cash while the BNPL liability remains does not cancel or terminate the contract.

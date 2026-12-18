@@ -85,7 +85,7 @@ A valid card refund can exceed what the card owes. Example: the card owes EGP 50
 | **C. Full refund.** | Post the refund. The contract changes under ADR-061 **only when the provider has actually extinguished the financing obligation**, meaning the liability for this contract is fully cleared by the recorded financial events: **cancellation** if not yet activated, **termination** with an explicit effective date if active. Future rows after that date are superseded or cancelled; settled rows stay. |
 | **C′. Full refund received only in cash while the liability remains.** | The contract stays **active**. The user still owes the provider. The remaining obligation stays on the liability and its schedule. |
 
-**V1 scope note.** FIN-MVP V1.4 defers the ADR-063 financing-payment refund workflow and ADR-061 closure transitions. Case C and the ADR-063 path below are V1 behaviour **only if FIN-MVP Amendment 03 is approved**; otherwise they are future scope, and in V1 a full refund that clears the liability is followed by a refund-caused revision with no remaining rows, leaving formal closure for later.
+**V1 scope note.** Case C and the ADR-063 path below are in V1 through FIN-MVP Amendment 03, for refund-caused cases only (owner decision 2026-12-18).
 
 **Payments already made (ADR-063).** If the provider also returns installments the user had already paid, that return is a **separate financing-payment refund under ADR-063**, recorded on its own. The merchant refund does not reverse those payments, and the purchase expense is reversed exactly once (by the merchant refund).
 
@@ -128,14 +128,14 @@ Chargebacks and disputes; cashback or rewards; merchant store credit; foreign-cu
 4. Itemized group: one-item refund affects only that item's category; card + cash refunds together cannot exceed the item amount.
 5. Case A (card and BNPL): contract and schedule unchanged.
 6. Case B: refund, then revision 778 × 9 per ADR-058 Addendum 01 tests; no journal from the revision.
-7. *(V1 only with Amendment 03)* Case C card: full refund clears the liability for the plan → cancellation before activation, termination after; settled rows unchanged.
+7. Case C card: full refund clears the liability for the plan → cancellation before activation, termination after; settled rows unchanged.
 8. Case C′: full refund received only in cash while the liability remains → contract stays active.
 9. Card credit balance: owes 500, refund 1,000 → credit 500, accepted.
 10. Refund after statement close: closed statement unchanged; refund in a later cycle.
 11. FX: USD purchase on an EGP card, or currency mismatch with the BNPL contract → rejected.
 12. Concurrent refunds cannot exceed the cap; idempotent retry gives one effect.
 13. BNPL split: R_L up to the outstanding liability plus R_C confirmed as received; R_L above the liability rejected; unconfirmed R_C not posted.
-14. *(V1 only with Amendment 03)* BNPL full refund with cash down payment returned (worked example 1).
-15. *(V1 only with Amendment 03)* BNPL full refund after paid installments (worked example 2), in both orders: payment history intact, ADR-063 refund separate (Dr bank / Cr liability), purchase expense reversed exactly once, liability zero only after both events, contract terminated only then.
+14. BNPL full refund with cash down payment returned (worked example 1).
+15. BNPL full refund after paid installments (worked example 2), in both orders: payment history intact, ADR-063 refund separate (Dr bank / Cr liability), purchase expense reversed exactly once, liability zero only after both events, contract terminated only then.
 16. Routing: `CardRefund` → card adapter, `BnplRefund` → BNPL adapter; the Core writes nothing itself.
 17. An ADR-063 financing-payment refund is not accepted as `card_refund` or `bnpl_refund`.
