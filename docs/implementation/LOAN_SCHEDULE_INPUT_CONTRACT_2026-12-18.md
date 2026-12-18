@@ -124,7 +124,7 @@ Frequency missing or outside §3; `periodsPerYear` supplied and different from t
 9. Weekly n = 26 → periodsPerYear 52; dates +7 days; term in years rejected.
 10. Irregular first period → "estimate" label; "no" → total-only.
 11. 0% → equal principal, last row reconciles.
-12. First due date on/before start date → rejected; no start date → accepted.
+12. First due date on or before the Disbursement Date → rejected; no Disbursement Date → accepted.
 13. Daily or one-time on the loan screen → not offered.
 14. Semi-annual from 31 Jan → 31 Jul, 31 Jan, 31 Jul (anchor kept).
 15. Editing a calculated row's date (holiday) keeps its split and `wafferlyCalculated`; schedule not converted to total-only; status follows the edited date.
