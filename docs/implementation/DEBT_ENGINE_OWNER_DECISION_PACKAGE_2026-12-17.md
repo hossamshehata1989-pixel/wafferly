@@ -397,7 +397,7 @@ The D2-R01…R10 working decisions in `GENERIC_DEBT_D2_RESOLUTIONS_AND_D3_SCOPE.
 
 ---
 
-## L. Itemized financed purchases (BNPL / credit card), added 2026-12-18 — PROPOSED
+## L. Itemized financed purchases (BNPL / credit card), added 2026-12-18 — OWNER-APPROVED
 
 **Owner requirement (2026-12-18):** one order (for example Amazon) with several products, paid through BNPL (for example valU) or a credit card, must record **each product as its own line** with its own category, for analytics.
 
@@ -418,4 +418,4 @@ The D2-R01…R10 working decisions in `GENERIC_DEBT_D2_RESOLUTIONS_AND_D3_SCOPE.
 
 **Schema impact (migration thread, approved baseline change only):** a `PurchaseGroup` header plus a line link (group id, ordinal, transaction id), keyed with the operation identity per P0-12's `expense_operation_metadata` proposal.
 
-Owner decision: ______
+Owner decision: **Approved L1–L3** (Hossam, 2026-12-18). The ADR-080 addendum and schema change still need their own drafting and approval.
