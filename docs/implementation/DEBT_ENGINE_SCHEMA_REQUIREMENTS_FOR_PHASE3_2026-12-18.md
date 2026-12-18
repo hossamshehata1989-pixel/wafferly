@@ -2,13 +2,13 @@
 
 **Status:** Requirements input for the Hive→Drift Phase 3 schema work. This is **not** a schema design and **not** a schema change.
 **Date:** 2026-12-18
-**Revision:** rev 4 (2026-12-18): refund-contract links for card and BNPL, common underlying refund reference, confirmed-receipt rule, three separate atomicity boundaries, ADR-063 scope label (ChatGPT final review of dc6ea1a). Rev 3: Rev 3 adds `bnpl_refund`, BNPL split refunds, the refund-caused schedule-revision event and schedule versions (owner decision 2026-12-18, ChatGPT review of 9b8c2d2). Rev 2: Rev 1 said the catalog decision was pending and deferred two items. That is superseded: enum Option C was already decided by the owner (2026-12-17), and the migration thread confirmed it. The ADR-080 itemized addendum and the card refund policy are now written (Proposed), and this file includes what they need.
+**Revision:** rev 5 (2026-12-18): adds the schema gap decisions G1–G9 (`DEBT_SCHEMA_GAP_DECISIONS_2026-12-18.md`, Proposed) in new §6, and updates source statuses (all refund/financed-purchase docs, Safe to Spend rev 3 and the loan schedule input contract are now owner-accepted). Rev 4 (2026-12-18): refund-contract links for card and BNPL, common underlying refund reference, confirmed-receipt rule, three separate atomicity boundaries, ADR-063 scope label (ChatGPT final review of dc6ea1a). Rev 3: Rev 3 adds `bnpl_refund`, BNPL split refunds, the refund-caused schedule-revision event and schedule versions (owner decision 2026-12-18, ChatGPT review of 9b8c2d2). Rev 2: Rev 1 said the catalog decision was pending and deferred two items. That is superseded: enum Option C was already decided by the owner (2026-12-17), and the migration thread confirmed it. The ADR-080 itemized addendum and the card refund policy are now written (Proposed), and this file includes what they need.
 
 **Why this exists:** The owner asked (2026-12-18) that debt design work must not conflict with the migration or cause rework. This file lists what the debt engine will need, so the Phase 3 baseline can include it once instead of being reworked later.
 
 **Enum policy (Option C):** `transaction_type` stays a small fixed set of money-movement shapes. Debt kinds are **operation namespaces** plus product tables and specialist validation/planner branches, never new generic transaction types. Each new namespace is added only by an approved baseline change, with D-13 allow-list parity.
 
-Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `ADR-080-ADDENDUM-01-ITEMIZED-FINANCED-PURCHASE-2026-12-18.md` (Proposed rev 4), `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (Proposed rev 4, Financed Purchase Refund Policy), `ADR-058-ADDENDUM-01-REFUND-CAUSED-PROVIDER-ENTERED-REVISION-2026-12-18.md` (Proposed), `FINANCING_MVP_SCOPE_AMENDMENT_02_REFUND_CAUSED_REVISION_2026-12-18.md` (Proposed), `SAVING_CIRCLE_V1_POLICY_2026-12-18.md` (Accepted), `FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md` (Accepted), `CREDIT_CARD_DEBT_COMMAND_INVENTORY_2026-12-18.md`.
+Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `ADR-080-ADDENDUM-01-ITEMIZED-FINANCED-PURCHASE-2026-12-18.md` (Accepted), `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (Accepted, Financed Purchase Refund Policy), `ADR-058-ADDENDUM-01-REFUND-CAUSED-PROVIDER-ENTERED-REVISION-2026-12-18.md` (Accepted), `FINANCING_MVP_SCOPE_AMENDMENT_02_REFUND_CAUSED_REVISION_2026-12-18.md` and `_03_` (Accepted), `LOAN_SCHEDULE_INPUT_CONTRACT_2026-12-18.md` (Accepted rev 4), `SAFE_TO_SPEND_V1_POLICY_2026-12-18.md` (Accepted rev 3), `DEBT_SCHEMA_GAP_DECISIONS_2026-12-18.md` (Proposed), `SAVING_CIRCLE_V1_POLICY_2026-12-18.md` (Accepted), `FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md` (Accepted), `CREDIT_CARD_DEBT_COMMAND_INVENTORY_2026-12-18.md`.
 
 ## 1. Account types and system accounts
 
@@ -16,8 +16,8 @@ Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `A
 |---|---|---|
 | Personal Debt position per agreement: liability (borrowed) and receivable asset (lent) | C5 | One account per agreement, created with the agreement |
 | `savingCircleLiability` (group liabilities) | Saving Circle §12 | Legacy `savingCircle`/`rosca` stay asset/receivable |
-| Saving Circle receivable per share | Saving Circle §12 | Could reuse an existing receivable type; to be decided |
-| Temporary Debt system account `system_key = 'temp_debt_account'`, one per Book, lazy | ADR-082, E4 | Already decided |
+| Saving Circle receivable per share | Saving Circle §12, G7 | Reuse existing `savingCircle` (asset, receivable); `rosca` not reused |
+| Temporary Debt system account `system_key = 'temp_debt_account'`, one per **(Book, currency)**, lazy | ADR-082, E4, G1 | Per-currency cardinality is Proposed (G1, needs ADR-082 addendum) |
 | Loan / BNPL liability per contract | D4 | Existing `loan` / `installment` types may suffice; verify |
 | **Purchase clearing** system ledger account, exactly one per (book_id, currency_code) | ADR-080 Add. 01 §2.3 | Ledger-only: not a user-facing Account, not selectable, not a balance source, excluded from net worth; does not replace the Expense Ledger Account |
 | Card liability able to hold a **credit balance** (refund larger than amount owed) | Refund policy §5 | Negative liability or explicit credit presentation; no second account or shadow balance |
@@ -53,7 +53,7 @@ Atomicity and idempotency, three separate boundaries (one durable identity each;
 
 ## 3. Itemized financed purchases: L2 replaced
 
-Rev 1 of this file reported that approved item L2 (down payment as liability repayment) is wrong for credit cards, and recommended a purchase-clearing account. That is now settled: ADR-080 Addendum 01 (Proposed rev 2) uses **purchase clearing for both card and BNPL** and replaces L2 entirely. L2 no longer stands for BNPL either. Option (b) pro-rata split was rejected.
+Rev 1 of this file reported that approved item L2 (down payment as liability repayment) is wrong for credit cards, and recommended a purchase-clearing account. That is now settled: ADR-080 Addendum 01 (Accepted) uses **purchase clearing for both card and BNPL** and replaces L2 entirely. L2 no longer stands for BNPL either. Option (b) pro-rata split was rejected.
 
 ## 4. Product (non-financial) tables
 
@@ -76,3 +76,16 @@ Names and keys are decided at the schema gate.
 ## 5. Provenance on every financial record
 
 Book id and Principal Initiator (B6, D5-P0-03/04) on transactions, corrections, invalidations and idempotency receipts.
+
+## 6. Gap decisions G1–G9 (Proposed, `DEBT_SCHEMA_GAP_DECISIONS_2026-12-18.md`)
+
+- **G1 Temporary Debt per (Book, currency):** unique (book_id, system_key, currency_code); settlement in the same currency; cross-currency = explicit exchange then settlement.
+- **G2 Temporary Debt planned repayment:** a Commitment of kind *Temporary Debt repayment*, DebtSourceRef to the account, priority locked Must; no other stored amount.
+- **G4 Card statement record:** one per (card account, cycle key), unique; cycle start, closing date, due date; calculated statement amount and minimum due at close; **append-only bank-entered entries** (statement amount, minimum due, who/when; latest effective); closed fields immutable; **no paid amount or remaining balance stored** (oldest-first matching is derived, ADR-073).
+- **G5 Multi-source / liability-funded settlement (ADR-086):** settlement identity, beneficiary liability, one or more funding legs (account, amount to beneficiary, amount charged to source, linked fee), deterministic leg identity, durable receipt, same Book and currency, beneficiary ≠ funding account, whole-operation correction. **Waiting for the ADR-086 originals.**
+- **G6 Personal Debt:** agreement and position account never deleted; settled derived; agreement label editable, account name system-generated; expected date = single-occurrence Commitment linked by DebtSourceRef with optional expected amount; C7 legacy conversion void (Pre-Launch Reset).
+- **G7 Saving Circle:** receivable = existing `savingCircle` type; liability = new `savingCircleLiability`.
+- **G8 DebtSourceRef:** structured columns (module code from governed list, source id, optional version) plus book_id; no serialized strings (recommendation; the schema gate decides).
+- **G9 Historical financing settlements (ADR-084):** separate history records with external-historical provenance, no ledger effect, distinct from in-app allocations; due/overdue derived from an as-of date. **Waiting for ADR-085 and the onboarding gate status originals** (ADR-055 allocation conflict to reconcile).
+- **Commitments** (from Safe to Spend rev 3, Accepted): `priority` must/need/want, default need, debt-linked kinds locked must; single-occurrence schedule rule supported; Allocations carry a source reference to the due they cover.
+- **Loans** (loan schedule input contract rev 4, Accepted): frequency enum, persisted installmentCount, explicit first due date, optional Disbursement Date, interest calculation method, ComponentSource per row; periodsPerYear derived, never stored as input.
