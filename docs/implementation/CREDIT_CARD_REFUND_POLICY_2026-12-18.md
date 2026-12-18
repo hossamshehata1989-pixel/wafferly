@@ -1,6 +1,6 @@
 # Financed Purchase Refund Policy — V1 (Credit Card and BNPL)
 
-**Status:** Proposed (rev 5)
+**Status:** Accepted by the owner on 2026-12-18 12:35 Cairo, after ChatGPT's final review. Accepting this document does not authorize code or schema changes; the migration and implementation gates still apply. Previous status: Proposed (rev 5)
 **Date:** 2026-12-18
 **Revision history:**
 - rev 1 (b467bf6): card refunds.
@@ -9,7 +9,7 @@
 - rev 5: ChatGPT final review of dc6ea1a: common underlying refund reference; ADR-063 / ADR-061 paths marked as V1 only with FIN-MVP Amendment 03 (owner decision pending).
 - rev 4: ChatGPT review of rev 3 applied (12 required changes): product-neutral definition and links, BNPL split posting, lifecycle conditional on liability extinguishment, ADR-063 separation for BNPL, revision rules moved to ADR-058 Addendum 01 and FIN-MVP Amendment 02.
 **File name:** kept from rev 1 for traceability. The scope is now card and BNPL.
-**Related:** ADR-035, ADR-050, ADR-052, ADR-053 + Add. 01, ADR-058 + **Addendum 01**, ADR-061, ADR-063, ADR-069, ADR-070, ADR-080 + Addendum 01, FIN-MVP V1.4 + **Amendment 02** + Amendment 03 (Proposed), Decision Package B9, `CREDIT_CARD_DEBT_COMMAND_INVENTORY_2026-12-18.md` (gap 4)
+**Related:** ADR-035, ADR-050, ADR-052, ADR-053 + Add. 01, ADR-058 + **Addendum 01**, ADR-061, ADR-063, ADR-069, ADR-070, ADR-080 + Addendum 01, FIN-MVP V1.4 + **Amendment 02** + Amendment 03 (Accepted), Decision Package B9, `CREDIT_CARD_DEBT_COMMAND_INVENTORY_2026-12-18.md` (gap 4)
 **Migration alignment (enum Option C):** two operation namespaces, each added by an approved baseline change with D-13 allow-list parity and its own posting-validation branch:
 - `card_refund`: Generic Debt Core → `CreditCardDebtAdapter` (`CardRefund`).
 - `bnpl_refund`: Generic Debt Core → `BnplDebtAdapter` (`BnplRefund`).

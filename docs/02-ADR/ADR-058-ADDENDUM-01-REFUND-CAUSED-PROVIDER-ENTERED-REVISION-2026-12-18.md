@@ -1,6 +1,6 @@
 # ADR-058 Addendum 01 — Refund-Caused, Provider-Entered Schedule Revision
 
-**Status:** Proposed (rev 2: settled-row wording and test 9 per ChatGPT final review of dc6ea1a)
+**Status:** Accepted by the owner on 2026-12-18 12:35 Cairo, after ChatGPT's final review. Accepting this document does not authorize code or schema changes; the migration and implementation gates still apply. Previous status: Proposed (rev 2: settled-row wording and test 9 per ChatGPT final review of dc6ea1a)
 **Date:** 2026-12-18
 **Amends:** ADR-058 (Financing Contract Rescheduling / Restructuring Policy)
 **Owner decision (Hossam, 2026-12-18):** excluding provider plan changes after a refund would block users. When a bank or BNPL provider changes the installments because of a merchant refund, the user enters the provider's new installments manually.
