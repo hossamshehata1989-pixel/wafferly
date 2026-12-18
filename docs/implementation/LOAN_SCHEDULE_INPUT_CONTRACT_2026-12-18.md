@@ -1,8 +1,9 @@
 # Loan Schedule Input Contract — V1
 
-**Status:** Proposed (rev 2). Each rule is labelled **[Existing]** (already accepted elsewhere, cited) or **[New]** (needs owner approval in this document).
+**Status:** Proposed (rev 3). Each rule is labelled **[Existing]** (already accepted elsewhere, cited) or **[New]** (needs owner approval in this document).
 **Date:** 2026-12-18
 **Revision history:** rev 1 at 9575b63. Rev 2 applies ChatGPT's library status report (2026-12-18): rules labelled existing vs new; weekly reconciled with ADR-053 Addendum 01; term defined as an input convenience; EOM extended explicitly to multi-month frequencies; day-count exclusion stated; n ≤ 600 cap removed.
+Rev 3 applies ChatGPT's review of rev 2: Disbursement Date naming and meaning; calculated due dates editable without losing the calculated split; DUE/OVERDUE tied to the confirmed contractual date; rounding boundaries; technical bound on n; §13 lists every [New] rule in one approval scope.
 **Closes (once accepted):** Decision Package gap I.6.
 **Related:** ADR-046 (monthly due-date rollover), ADR-052 (financing contract model; canonical version in the ChatGPT library), ADR-053 + Addendum 01, ADR-054 + Addendum 01, FIN-MVP V1.4 + Amendment 01, `FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md`, Decision Package A2–A4
 **Code checked:** `origin/feature/drift-cutover` `lib/financing/domain/` (rate model, amortization, schedule generator); Hive models `lib/models/financing/` (contract, schedule, installment).
@@ -29,7 +30,7 @@
 | Payment frequency | enum, §3; no free string | Enum [New]; principle [Existing] ADR-053 Add. 01 |
 | Number of installments or term | §4 | [New] conversion; `installmentCount` [Existing] ADR-052 |
 | First due date | Required, explicit, §5 | [Existing] ADR-052, ADR-053 |
-| Loan start (disbursement) date | §5 | [New] |
+| Disbursement Date | §5 | [New] |
 | Rounding | §6 | Principle [Existing]; default [New] |
 | Charges | Fee contract, unchanged | [Existing] |
 
@@ -55,23 +56,28 @@
 - User enters n: term shown for confirmation = n periods.
 - User enters years and/or months (monthly, quarterly, semi-annual, annual only): termMonths = years × 12 + months; n = termMonths / months per period. **n must be whole**; otherwise rejected: "this term doesn't split into equal installments; enter the number of installments". No rounding of n.
 - Weekly: the user enters n directly (no year/month conversion, because 52 weeks ≠ 12 months exactly).
-- n ≥ 1. No fixed upper cap in V1 (rev 1's 600 had no approved basis); implementation may add a technical sanity bound with a documented reason.
+- n ≥ 1. No product/contract cap (rev 1's 600 had no approved basis). Implementation **must** add a technical safety bound on n (to protect generation and storage), with its reason documented in code; it is not a contractual rule.
 
 ## 5. Dates
 
 1. First due date is always explicit. [Existing]
-2. **Loan start date** [New]: an optional input. When given, the screen pre-fills first due date = start date + one period, the user confirms or changes it, and first due date must be after start date. When not given (for example onboarding an old loan), only the first due date is used. It maps to the Hive `effectiveDate` only after an explicit migration decision; they are not assumed to be the same.
+2. **Disbursement Date** [New] (UI: "تاريخ صرف القرض"): optional. Its only roles are to pre-fill first due date = disbursement date + one period (the user confirms or changes it) and to check that the first due date is after it. It does **not** by itself set the date of financial recognition, and it is **not** assumed equal to the Hive `effectiveDate` (contract effective date); any mapping needs an explicit migration decision. An old loan with an unknown disbursement date needs only the contractual first due date.
 3. **Monthly stepping** follows ADR-046 [Existing]: keep the original day-of-month anchor; an end-of-month anchor stays end-of-month; otherwise clamp to the month's last day.
 4. **Quarterly, semi-annual, annual** [New extension]: step by 3, 6 or 12 months from the **original first due date** (not from the previous clamped date), applying the same ADR-046 anchor rule. Example: first due 31 Jan quarterly → 30 Apr, 31 Jul, 31 Oct. First due 29 Feb 2028 annual → 28 Feb 2029, 28 Feb 2030, 29 Feb 2032.
 5. Weekly: +7 days from the first due date.
 6. Dates are calendar dates in the Book time zone, no time of day (closes F3).
-7. **Weekends and holidays: no shifting in V1** [New]. The bank's statement is the source of truth; the user can edit a date on the manual tab.
+7. **Weekends and holidays: no automatic shifting in V1** [New]. Wafferly never invents a replacement date.
+   - The user can **edit the due date of any calculated row** (for example the bank moved it because of a holiday). Editing a date keeps the row's principal/interest split and its `ComponentSource` (`wafferlyCalculated`); the schedule is **not** converted to `totalOnly`. The edited date is marked as user/provider-entered.
+   - Before the schedule is saved, a date edit only changes that row. Interest is not recalculated for the changed day count (regular periods, §3).
+   - DUE / OVERDUE status follows the confirmed contractual due date (as calculated, or as edited by the user) and the remaining unpaid amount, never a date the app guessed (FIN-MVP V1.4 separates due date from payment status). A calculated date falling on a holiday does not by itself make an installment overdue in reminders or Safe to Spend until that confirmed date has passed.
 8. **Irregular first period / grace** [Existing exclusion: FIN-MVP V1.4, ADR-053 Add. 01]: Wafferly calculates regular periods only. If the start-to-first-due gap is not one period, the result screen says **"estimate based on regular periods"**. The bank check (§7) applies.
 
 ## 6. Rounding
 
 - [Existing] exact decimal arithmetic, explicit rounding scale and mode, last row reconciles (ADR-053, FIN-MVP V1.4).
-- [New] V1 default: scale = the currency's minor units (2 for EGP), mode = `halfUp`, fixed per currency and not user-editable. The code also supports `down` and `up`; they stay unused in V1 product flows.
+- [New] V1 default: scale = **the currency's own minor units** (EGP 2; not assumed 2 for every currency), mode = `halfUp`, fixed per currency, not user-editable. The code also supports `down` and `up`; they stay unused in V1 product flows.
+- Intermediate arithmetic stays exact decimal / rational, never `double`. Rounding happens only at the defined money boundaries (each row's interest and payment), not at every intermediate step.
+- The last installment absorbs rounding differences: Σ principal = loan principal exactly, closing balance = 0.
 
 ## 7. Bank check and component source [Existing]
 
@@ -114,3 +120,21 @@ Frequency missing or outside §3; `periodsPerYear` supplied and different from t
 11. 0% → equal principal, last row reconciles.
 12. First due date on/before start date → rejected; no start date → accepted.
 13. Daily or one-time on the loan screen → not offered.
+14. Semi-annual from 31 Jan → 31 Jul, 31 Jan, 31 Jul (anchor kept).
+15. Editing a calculated row's date (holiday) keeps its split and `wafferlyCalculated`; schedule not converted to total-only; status follows the edited date.
+16. Rounding in a non-2-decimal currency uses that currency's minor units; Σ principal = principal; closing balance 0.
+
+## 13. Approval scope
+
+Accepting this document approves **all** of these [New] rules together:
+1. Term → installment count conversion; whole-number rule; weekly entered as n; `installmentCount` is the only persisted field (§4).
+2. Optional Disbursement Date with the limited role in §5.2.
+3. EOM / original-anchor stepping for monthly, quarterly, semi-annual and annual (§5.3–5.4).
+4. No automatic weekend/holiday shifting; calculated dates editable without losing the split; status by confirmed date (§5.7).
+5. Rounding default: currency minor units, `halfUp`, exact intermediates, last-row reconciliation (§6).
+6. Frequency mappings semiAnnual = 2 and annual = 1; the frequency enum (§3).
+7. Daily and one-time not offered for loans (§3).
+8. Editable rows on the manual tab (§9).
+9. Technical safety bound on n in implementation (§4).
+
+Acceptance is a design decision only. It does not authorize Hive or Drift changes or code before the migration gates (A, B, C) are met (FIN-MVP V1.4).
