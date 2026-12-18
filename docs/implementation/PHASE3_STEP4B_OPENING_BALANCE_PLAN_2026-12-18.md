@@ -1,8 +1,9 @@
-# Phase 3, Step 4b — Opening Balance at Account Creation on the Drift Path (PLAN ONLY)
+# Phase 3, Step 4b — Opening Balance at Account Creation on the Drift Path
 
 **Date:** 18 Dec 2026
 **Worktree / branch:** `D:\wafferly-phase3-20261217`, `phase3/uow-gates-20261217`, HEAD `e9f1c15` (verified; tree clean)
-**Status:** PLAN ONLY — NOT EXECUTED. Owner decisions recorded in section 11 (2026-12-18). No code, schema, SQL, trigger, seed, `.drift`, `.g.dart`, `build.yaml`, `pubspec` or codegen change.
+**Status:** IMPLEMENTED 2026-12-18 (execution record in §13). Owner decisions recorded in section 11 (2026-12-18). Implemented with no schema, SQL, trigger, seed, `.drift`, `.g.dart`, `build.yaml`, `pubspec` or codegen change. This does not close migration Gate A, B or C, D5, Schema V1 approval or the Hive-to-Drift cutover (meeting the §11.1 item 2 "Gate B requirement" test is not closure of migration Gate B). Hive remains the current app store.
+**Revision R1–R7 (2026-12-18):** **Accepted by Owner 2026-12-18** (§12). The source facts above are unchanged: `e9f1c15` is the commit this plan was based on; `3f09f62` is the commit that added this plan.
 **Builds on:** `PHASE3_STEP4_DRIFT_UOW_PLAN_2026-12-17.md` (§2.3, §2.4, §8.2, §8.5 and the §11 Owner decisions) and Step 4a (`e9f1c15`).
 
 **Owner decision D4 (binding):** an Opening Balance is recorded ONLY at Account creation. Account + positive Tracking Start + Receipt + Opening Balance rows are written in ONE transaction. Any later change is a balance reconciliation (with a reason), never a later Opening Balance.
@@ -291,3 +292,129 @@ These answers to Q1–Q10 are binding for Step 4b execution.
 - **(h)** System Ledger Account provisioning per Book/currency (Book bootstrap).
 - **(i)** Hive `moneyBorrowed` → Drift catalog mapping.
 - **(j)** Principal authorization for the Book.
+- **(k)** Treatment of imported transactions relative to an Account's Tracking Start (rows dated before vs at/after it, date-only rows, import shortfall). This item did not exist before this revision; it is added here and is **closed by OD-06** (§11.3).
+- **(l) Typed Guard conflict — pre-cutover requirement.** The service currently detects `IdempotencyConflictException` from the message string/prefix that the Engine returns in `OperationFailed`. This is not a stable typed contract. A typed conflict result must replace string-prefix classification before cutover. Added 2026-12-18 after implementation.
+- **(m) Race-replay trace identity.** When the coordinator's race check replays a committed result, the returned result is correct, but the in-memory trace still lists the Planner's unused transaction ID instead of the stored transaction ID. This is an open trace-consistency issue. Step 4b is not expanded to modify the Engine. Added 2026-12-18 after implementation.
+
+### 11.3 Owner decision OD-06 (2026-12-18): imports and the Tracking Start boundary
+
+1. **Before the Tracking Start:** imported rows dated before the Account's Tracking Start are **history-only**. They create no Transaction, Journal or Ledger entry, have no balance effect, and never create a Temporary Debt automatically.
+2. **At or after the Tracking Start:** imported rows go through Review → Confirm → `FinancialOperationEngine`.
+3. **Import shortfall:** a shortfall never auto-creates a Temporary Debt. The user resolves it, or explicitly confirms a borrowing.
+4. **Boundary:** the comparison uses UTC instants.
+5. **Date-only rows:** a date-only row on the Tracking Start's local day goes to the user. The system never invents a time (for example, midnight).
+6. **Engine input:** any row sent to the Engine must carry a valid instant.
+7. **History-only store:** a requirement for the next baseline.
+8. **Scope:** Step 4b implements no import behaviour.
+
+### 11.4 Note for the next schema baseline: Owner-approved G1 (Temporary Debt per Book and currency)
+
+**Scope:** a requirement for the next schema baseline only. Step 4b does not change the schema, SQL, Drift declarations, generated files or code for G1.
+
+- **Reference:** commit `bd0b6709dd1a1a1c703f433982ae89098bb9675e`.
+- Temporary Debt uses `system_key = 'temp_debt_account'`, with **one system Account per `(book_id, currency_code)`**.
+- Settlement must use the same currency. Cross-currency settlement requires an explicit Exchange operation first.
+- The current `uq_accounts_system_key_per_book(book_id, system_key)` uniqueness rule must be reconciled with G1 in the next schema baseline.
+- **Do not weaken uniqueness for every System Account.** Keep the existing cardinality rules for the other system keys. Design the Temporary Debt per-currency uniqueness and its exact-key lookup specifically.
+
+---
+
+## 12. Revision R1–R7 (2026-12-18) — Accepted by Owner 2026-12-18
+
+**Approval:** the Owner explicitly accepted R1–R7 on 2026-12-18. That acceptance is the controlling approval. The R7 advisory below is kept as historical input only and is not an approval authority. Owner decision Q1 (Option B, subject to Gate 8.0) remains binding and unchanged.
+
+**R7 — ChatGPT advisory review:** Option B is technically acceptable subject to Gate 8.0 passing. This is advisory input, not an Owner approval. Existing Owner decision Q1 remains binding.
+
+R1–R6 refine §2, §3, §5, §6 and §7. Where they are stricter than the earlier text, they govern.
+
+### R1 — Pre-INSERT state table (evaluated before any write)
+
+`openAccount` reads the stored state for `(book, accountId)` and the D-2 key inside the outer transaction, and classifies it before writing anything:
+
+| State | Condition | Outcome |
+|---|---|---|
+| **Create** | No Account; no conflicting Ledger Account ID; no prior Receipt or Result for the D-2 key | Write the bundle (§4) |
+| **Replay** | Account + Tracking Start + ledger identity (R2) complete, **and** Receipt + Result complete, **and** all match the request | Return the stored result; zero new rows |
+| **Conflict** | The stored chain is complete, but the new request differs from the stored data | Typed conflict; zero new rows |
+| **Integrity failure** | Any of Account / Tracking Start / Receipt / Result is present but incomplete, or the relationships between them do not match | Typed integrity failure; zero new rows |
+
+- An Account with a missing part of the chain is **not** a replay and is **never** auto-completed.
+- A Receipt without a complete Result is never treated as "nothing happened".
+- For `zeroConfirmed` / `notEntered`, a complete chain is Account + Tracking Start + ledger identity, with no Receipt or Result for the D-2 key.
+
+### R2 — Ledger identity in replay validation
+
+The account-opening replay validation compares:
+- `ledger_account_id`, `chart_account_id`, `linked_account_id`, `linked_account_nature`, currency;
+- `account_origin`;
+- the five Account attributes (name, type, group, nature, currency; Q7).
+
+This is a **separate account-opening replay validation**. The shared Engine financial request fingerprint is **not** changed.
+
+### R3 — Sealed `openAccount` result
+
+`openAccount` returns a sealed result: an **Account snapshot** plus an **optional** Opening Balance operation result.
+- `zeroConfirmed` / `notEntered` have **no** D-13 operation (ADR-021). Their result carries no operation result.
+- An `OperationSucceeded` is never fabricated for them.
+
+### R4 — Semantic plan validation (content, not line count)
+
+| Plan | Required content |
+|---|---|
+| **Opening Balance** | Exactly the Account's Ledger Account and Opening Balance Equity; the same amount and currency on both lines; debit/credit direction correct for the Account nature (§3.1); consistent with `OpeningBalanceIntent` (account, amount, currency, nature) |
+| **Expense** | The two correct accounts (Expense; source Account), directions (debit Expense, credit source), amount and currency |
+
+This replaces the "exactly two lines" check of §11.1 item 1 with a content check.
+
+### R5 — Opening Balance Equity resolver
+
+- Exact lookup of `chart_account_id = 'opening_balance_equity'` in the same Book and currency.
+- It verifies the system-account identity: the Chart Account is a system equity account with normal side credit, and the Ledger Account is not linked to a user Account.
+- No fuzzy lookup and no auto-creation. Provisioning is open item (h).
+
+### R6 — Typed failures, all before any write
+
+| Input | Outcome |
+|---|---|
+| Zero balance | Must be `zeroConfirmed`: no D-13 operation, no financial row |
+| `positive(0)` | Rejected; a zero balance may come only from an explicit `zeroConfirmed` |
+| Negative amount | Rejected (Q6) |
+| Non-UTC instant | Rejected; no silent conversion |
+| Missing Opening Balance Equity Ledger Account | Rejected |
+| Account / Ledger Account ID collision | A distinct typed failure, separate from Replay and from incomplete data (integrity failure) |
+| `moneyBorrowed` | Rejected; no invented mapping (Q9, open item (i)) |
+
+---
+
+## 13. Execution record (2026-12-18)
+
+**Status:** Step 4b IMPLEMENTED on `phase3/uow-gates-20261217`, starting from `3f09f62`. Option B was implemented under Q1, only after Gate 8.0 passed. Revision R1–R7 was accepted by the Owner on 2026-12-18.
+
+### 13.1 Gate 8.0: PASSED, 3/3 runs
+
+Gate 8.0 ran on the real path: production holder settings, the factory-built Engine with its real `IdempotencyGuard`, the real `DriftIdempotencyStore` and the real coordinator, on one database. No mocked Guard or Store.
+
+1. **Uncommitted rows are visible:** inside the outer transaction, the Guard and Store see uncommitted rows. The real Guard replays from them with zero new rows. An uncommitted Receipt with no Result raises `receipt_without_result`.
+2. **Outer failure rolls back the nested Engine work:** zero rows remain, and the same key afterwards runs fresh.
+3. **Engine failure rolls back the outer unit:** the `OperationFailed` is turned into a throw, and the whole unit rolls back, including the Account rows.
+4. **Commit-time failure rolls back the whole unit:** a deferred-FK failure at the outer COMMIT rolls back the whole unit, and the connection stays usable.
+
+### 13.2 Validation evidence
+
+| Check | Baseline (`3f09f62`, clean tree) | After Step 4b |
+|---|---|---|
+| `flutter test` (full suite) | 652 total: 651 passed, 1 failed (the 4a "8.5 forced mid-operation failure" timeout under load; that file passed 19/19 in isolation), 0 skipped | **691 passed, 0 failed, 0 skipped** (652 + 4 Gate 8.0 + 35 Step 4b) |
+| `flutter analyze` (full, sorted diagnostic list) | 776 entries: 262 errors, 81 warnings, 433 infos | **Identical to the baseline**: 776 entries (262 errors, 81 warnings, 433 infos) |
+
+- **The analyzer is not clean.** The pre-existing diagnostics are unchanged. The new and changed Step 4b files add no diagnostics.
+- **Transient failure:** the first post-change full run had one failure. In `wafferly_database_holder_test.dart`, the H5 teardown hit a Windows file lock (`PathAccessException`, errno 32) while deleting its temp directory. That file passed in isolation (6/6), and the full-suite rerun passed 691/691.
+
+### 13.3 Not changed
+
+- Schema, SQL, triggers and seeds; `.drift`, `.g.dart`, `build.yaml`, `pubspec` and codegen.
+- The Engine, Guard, fingerprint and Planner; the Hive path, bootstrap, `main.dart` and the UI.
+
+### 13.4 Not completed by Step 4b
+
+- Migration Gate A, B and C closure; D5; Schema V1 approval; the Hive-to-Drift cutover. Hive remains the current app store.
+- Open items (a)–(j), (l) and (m) remain open before cutover; (k) is closed by OD-06. The G1 note (§11.4) is for the next schema baseline.

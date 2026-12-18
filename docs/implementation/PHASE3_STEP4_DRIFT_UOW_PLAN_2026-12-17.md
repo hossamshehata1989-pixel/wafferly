@@ -1,7 +1,7 @@
 # Phase 3, Step 4 — Drift-backed FinancialUnitOfWork
 
 **Date:** 17 Dec 2026  
-**Status:** Step 4a (Expense on the Drift path) EXECUTED; Step 4b (Opening Balance) pending. Open items before cutover in section 11.  
+**Status:** Step 4a (Expense on the Drift path) EXECUTED; Step 4b (Opening Balance at Account creation) IMPLEMENTED 2026-12-18 (see `PHASE3_STEP4B_OPENING_BALANCE_PLAN_2026-12-18.md` §13). Drift cutover not done. Open items before cutover in section 11.  
 **Intended repository path:** `docs/implementation/PHASE3_STEP4_DRIFT_UOW_PLAN_2026-12-17.md`  
 **Intended worktree:** `D:\wafferly-phase3-20261217`  
 **Expected branch / HEAD:** `phase3/uow-gates-20261217` / `34d3c1f`  
