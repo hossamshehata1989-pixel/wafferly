@@ -1,6 +1,6 @@
 # Wafferly — Simple Saving Circle (Money Circle / جمعية) V1 Policy
 
-**Status:** PROPOSED, revision 2. The owner answered all questions on 2026-12-18 (section 11). The document still needs a final review.
+**Status:** Accepted by the owner on 2026-12-18 (revision 2). Accepting this policy does not authorize code or schema changes; the Phase 3 schema gate and the financial foundation gates (Decision Package B6/B7) still apply.
 **Date:** 2026-12-18
 **Scope:** V1 launch blocker (owner decision, 2026-12-17). There is no shared ledger and no in-app collaboration. Multiple shares and turn swaps **are in V1** (owner decision, 2026-12-18).
 **Related:** ADR-032 §9, `Wafferly_Project_Rules.md` (Saving Circle rules, APPROVED), ADR-082, ADR-083, `docs/domains/commitments.md`, `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (B1–B9, C4, build order phase 5).
