@@ -143,6 +143,10 @@ Owner idea (2026-12-18): besides the hard figures, tell the user "based on your 
 4. **Expected regular spending** = estimated daily rate × days left (incl. today), rounded **up**.
 5. **Estimated margin** = AfterNeed − expected regular spending, rounded down. Negative → "Your usual spending is about X more than what is left after Must + Need."
 
+**Only day-to-day spending** [New, owner 2026-12-18]: the estimate describes ordinary living spending only. Obligations (loans, BNPL, card payments, saving circle, rent and other Commitments) are never estimated from history; they always come from the **current** list of dues in §4, so a loan that ended disappears and a new commitment appears immediately. Consequences:
+- The regular / exceptional choice is asked only on ordinary expenses, not on debt/financing payments or Commitment payments (those are excluded from the estimate anyway).
+- If the user records a payment that looks like an open Commitment occurrence (same Commitment category, amount and date window) without linking it, the app asks "is this your [rent] payment?" so it is linked and excluded from the estimate. Unlinked, it would be counted twice (as history and as a due).
+
 **Display:** "Wafferly estimate: based on your past cycles you usually spend about 4,000 on regular things until your next income. About 5,000 would be left." Always labelled as an estimate based on past behaviour, not a limit or a guarantee. On tap ("how was this calculated?"): the cycles used, regular total per cycle, daily rate, days left, the exceptional expenses excluded, the commitment-linked expenses excluded.
 
 **Rules:** never posts, reserves, blocks or warns at entry time; updates as real spending is recorded; hidden when §2 cycle is expired or the result is incomplete.
@@ -221,3 +225,6 @@ Forecasting beyond the current cycle; counting expected income; per-account timi
 37. Exceptional expense (car repair 8,000) in a past cycle → excluded from the estimate.
 38. Rent paid through its Commitment → excluded from the estimate (already a due).
 39. Wafferly estimate never changes AfterMust / AfterNeed / AfterWant.
+40. Loan finished last month (its installments were in past cycles) → not in the estimate (never counted there) and no longer a due; nothing carried over.
+41. New Commitment added this cycle → deducted immediately in its tier; estimate unchanged.
+42. Rent recorded without a Commitment link → app asks to link it; once linked it is excluded from the estimate.
