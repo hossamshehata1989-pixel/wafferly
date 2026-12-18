@@ -8,7 +8,7 @@
 
 **Enum policy (Option C):** `transaction_type` stays a small fixed set of money-movement shapes. Debt kinds are **operation namespaces** plus product tables and specialist validation/planner branches, never new generic transaction types. Each new namespace is added only by an approved baseline change, with D-13 allow-list parity.
 
-Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `ADR-080-ADDENDUM-01-ITEMIZED-FINANCED-PURCHASE-2026-12-18.md` (Accepted), `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (Accepted, Financed Purchase Refund Policy), `ADR-058-ADDENDUM-01-REFUND-CAUSED-PROVIDER-ENTERED-REVISION-2026-12-18.md` (Accepted), `FINANCING_MVP_SCOPE_AMENDMENT_02_REFUND_CAUSED_REVISION_2026-12-18.md` and `_03_` (Accepted), `LOAN_SCHEDULE_INPUT_CONTRACT_2026-12-18.md` (Accepted rev 4), `SAFE_TO_SPEND_V1_POLICY_2026-12-18.md` (Accepted rev 3), `DEBT_SCHEMA_GAP_DECISIONS_2026-12-18.md` (Proposed), `SAVING_CIRCLE_V1_POLICY_2026-12-18.md` (Accepted), `FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md` (Accepted), `CREDIT_CARD_DEBT_COMMAND_INVENTORY_2026-12-18.md`.
+Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `ADR-080-ADDENDUM-01-ITEMIZED-FINANCED-PURCHASE-2026-12-18.md` (Accepted), `CREDIT_CARD_REFUND_POLICY_2026-12-18.md` (Accepted, Financed Purchase Refund Policy), `ADR-058-ADDENDUM-01-REFUND-CAUSED-PROVIDER-ENTERED-REVISION-2026-12-18.md` (Accepted), `FINANCING_MVP_SCOPE_AMENDMENT_02_REFUND_CAUSED_REVISION_2026-12-18.md` and `_03_` (Accepted), `LOAN_SCHEDULE_INPUT_CONTRACT_2026-12-18.md` (Accepted rev 4), `SAFE_TO_SPEND_V1_POLICY_2026-12-18.md` (Accepted rev 3), `DEBT_SCHEMA_GAP_DECISIONS_2026-12-18.md` (Accepted), `SAVING_CIRCLE_V1_POLICY_2026-12-18.md` (Accepted), `FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md` (Accepted), `CREDIT_CARD_DEBT_COMMAND_INVENTORY_2026-12-18.md`.
 
 ## 1. Account types and system accounts
 
@@ -17,7 +17,7 @@ Sources: `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (owner-approved), `A
 | Personal Debt position per agreement: liability (borrowed) and receivable asset (lent) | C5 | One account per agreement, created with the agreement |
 | `savingCircleLiability` (group liabilities) | Saving Circle §12 | Legacy `savingCircle`/`rosca` stay asset/receivable |
 | Saving Circle receivable per share | Saving Circle §12, G7 | Reuse existing `savingCircle` (asset, receivable); `rosca` not reused |
-| Temporary Debt system account `system_key = 'temp_debt_account'`, one per **(Book, currency)**, lazy | ADR-082, E4, G1 | Per-currency cardinality is Proposed (G1, needs ADR-082 addendum) |
+| Temporary Debt system account `system_key = 'temp_debt_account'`, one per **(Book, currency)**, lazy, exact-key lookup | ADR-082, E4, G1 | Per-currency cardinality accepted by owner (G1); shown to the user as one Temporary Debt with per-currency amounts |
 | Loan / BNPL liability per contract | D4 | Existing `loan` / `installment` types may suffice; verify |
 | **Purchase clearing** system ledger account, exactly one per (book_id, currency_code) | ADR-080 Add. 01 §2.3 | Ledger-only: not a user-facing Account, not selectable, not a balance source, excluded from net worth; does not replace the Expense Ledger Account |
 | Card liability able to hold a **credit balance** (refund larger than amount owed) | Refund policy §5 | Negative liability or explicit credit presentation; no second account or shadow balance |
@@ -77,7 +77,7 @@ Names and keys are decided at the schema gate.
 
 Book id and Principal Initiator (B6, D5-P0-03/04) on transactions, corrections, invalidations and idempotency receipts.
 
-## 6. Gap decisions G1–G9 (Proposed, `DEBT_SCHEMA_GAP_DECISIONS_2026-12-18.md`)
+## 6. Gap decisions G1–G14 (ACCEPTED by owner 2026-12-18 17:07 Cairo, `DEBT_SCHEMA_GAP_DECISIONS_2026-12-18.md`)
 
 - **G1 Temporary Debt per (Book, currency):** unique (book_id, system_key, currency_code); settlement in the same currency; cross-currency = explicit exchange then settlement.
 - **G2 Temporary Debt planned repayment:** a Commitment of kind *Temporary Debt repayment*, DebtSourceRef to the account, priority locked Must; no other stored amount.

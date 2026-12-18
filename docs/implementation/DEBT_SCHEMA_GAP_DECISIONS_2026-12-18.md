@@ -1,6 +1,6 @@
 # Debt Engine — Schema Gap Decisions before the Phase 3 Baseline
 
-**Status:** Proposed (rev 2: originals uploaded 2026-12-18 and checked; G5 and G9 closed against sources; G11–G13 added). Earlier: rev 1.1 migration-thread notes on OD-06, exact-key lookup, G8 columns., awaiting owner approval. Items marked **[Waiting for source]** stay open until the original files are uploaded and checked.
+**Status:** ACCEPTED (rev 2 + G14) — owner approval by Hossam ("موافق"), 2026-12-18 17:07 Cairo, covering G1–G14, including the ADR-082 per-currency Temporary Debt amendment (G1), the ADR-086 D-08 amendment (G12) and the wider payment-refund scope (G11). Design only: no schema, Hive, Drift or code change is authorised; physical names and keys are decided at the schema gate.
 **Date:** 2026-12-18
 **Why:** The owner asked (2026-12-18) that every debt decision that affects the schema is closed before the Phase 3 baseline, so the schema is not reworked later. ChatGPT's library review (2026-12-18) and the advisor's check of `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md` rev 4 found the gaps below.
 **Rule applied:** Wafferly is the financial truth: the ledger must always match reality, and every real money movement must be recordable (standing owner rule, 2026-12-18). Where one option would leave real money unrecordable, it is closed here, not offered.
