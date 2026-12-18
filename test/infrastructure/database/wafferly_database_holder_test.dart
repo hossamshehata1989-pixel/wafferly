@@ -21,14 +21,26 @@ void main() {
     logLines = <String>[];
   });
 
+  // After a failed open the holder closes the database without awaiting, by
+  // design, so Windows may keep the file locked for a moment.
+  Future<void> deleteDirectory() async {
+    const maxAttempts = 20;
+    for (var attempt = 1; await directory.exists(); attempt++) {
+      try {
+        await directory.delete(recursive: true);
+      } on FileSystemException {
+        if (attempt >= maxAttempts) rethrow;
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
+  }
+
   tearDown(() async {
     for (final database in opened) {
       await database.close();
     }
     opened.clear();
-    if (await directory.exists()) {
-      await directory.delete(recursive: true);
-    }
+    await deleteDirectory();
   });
 
   WafferlyDatabaseHolder holderFor({
