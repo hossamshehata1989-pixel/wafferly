@@ -1,8 +1,10 @@
 # Wafferly — Investments V1 Owner Decision Package (Gold + Certificates/Deposits)
 
-**Date:** 2026-12-18 · **Rev:** 1 · **Status:** PROPOSED — for Owner decision. Design only. No schema, DDL, migration or Dart change is authorised by this document.
+**Date:** 2026-12-18 · **Rev:** 2 · **Status:** PROPOSED — for Owner decision. Design only. No schema, DDL, migration or Dart change is authorised by this document.
 
 **Prepared for:** Hossam (owner). **Next consumer after approval:** the Hive → Drift migration thread, as schema requirements for the next baseline change (§10).
+
+**Rev 2 (2026-12-18):** targeted amendment after ChatGPT independent review of Rev 1 (5419b3b), verdict "return for targeted revision". Applied: Q185–Q188 reconciliation (Q187 added), Bridge double-count fix, FX clearing contract, early-break completion, Q188 zero Reported Value, FX freshness/Net Worth, Egyptian gold/certificate cases, rate-schedule shapes. INV-23 owner question removed (settled). No change to frozen scope, Option C, Bridge names or Review 04. See §11 change log.
 
 ---
 
@@ -19,68 +21,72 @@ Read directly (not from summaries):
 | Technical Decisions 2026-12-10 | same folder | Owner record (Daleelak line superseded 12-17) |
 | Investment Domain Claude Review Pack (AR), Q1–Q110 | same folder | Approved product decisions per its §7 |
 | V1/V2 Scope Review 2026-12-04 | same folder (docx) | Review (CONDITIONAL GO) |
+| Product Scope Baseline V1/V2 AR v1.0 (2026-12-04, consolidated through Q190) | project files `decisions-originals/investments-2026-12-18/` (uploaded by owner 2026-12-18) | "Approved at product-scope level"; §9 closes Q181–Q190 |
 | Phase 3 initial baseline | `schema_v4_phase3_initial_baseline.drift` + `wafferly_database.dart` @ phase3/uow-gates-20261217 | Current Drift baseline (Option C) |
 
-**Already decided — not reopened here:**
+**Already decided — not reopened here (fixed constraints):**
 
 - V1 investment scope = **Gold** and **Certificates/Deposits** only; Stocks, ETFs, Funds, Bonds/T-bills, Silver, REITs, real estate deferred (addendum §5.4, owner 2026-12-17).
-- Gold live price = launch blocker; Daleelak is a former candidate only, not production-approved.
-- Basic FX, Net Worth single figure, Zakat/Hawl/Hijri = launch blockers. Net Worth Bridge = V1-if-ready but must be designed now.
-- **Option C (hybrid) was chosen by the owner on 2026-12-17.** ChatGPT's 12-18 inventory calls A/B/C "unselected"; that is stale (it read addendum Rev 1, written before the choice). Consequence here: account types and operation namespaces are catalog rows; `transaction_type` stays a small fixed list of money-movement shapes. Nothing below adds a `transaction_type`.
-- Gold owner-approved directions (Review 04): Position Register ≠ GL; lots immutable + append-only movements; no mark-to-market in Ledger; Book Basis ≠ Market Value and never a fallback for it; Recognition alt. B (`Dr Gold Control / Cr balance_reconciliation_equity`), no backdating, generic reconciliation excluded from Gold.
-- Core rule (owner, 2026-12-18): books always match financial reality; every balance change has a reason. Opening balance only at account creation (D4); any later change = a reasoned operation.
+- **Gold live price is a launch blocker** (owner 2026-12-17). Gold does not ship without a qualified live price. Manual personal valuation exists only inside the Personal view; it is not a route around the gate. Daleelak is a former candidate only.
+- Basic FX, Net Worth single figure, Zakat/Hawl/Hijri = launch blockers. Net Worth Bridge = V1-if-ready, designed now. The 8 Bridge names are fixed.
+- **Option C (hybrid), owner 2026-12-17.** Account types and operation namespaces are catalog rows; `transaction_type` stays a small fixed list of money-movement shapes. Nothing below adds a `transaction_type`.
+- Gold Review 04 owner-approved directions: Position Register ≠ GL; immutable lots + append-only movements; no mark-to-market in Ledger; Book Basis ≠ Market Value and never a fallback; Recognition alt. B (`Dr Gold Control / Cr balance_reconciliation_equity`), no backdating; generic reconciliation excluded from Gold.
+- Core rule (owner 2026-12-18): books always match financial reality; every balance change has a reason. Opening balance only at account creation (D4).
+- Product Scope Baseline v1.0 §9 decisions (verified against the original):
+  - **Q185** — a certificate is not closed before actual receipt; "matured – awaiting settlement" is its own state; automatic renewal is V2.
+  - **Q186** — Contractual Value is calculated when verifiable under the contract; including it in Net Worth is the user's choice; labelled "Contractual Value", never presented as a guaranteed sale price.
+  - **Q187** — available cash, restricted cash, matured-but-uncollected and expected amounts are kept apart; expected money is never shown as available cash.
+  - **Q188** — a Reported Value of 0 needs explicit confirmation and a reason; cost, dates and history are kept; zero never deletes the asset.
+- Baseline §5.1 says automatic gold price fetching is a conditional V1 goal with manual entry as a valid fallback; the owner's 2026-12-17 decision (live price = launch blocker) supersedes that line.
 - Currencies seeded today: EGP, USD, EUR, SAR, AED (input enabled), KWD (disabled) — matches Q29.
-
-**Known gap:** the 12-04 scope review cites investment questions **Q111–Q190** (e.g. Q185, Q186, Q188, Q190). The Review Pack stops at Q110. Items marked **[Q-gap]** may already have an owner answer; a ChatGPT request for the originals was sent on 2026-12-18.
 
 ---
 
 ## 1. Account types (Option C catalog)
 
-Current catalog (16 rows) includes `investment`, `gold`, `stocks`, `certificates` under group `investments`, nature `asset`.
-
 | ID | Decision | Recommendation |
 |---|---|---|
-| **INV-1** | Which investment type codes ship in V1? | Keep **`gold`** and **`certificates`**. **Remove `stocks` and `investment`** from the V1 catalog. They name deferred asset classes with no rules behind them; catalogs only change by approved migration, so adding them back when Stocks/Other Investments are designed is cheap, while shipping them invites accounts nobody can operate correctly. Pre-Launch Reset means no data depends on them. |
-| **INV-2** | What does one `certificates` account represent? | **One Account per certificate/deposit contract.** Its Ledger balance = outstanding principal. Maturity/break closes the Account (lifecycle `closed`, history kept). The UI groups by bank/currency. Covers both certificates (شهادات) and time deposits (ودائع لأجل); the difference is a terms field, not a type code. Bank savings accounts stay `bank`/`realSaving`, not investments. |
-| **INV-3** | What does one `gold` account represent? | **A Gold portfolio** (e.g. "My gold", "Wife's gold") holding many lots. Multiple gold accounts per Book allowed. Physical place (home, bank safe) is custody, not a separate account. |
-| **INV-4** | Gold account currency | **EGP only in V1.** Local dealer buyback quotes are EGP; this avoids the open multi-currency Gold Control question in Draft 07 §7. A user in another country is out of V1 gold scope. |
-| **INV-5** | Certificate currency | Any enabled currency (EGP/USD/EUR/SAR/AED). The Account currency = contract currency; principal and interest stay in that currency. |
+| **INV-1** | Investment type codes in V1 | Keep **`gold`** and **`certificates`**. **Remove `stocks` and `investment`** (deferred classes, no rules; re-add by approved migration when designed). Pre-Launch Reset: no data depends on them. |
+| **INV-2** | One `certificates` account = | **One Account per certificate/deposit contract.** Ledger balance = outstanding principal. Closes only after actual receipt (Q185). UI groups by bank/currency. Kind (certificate / time deposit) is a terms field. |
+| **INV-3** | One `gold` account = | **A gold portfolio** holding many lots. Several gold accounts per Book allowed. Physical place is custody, not an account. |
+| **INV-4** | Gold account currency | **EGP only in V1.** Compatibility with the multi-currency posting contract, checked against the current baseline: an Account's currency is independent of the Book base currency (accounts carry their own `currency_code`; ledger accounts are (Book, currency)-scoped; a transaction's accounts must share its currency). So an EGP gold account and its EGP Gold Control can exist in any Book. Consequences: (a) a gold purchase must be funded from an **EGP** account; paying from a USD account = an FX conversion (INV-34) first, then the purchase; (b) sale proceeds land in an EGP account; (c) in a Book whose base currency is not EGP, gold is converted for Net Worth through FX snapshots (INV-35..38). This must be re-checked when the multi-currency ADR is finalised; INV-34 does not by itself settle that ADR. |
+| **INV-5** | Certificate currency | Any enabled currency. Account currency = contract currency. |
 
 ---
 
 ## 2. Gold — Position Register
 
-Adopt Gold Drafts 01, 02, 03, 05 (Review 04 revised) and 09 (revised) as the V1 design, with the V1 simplifications below.
+Adopt Gold Drafts 01, 02, 03, 05 (Review 04 revised) and 09 (revised) as the V1 design, with the points below.
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| **INV-6** | Accept the drafts' model | Instruments → Pools (fixed at lot creation) → Lots (immutable) → append-only Lot Movements → immutable Disposal Cost Assignments. Gold Control Ledger account = the gold Account's mapped ledger account; invariant **Gold Control balance = Σ remaining lot Book Basis**, checked after every operation. |
-| **INV-7** | Gold forms in V1 | Bars, coins (incl. Egyptian gold pound — جنيه ذهب), jewelry. Jewelry = one piece per lot (singleton pool, Specific ID). Bars/coins of the same instrument may pool (WAC). |
-| **INV-8** | Quantity and purity storage | Weight as integer **milligrams**. Purity as karat class (24/22/21/18) plus fineness in parts per 10,000. Jewelry keeps gross weight and net gold weight separately; stones never count as gold. Coins keep unit count + weight per unit. |
-| **INV-9** | Costing | WAC for pools, Specific ID for singletons. No FIFO, no manual lot pick in V1 (Draft 03). |
-| **INV-10** | Purchase cost | Invoice total = Book Basis, with components kept where known (metal value, making charge/مصنعية, stamp/دمغة, tax). Capitalised once, never also booked as fees. |
-| **INV-11** | Custody | Each lot has a custody location (home safe / bank safe / jeweller / other / unknown). Moves are append-only, non-financial, and do not pass through the Engine. |
+| **INV-6** | Accept the drafts' model | Instruments → Pools (fixed at lot creation) → immutable Lots → append-only Lot Movements → immutable Disposal Cost Assignments. Invariant **Gold Control balance = Σ remaining lot Book Basis**, checked after every operation. |
+| **INV-7** | Gold forms and karats | Bars, coins, jewelry. **Karat is an extensible instrument attribute**, V1 list: 24, 22, 21, 18, **14**; any other fineness via an approved instrument definition. **Egyptian gold pound — full, half, quarter** — are three distinct coin instruments (own unit weight and purity), never pooled with each other or with other coins. Jewelry = singleton lot. |
+| **INV-8** | Quantity and purity units | Weight: integer **milligrams**. Fineness: integer **parts per 10,000** everywhere (e.g. 21K = 8750, 18K = 7500, 24K by the instrument's stated purity). Jewelry keeps gross weight, stone/non-gold weight and net gold weight separately. Coins keep unit count + unit weight. |
+| **INV-9** | Costing — **owner decision (source conflict)** | Gold Draft 03 (2026-11-27, Proposed) says WAC for pools and no manual lot selection. The later Product Scope Baseline v1.0 §5.1 (2026-12-04, approved product scope) says: when part of the gold is sold, **the user identifies the actual piece/lot sold; the app does not impose a fabricated sale method.** **Recommendation: Specific ID for all V1 gold.** Every V1 form is a discrete item (bar, coin, jewelry piece), so a lot = one piece or one purchase batch, and selling = choosing which lot(s) left; cost = that lot's own basis (proportional within a batch of identical coins/bars). Pools stay in the model (Draft 01) but in V1 every pool is lot-specific; WAC is kept for a future fungible form. No FIFO. Alternative: keep WAC pools and record the physical piece only for custody (ChatGPT review suggestion), which keeps Draft 03 but conflicts with the Baseline wording. |
+| **INV-10** | Purchase cost | Invoice total = Book Basis; components kept where known (metal value, making charge/مصنعية, stamp/دمغة, tax). Capitalised once. A purchase may be **funded from more than one account** (split payment) through the multi-line journal already required by the debt schema. Receipt reference optional. |
+| **INV-11** | Custody | Location per lot; moves append-only, non-financial, outside the Engine. |
 
 ### 2.1 Gold operations (each = one Engine operation, one Unit of Work)
 
-| Operation | Ledger effect (EGP) | Register effect |
-|---|---|---|
-| **Genesis with existing gold** (account creation) | Opening balance: Dr Gold Control / Cr opening equity, amount = accepted basis of the lots | Lots created in the same txn. Account with no gold = `zero_confirmed` opening (already Step 4b behaviour; closes Review 04 R04-05) |
-| **Purchase** | Dr Gold Control / Cr paying cash/bank account, invoice total | New lot |
-| **Position Recognition** (pre-existing gold found after creation) | Dr Gold Control / Cr `balance_reconciliation_equity` (owner-approved alt. B) | Lots with provenance; never backdated |
-| **Sale** (one or more pieces) | Dr cash (proceeds) [+ Dr selling fees] / Cr Gold Control (basis relieved) / Cr realised gain or Dr realised loss | Disposal legs + cost assignments; proceeds attribution per leg (actual or Estimated) |
-| **Exchange at jeweller (تبديل)** — NEW | One operation = sale legs of old pieces + purchase of new piece + net cash paid or received | Old lots consumed, new lot created |
-| **Gift received** — NEW | Dr Gold Control / Cr income (category "Gifts received") at the user-confirmed buyback value on the day | New lot, basis method = deemed |
-| **Gift given / lost / stolen** — NEW | Cr Gold Control (basis) / Dr expense (category "Gifts given" or "Gold loss"), reason required | Lot consumed, no proceeds |
+| Operation | Ledger effect (EGP) | Register effect | Bridge (whole-Book) |
+|---|---|---|---|
+| **Genesis with existing gold** | Opening balance: Dr Gold Control / Cr opening equity, accepted basis | Lots in same txn. No gold → `zero_confirmed` opening (Step 4b; closes R04-05) | Opening Recognition, at market value on the day |
+| **Purchase** | Dr Gold Control (invoice total) / Cr funding account(s) | New lot | Internal; acquisition gap (paid − buyback value) → Fees & Taxes |
+| **Position Recognition** | Dr Gold Control / Cr `balance_reconciliation_equity` (alt. B) | Lots with provenance; event dated now | Opening Recognition |
+| **Sale** (one or more pieces) | Dr cash (gross proceeds − withheld fees/deductions) + Dr selling fees & dealer deductions / Cr Gold Control (basis relieved) / Cr realised gain or Dr realised loss | Disposal legs + cost assignments; proceeds attribution (actual or Estimated) | Internal; fees/deductions → Fees & Taxes |
+| **Exchange at jeweller (تبديل)** | One operation: sale legs of old pieces at **gross exchange value** (Cr Gold Control basis relieved, realised gain/loss, dealer deductions as fees) + purchase of new piece at **full invoice value** (Dr Gold Control, components) + **net cash** paid or received against the funding account. All lines reconcile in one journal | Old lots consumed (with gross weight, stone weight, net gold weight, actual exchange value, deductions); new lot created | Internal; deductions + acquisition gap → Fees & Taxes |
+| **Gift received** | Dr Gold Control / Cr income "Gifts received (non-cash)" at user-confirmed buyback value on the day, with price evidence | New lot, basis method = deemed | **New Contributions** (in-kind). Never Investment Income |
+| **Gift given** | Dr expense "Gifts given" / Cr Gold Control (remaining basis) | Lot consumed | **Withdrawals, at the market value removed** (not the basis) |
+| **Lost** / **Stolen** (separate reasons) | Dr expense "Gold loss" / Cr Gold Control (remaining basis); reason + date required | Lot consumed | Withdrawals at market value removed. A later insurance recovery = a separate real income operation |
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| **INV-12** | Add the three NEW operations | **Yes.** Exchange and gifts (شبكة, wedding gifts) are very common in Egypt; without them the user has to fake a cash sale and purchase, or lose the gold silently. Both break the core rule. |
-| **INV-13** | Book Basis when the original cost is unknown (Genesis / Recognition / gift received) | User picks: **documented** (old invoice), **declared** (user's number), or **deemed** (net gold weight × buyback price on the recognition day; suggested by default). Every lot keeps the method, evidence and confidence. Estimated historical metal value stays an annotation, never basis (Draft 04 §5). Deemed basis is used only when the user selects it; it is never set silently (Q/P0-1). |
-| **INV-14** | Zero basis | **Rejected.** A basis > 0 is required; zero would show the whole value as a fake gain. |
-| **INV-15** | Generic balance reconciliation on gold accounts | **Blocked** (Review 04 G04-06). More gold found → Recognition. Less gold → Loss operation. Each has a reason, as the core rule requires. |
-| **INV-16** | Realised gain/loss and selling-fee accounts | Use the existing income/expense chart accounts with system categories: "Realised gold gain" (income), "Realised gold loss", "Investment selling fees" (expense). No new chart account. |
+| **INV-12** | Add exchange, gift received, gift given, lost, stolen | **Yes**, as above. Without them the user must fake cash sales/purchases or let gold vanish, which breaks the core rule. |
+| **INV-13** | Book Basis when original cost is unknown (Genesis / Recognition / gift received) | Methods: **documented**, **declared**, **deemed** (net gold weight × buyback price **on the Genesis or Recognition event date**; default suggestion, never silent). **Owner choice:** is "user-approved estimated historical basis" (Draft 04 §4D) a fourth method? **Recommendation: no separate method in V1.** A user who wants to use their own estimate enters it as *declared* with confidence = "estimated"; an estimate computed from a historical price series stays an annotation (it needs a licensed historical series, which V1 does not have). Either way the lot keeps method, evidence and confidence and is never relabelled as documented cost. |
+| **INV-14** | Zero Book Basis | **Rejected** for gold onboarding/recognition (a zero basis would show the whole value as a fake gain). Separate from INV-39 (Q188 zero *Reported Value*). |
+| **INV-15** | Generic balance reconciliation on gold accounts | **Blocked** (G04-06). More gold found → Recognition; less gold → Lost/Stolen/Gift given. Each has a reason. |
+| **INV-16** | Gain/loss and fee lines | Use the existing system chart accounts `income` / `expense` (seeded in the baseline) with system categories: Realised gold gain, Realised gold loss, Investment selling fees & dealer deductions, Gifts received (non-cash), Gifts given, Gold loss. The realised gain/loss line is the journal's balancing line, **not a cash movement**; income reports label it non-cash. No new chart account. |
 
 ---
 
@@ -88,13 +94,13 @@ Adopt Gold Drafts 01, 02, 03, 05 (Review 04 revised) and 09 (revised) as the V1 
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| **INV-17** | Price used for Net Worth | **Local dealer buyback** (سعر البيع للتاجر) per gram, per karat, in EGP. This is the earlier owner-approved default. The retail selling price and global spot are shown for information only. |
-| **INV-18** | Architecture | **One small central price relay** (e.g. a Supabase Edge Function with a cache table): it fetches from the provider on a schedule, stores price snapshots and serves them to all apps. The app never calls the provider and holds no keys. No user data goes up. Supabase is already in scope (Project Rules, Rule 26) and live gold/FX prices are listed in scope; this relay would be its first production use, so it needs your OK. Prices are stored as exact decimals, never floats (Project Rules, money precision rules). |
-| **INV-19** | Provider | **Not chosen yet.** Run a provider evaluation before naming one: local EGP buyback by karat, update frequency, uptime, licence (caching, redistribution to app users, history), cost within the **2,000 EGP/month** cap. Candidates to evaluate: Daleelak, goldpricez.com, iSagha, and a global spot API (goldapi.io / metals-api) as a fallback for spot only. Global spot × FX is not a local buyback price, so it cannot be the Net Worth source. |
-| **INV-20** | Refresh and freshness (initial values, final after 2 weeks of measuring the chosen provider) | Relay fetches every 30 min, 09:00–23:00 Cairo. Each price keeps three times: `asOf` (market), `fetchedAt` (relay), `recordedAt` (device). Freshness uses `asOf` only. **Fresh ≤ 12 h** → included in Confirmed Net Worth. **12 h – 72 h** → "Last known", shown with its age, excluded from Confirmed but shown in Extended. **> 72 h or none** → Unvalued. |
-| **INV-21** | Outage behaviour | The app keeps working. It shows the last known price with an age badge and never falls back to Book Basis. The user may enter a personal price (e.g. a dealer's offer); it is shown in the Personal view only and never overwrites the shared price. |
-| **INV-22** | Snapshot vs observation | Adopt Draft 06: a new immutable PriceSnapshot only when the price changes; every fetch attempt is an append-only PriceObservation (changed / unchanged / stale / failed / rejected). |
-| **INV-23** | If no provider passes the gate by launch | Launch blocker stands (owner 12-17): gold does not ship without a qualified live price. **Your call:** keep this as a hard blocker, or allow launch with manual prices only. Recommendation: keep it hard, as you decided. |
+| **INV-17** | Price for Net Worth | **Local dealer buyback** per gram per karat, EGP. Retail sell price and global spot = information only. |
+| **INV-18** | Architecture | **Central Supabase price relay** (Edge Function + cache table): fetches on schedule, stores snapshots, serves all apps. Keys server-side only; no user data sent. Supabase and live prices are already in scope (Project Rules, Rule 26); this is its first production use and needs the owner's OK. Exact decimals only. |
+| **INV-19** | Provider | **Not chosen.** Evaluation gate: local EGP buyback by karat, cadence, uptime, licence (cache, redistribute, history), cost ≤ **2,000 EGP/month**. Candidates: Daleelak, goldpricez.com, iSagha; global spot API (goldapi.io / metals-api) only as a spot reference, never the Net Worth source. |
+| **INV-20** | Freshness (Draft 06 §9 rules; values provisional until 2 weeks of measuring the chosen provider) | Three times per price: `asOf` (market), `fetchedAt`, `recordedAt`; freshness uses `asOf` only. A price is **fresh** while it has missed fewer than **N** expected quote cycles of the provider's quote calendar **and** is younger than the absolute cap **C**. Holidays/announced closures are not missed cycles. Provisional: N = 2 cycles, C = 12 h → Confirmed. Beyond that up to 72 h → "Last known" (Extended view only). Beyond 72 h or none → Unvalued. Relay fetches every 30 min, 09:00–23:00 Cairo. |
+| **INV-21** | Outage | App keeps working; last known price with age badge; never Book Basis. Personal price only in Personal view, never overwrites shared price. |
+| **INV-22** | Snapshot vs observation | Draft 06: new immutable PriceSnapshot only when the price changes; every fetch = append-only PriceObservation. **ConfirmedUnchanged with an advanced source `asOf` advances freshness without a new snapshot.** A recent fetch of an old quote never makes it fresh. |
+| **INV-23** | *(Rev 1 owner question removed.)* | Settled: live price is a hard launch blocker (see §0). |
 
 ---
 
@@ -102,15 +108,16 @@ Adopt Gold Drafts 01, 02, 03, 05 (Review 04 revised) and 09 (revised) as the V1 
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| **INV-24** | Contract terms kept | Bank, product name, kind (certificate / time deposit), principal, currency, start date, maturity date, rate type, payout frequency (monthly / quarterly / semi-annual / annual / at maturity / **upfront**), payout account, early-break rule (free text + penalty if known), auto-renew flag. Terms are versioned, never edited in place. |
-| **INV-25** | Rate types | All five approved types are representable through a **rate schedule** (rows of effective date → rate). Fixed = one row. Step-up = several rows known in advance. Variable / tiered / index-linked = the user (or a later feed) adds rows as the rate changes. No automatic index feed in V1. |
-| **INV-26** | Interest | Booked **only when actually received**, as income into the payout account (category "Certificate interest"). Expected interest feeds Scheduled Money / Safe to Spend as an expected inflow. It is never posted. Gross/tax/net are recorded only if known; nothing is guessed. |
-| **INV-27** | Net Worth value **[Q-gap: Q186]** | **Outstanding principal** (= Ledger balance), labelled "Contractual principal". Accrued-but-unpaid interest is shown as information only and is not added to Net Worth. This is not "Book Basis as market value": a certificate is not traded, and its principal is its contractual claim. |
-| **INV-28** | Opening an existing certificate | At account creation: opening balance = principal still held. Terms are recorded and only future interest is expected. Past interest is not invented. |
-| **INV-29** | Purchase | Transfer from the funding account to the certificate account (principal). |
-| **INV-30** | Maturity **[Q-gap: Q185]** | Transfer certificate → payout account when the principal is actually received, then the account closes. Matured but not yet received → state **"Matured – awaiting settlement"**, still in Net Worth at principal, flagged late. |
-| **INV-31** | Early break | One operation: Dr payout account (actual proceeds) / Dr expense "Early break penalty" (if proceeds < principal) / Cr certificate (principal). Final interest received in the same event = a separate income line. For upfront-interest certificates, the clawback is the penalty. |
-| **INV-32** | Renewal | Manual in V1: maturity + new contract linked to the old one (history kept). Auto-renew flag only creates a reminder, not an automatic posting. |
+| **INV-24** | Contract terms (versioned, never edited in place) | Bank, product, kind (certificate / time deposit), principal, currency, start date, maturity date, rate schedule (INV-25), payout frequency (**daily** / monthly / quarterly / semi-annual / annual / at maturity), default payout account, early-break terms (text + formula/penalty if known), renewal choice, **pledged/restricted flag** (e.g. a certificate held as loan collateral), partial-redemption allowed (Y/N). The early-break terms version in force on the break date is kept even when the user types final proceeds manually. **Owner choice:** add **upfront** payout (العائد المقدم certificates) to V1 — it is not in the earlier approved frequency list. Recommendation: **add it** (common in Egypt; interest received at purchase = income on receipt; a break claws it back). |
+| **INV-25** | Rate schedule shapes | Rows keyed by effective date. **Fixed** = one row. **Step-up** = several dated rows known up front. **Variable** = rows added as the rate changes. **Tiered** = rate rows with **amount bands** (from/to principal). **Index-linked** = reference index name + **spread/adjustment** + optional floor/cap; the applied rate per period is entered (no index feed in V1). |
+| **INV-26** | Interest | Booked **only on actual receipt**, as income into **the account that actually received it** (recorded per receipt, not assumed). Gross, withholding tax and net stored **only when known**; tax is never inferred from the rate. Expected interest feeds Scheduled Money as an expected inflow, never posted, never shown as available cash (Q187). |
+| **INV-27** | Net Worth value (Q186) | **Principal** always shown (= Ledger balance). **Contractual Value** (principal + interest accrued under the contract since the last payout, after known withholding) is calculated **when verifiable** from the stored terms; otherwise "not verifiable". **The user chooses per certificate** whether Net Worth uses Principal (default) or Contractual Value. Labelled "Contractual Value — not a guaranteed sale or break price". No market value in V1. **No double count:** when included, accrued interest is part of the certificate's value; on receipt, cash rises and the accrual resets to zero by the same amount, so Net Worth does not rise again (Bridge INV-41). |
+| **INV-28** | Opening an existing certificate | Opening balance = principal still held. Terms recorded. Contractual Value (Q186) applies from the stored terms. Past interest already received is never re-created as income. |
+| **INV-29** | Purchase | Transfer funding account → certificate account (principal). |
+| **INV-30** | Maturity (Q185) | Three dates kept: contractual maturity, expected settlement, actual receipt. Matured but not received → **"Matured – awaiting settlement"**: still in Net Worth at its selected value, flagged late, counted as matured-uncollected (Q187), never as available cash. On actual receipt: transfer certificate → receiving account; final interest = separate income line; account closes. |
+| **INV-31** | Early break (complete posting) | One operation. Cr certificate (principal) / Dr receiving account (actual net proceeds) and the difference by case: **proceeds < principal** → Dr expense "Early break penalty" for the gap; **proceeds > principal** → Cr income "Certificate interest/return" for the excess; **equal** → no difference line. Known withholding tax → Dr expense "Tax withheld" with gross shown. Separately paid fees → Dr fee expense / Cr paying account. For upfront-interest certificates, a clawback deducted from proceeds falls in the "< principal" case. Expected interest is never invented. |
+| **INV-32** | Renewal | Manual in V1 (automatic renewal = V2, Q185). Two cases: **principal only** (interest paid out, new contract = same principal) and **principal + interest** (accrued interest is first received as income into the certificate account's renewal, then the new contract's principal = old principal + that interest). Old contract closes; new contract links `renewed_from`; history kept. Auto-renew flag = reminder only. |
+| **INV-32a** | Partial redemption | Supported **only if the contract allows it** (INV-24 flag): break operation on part of the principal (INV-31 rules), principal reduced, new terms version. Otherwise not offered. |
 
 ---
 
@@ -118,11 +125,11 @@ Adopt Gold Drafts 01, 02, 03, 05 (Review 04 revised) and 09 (revised) as the V1 
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| **INV-33** | Currencies | EGP, USD, EUR, SAR, AED (already seeded). KWD stays disabled. |
-| **INV-34** | Real currency exchange (e.g. sell USD cash, receive EGP) | One logical operation with two same-currency legs (USD out, EGP in), balanced per currency through a system **FX conversion clearing** ledger account per (Book, currency). This keeps the existing rule that one transaction has one currency. The actual rate and both amounts are stored on an FX conversion record. Fees are a separate expense line. No "FX gain" is posted. |
-| **INV-35** | Rate snapshots (for Net Worth totals, budget equivalents, reservations) | Immutable snapshots: pair, rate kind (buy / sell / mid), rate as an exact scaled integer (never double), source, `asOf`, `fetchedAt`. Fetched by the same central relay as gold. Historical figures reuse the pinned snapshot, never today's rate. |
-| **INV-36** | Rate source | **Central Bank of Egypt official rates** (published buy/sell) for EGP pairs; mid = (buy+sell)/2 for Net Worth consolidation. Same licence/cost gate as gold. Manual rate entry if the source is down. |
-| **INV-37** | Stale FX | Same pattern as gold: fresh ≤ 24 h (bank days), older → "last known" label. A currency with no rate at all is shown separately in Net Worth, never converted at 0 or 1. |
+| **INV-33** | Currencies | EGP, USD, EUR, SAR, AED; KWD disabled. |
+| **INV-34** | Real currency exchange — accounting contract | One logical operation, one Unit of Work, both legs commit or neither. Each leg balances in its own currency through a **system equity-class chart account `fx_conversion_equity`** (ledger account per Book × currency, like `balance_reconciliation_equity`). Example USD 100 → EGP 5,000: USD journal Dr `fx_conversion_equity:USD` 100 / Cr USD cash 100; EGP journal Dr EGP cash 5,000 / Cr `fx_conversion_equity:EGP` 5,000. **Nature:** equity, never asset/liability, so it is excluded from Net Worth by construction. **Matching invariant:** every posting to `fx_conversion_equity` belongs to exactly one `fx_conversions` record, which holds both legs; per record, USD side = from-amount and EGP side = to-amount; no other operation may post to it. **Amounts:** both sides are the actual amounts given and received — nothing is rounded; the effective rate is derived and stored as information. **Fees:** separate expense line in the currency charged. **Replay:** D-2 idempotency returns the original result, no second conversion. **Partial/failed:** only what actually happened is recorded; an exchange that did not complete is not posted. **Reversal/correction:** through the shared correction architecture, reversing both legs together. **Economics:** no FX gain line is posted; the Bridge captures the difference between the executed rate and the valuation rate once, as FX Differences. |
+| **INV-35** | Valuation rate snapshots | Immutable: pair, kind (buy/sell/mid), rate as exact scaled integer + scale, source, `asOf`, `fetchedAt`. Fetched by the same relay. History reuses pinned snapshots. |
+| **INV-36** | Two kinds of rate | **Valuation rates** (CBE official buy/sell; mid for Net Worth) are used only for reporting/consolidation. **Executed rates** are the rates the user actually got, stored on `fx_conversions` (and on any foreign-currency spend per the budget rule). A valuation rate never replaces an executed rate in a posting. |
+| **INV-37** | Stale FX | Same pattern as gold: fresh ≤ 24 h of bank days → used in Confirmed Net Worth. Older → "Last known": amounts in that currency move to the Extended view (with the rate date) and are **listed outside** the Confirmed total. No rate at all → listed in their own currency, never converted at 0 or 1. |
 
 ---
 
@@ -130,102 +137,114 @@ Adopt Gold Drafts 01, 02, 03, 05 (Review 04 revised) and 09 (revised) as the V1 
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| **INV-38** | Formula | Σ asset accounts (cash/bank/wallet/savings/receivables at Ledger balance; gold at Confirmed market value; certificates at principal) − Σ liabilities, each converted to the Book base currency with the pinned snapshot. A projection, never stored as truth. |
-| **INV-39** | Incomplete valuation | Unvalued gold lots and unconvertible currencies are listed under the figure with a "complete / incomplete" label and coverage %. Never shown as zero, never filled with Book Basis. |
-| **INV-40** | History | Optional monthly frozen snapshot (with the prices and FX used) so last month's figure never changes when a price is corrected (Draft 08). |
+| **INV-38** | Formula | Σ asset accounts at Ledger balance (cash/bank/wallet/savings/receivables) + gold at Confirmed market value + certificates at the user-selected value (Principal or Contractual Value, INV-27) − Σ liabilities; each converted with the pinned valuation snapshot. Equity-class system accounts (opening, reconciliation, `fx_conversion_equity`) are never included. A projection, never stored as truth. |
+| **INV-39** | Incomplete values and zero Reported Value | Unvalued gold lots, unverifiable Contractual Values (fall back to showing **Principal**, which is a contractual fact, not a market substitute) and stale/unconvertible currencies are listed with a complete/incomplete label and coverage %. **Q188:** a user may set a **Reported Value of 0** on an asset only with explicit confirmation and a reason; Net Worth uses 0 for it, labelled; cost, dates and history are kept; the asset is not deleted. Reported Value is a valuation, not a ledger event: if gold is physically gone, the user records Lost/Stolen (INV-12), not a zero value. |
+| **INV-40** | History | Optional monthly frozen snapshot with the prices and FX used (Draft 08). |
+| **INV-40a** | Cash classes (Q187) | Liquidity views keep apart: **available cash**, **restricted** (pledged certificates, blocked balances), **matured-but-uncollected** (INV-30), and **expected** (scheduled interest, expected maturities). Expected amounts are never added to available cash. |
 
 ---
 
 ## 7. Net Worth Bridge — definitions for the 8 fixed names
 
-A Bridge explains **Start Net Worth → End Net Worth** over a period, for a chosen **scope**: whole Book (default) or the Investments portfolio. Identity: **End = Start + Σ(categories 1–7) + Unexplained.** Only the like-for-like valued set is bridged; assets that become or stop being valued are disclosed below the Bridge, not shown as gains or losses.
+A Bridge explains **Start → End** for a period and a **scope**: whole Book (default) or the Investments portfolio. Identity: **End = Start + Σ(1–7) + Unexplained.** Only the like-for-like valued set is bridged; assets entering or leaving valuation coverage are disclosed below the Bridge.
 
 | # | Category | Whole-Book scope | Investments scope |
 |---|---|---|---|
-| 1 | **New Contributions** | Money earned from outside: salary, other income, gifts received in cash or in kind | Cash moved into investments (gold purchases, certificate purchases), valued at the market value on the day of acquisition |
-| 2 | **Opening Recognition** | Opening balances of accounts created in the period, Gold Position Recognition, existing debts onboarded (negative) | Same, limited to investment accounts |
-| 3 | **Market Gains/Losses** | Change in gold market value not explained by flows. Realised gain is not added again (it is already inside the value change) | Same |
-| 4 | **Investment Income** | Certificate/deposit interest actually received; savings interest | Same |
-| 5 | **FX Differences** | Revaluation of non-base-currency balances from rate changes (balance × Δrate) | Same, for foreign-currency certificates |
-| 6 | **Fees & Taxes** | Fees, penalties and taxes actually paid, including the purchase-day gap between price paid and buyback value (making charge, stamp, dealer spread), so it never shows as a "market loss" (P0-2 / Q33) | Same |
-| 7 | **Withdrawals** | Money spent or given away: expenses, gifts given, zakat paid | Sale/maturity proceeds moved out to cash accounts |
-| 8 | **Unexplained** | Residual, plus reasoned balance reconciliations (each shown with its reason). Target = 0 | Residual |
+| 1 | **New Contributions** | External money/value coming in: salary and other income; **in-kind gifts received** (at accepted value). Internal moves (cash → gold/certificate) are **not** contributions | **Actual cash paid** into investments (purchase invoice totals, certificate principal) + **in-kind contributions** at accepted value (gold gifts received) |
+| 2 | **Opening Recognition** | Openings of accounts created in the period, Gold Recognition, onboarded debts (negative); at value on the event day | Same, for investment accounts |
+| 3 | **Market Gains/Losses** | Change in gold market value not explained by flows. Realised gain is not added again (already inside the value change) | Same |
+| 4 | **Investment Income** | Certificate/savings interest. If a certificate is valued at **Contractual Value**, income is counted **as it accrues** in that valuation and its later receipt adds nothing; if valued at **Principal**, income is counted **on receipt**. Never both | Same |
+| 5 | **FX Differences** | Per foreign currency: opening exposure × (end rate − start rate) + for each dated flow, flow × (end rate − flow-date pinned rate), plus executed-vs-valuation rate differences on conversions (INV-34). Not closing balance × total Δrate | Same, for foreign-currency certificates |
+| 6 | **Fees & Taxes** | Actual fees, penalties, taxes, debt interest and card fees (INV-42), plus a separate sub-line **"acquisition valuation gap"** = price paid − buyback value on the purchase day (making charge, stamp, dealer spread). The sub-line is labelled as not money paid to a third party | Same |
+| 7 | **Withdrawals** | Money/value leaving: expenses, gifts given and lost/stolen gold **at the market value removed**, zakat paid | Cash taken out of investments (sale/maturity/break proceeds moved to non-investment accounts) + gifts given / lost / stolen at market value removed |
+| 8 | **Unexplained** | Residual, plus reasoned balance reconciliations (each with its reason). Shown as an exception; **never auto-posted** as a balancing entry. Target 0 | Residual |
+
+Check (Investments scope, purchase): cash paid 100,000 (Contributions) − acquisition gap 5,000 (Fees & Taxes) = 95,000 end value. ✔ Whole-Book: cash −100,000 and gold +95,000 net to −5,000 = the Fees & Taxes sub-line; no contribution. ✔ Gift given worth 65,000 (basis 50,000): Withdrawals −65,000 = Net Worth change. ✔
 
 | ID | Decision | Recommendation |
 |---|---|---|
-| **INV-41** | Accept the definitions above | Yes. Category names unchanged. Bridge categories never become `transaction_type`, account types or ledger roles. |
-| **INV-42** | Debt interest and card fees | Under **Fees & Taxes** (cost of money), not Withdrawals. |
-| **INV-43** | Persistence | **Derived** from Ledger + Position Register + valuation + FX snapshots. No `net_worth_bridge_movements` source table. An optional frozen bridge per closed month is kept for reproducibility. |
+| **INV-41** | Accept the definitions above | Yes. Names unchanged; categories never become `transaction_type`, account types or ledger roles. |
+| **INV-42** | Debt interest and card fees | Fees & Taxes. |
+| **INV-43** | Persistence | Derived from Ledger + Register + valuations + FX snapshots; no source table; optional frozen bridge per closed month. |
 
 ---
 
 ## 8. Zakat / Hawl / Hijri (launch blocker)
 
-Wafferly calculates and explains; it does not issue fatwas. Every choice below is shown to the user as the method used.
+Wafferly calculates and explains; it does not issue fatwas. Each choice is shown as the **calculation method selected by the user**, not a universal ruling.
 
-| ID | Decision | Options | Recommendation |
-|---|---|---|---|
-| **INV-44** | Nisab | (a) 85 g of 24K gold (b) 595 g of silver (c) user chooses | **(c), default (a).** Valued at the 24K buyback price on the zakat date. Silver needs a silver price, which is deferred, so (b) uses a manually entered price. |
-| **INV-45** | Hawl model | (a) User picks one fixed annual zakat date (e.g. 1 Ramadan); the app checks nisab on that date (b) Full hawl tracking with reset when wealth drops below nisab | **(a) for V1.** It is the common practice and avoids encoding contested hawl-continuity rules. Hawl records still keep start date, end date and the method used, so (b) can be added later. |
-| **INV-46** | Rate and year | 2.5% per Hijri year | Fixed. |
-| **INV-47** | Eligible assets | Cash, bank, wallet, savings, certificate principal, gold bars/coins at buyback value, receivables the user marks "expected to be repaid" | As listed. |
-| **INV-48** | Jewelry for personal wear | (a) Always zakatable (b) Never (c) User marks each piece | **(c),** default "ask the user" when a jewelry lot is created. Scholars differ; the user decides. |
-| **INV-49** | Deductible debts | (a) Only amounts due on or before the zakat date (b) Plus the next 12 months of installments (c) Full outstanding debt | **(a)** default, (b) as a user option. (c) wipes zakat for anyone with a long loan. |
-| **INV-50** | Hijri calendar | Algorithmic Umm al-Qura conversion, with a user ±1/±2 day adjustment for local sighting | As stated. Needs a Hijri date dependency → separate dependency decision (OD-08: no new deps today). |
-| **INV-51** | Output and payment | A frozen **calculation snapshot** (every asset value, price, FX rate, nisab price, debt deducted, method). Paying zakat is a separate, user-confirmed expense (category "Zakat"), optionally linked to the snapshot. Nothing is posted automatically. |
+| ID | Decision | Recommendation |
+|---|---|---|
+| **INV-44** | Nisab | User choice; default **85 g of 24K** at buyback on the zakat date. Silver option uses a manual silver price (silver deferred). |
+| **INV-45** | Hawl model | **Fixed annual zakat date** chosen by the user (e.g. 1 Ramadan); nisab checked on that date. Hawl records keep start, end and method, so full hawl tracking can come later. |
+| **INV-46** | Rate | 2.5% per Hijri year; exact decimal arithmetic, result rounded half-up to the currency minor unit. |
+| **INV-47** | Eligible assets | Cash, bank, wallet, savings; certificates at **principal + interest already received** (accrued-not-received interest excluded); **matured-but-uncollected** certificates included as a claim; gold bars/coins at buyback; receivables marked "expected to be repaid". **Expected interest is never counted.** |
+| **INV-48** | Personal-wear jewelry | User marks each piece; asked at lot creation. |
+| **INV-49** | Deductible debts | Default: amounts due on or before the zakat date; option: plus next 12 months of installments. |
+| **INV-50** | Hijri calendar | Umm al-Qura with user ±1/±2 day adjustment; needs a dependency decision (OD-08). |
+| **INV-51** | Output and payment | Frozen calculation snapshot (all values, prices, FX, nisab price, debts, method). Payment = separate confirmed expense "Zakat", optionally linked. Nothing auto-posted. |
 
 ---
 
-## 9. Still open after this package
+## 9. Owner choices in this Rev and what stays open
 
-1. Provider evaluation for gold price and FX (INV-19, INV-36): licence, cost, measured freshness. Output = a provider decision record.
-2. Q111–Q190 originals **[Q-gap]**: may confirm or change INV-27, INV-30.
-3. Exact catalog strings for new operation namespaces, LedgerPurpose for Recognition (R04-01/02): to be fixed by the migration thread when writing the baseline change, following §10.
-4. Correction/invalidation for gold operations: deferred to the shared correction architecture (G04-08).
-5. Hijri dependency (INV-50) and IANA tz dependency are both blocked by OD-08; worth deciding together.
-6. Implementation stays gated by Phase 3 Gates A/B (UoW) and Schema V1 approval.
+**Owner choices (each has a recommendation):** INV-9 (Specific ID vs WAC), INV-1 (remove codes), INV-12 (new gold operations), INV-13 (fourth "estimated" basis method: recommend no), INV-18 (Supabase relay), INV-24 (add upfront payout: recommend yes), INV-27 (Principal default, Contractual Value per-certificate choice), Zakat INV-44..49.
+
+**Still open:**
+1. Provider evaluation for gold and FX (INV-19, INV-36): licence, cost, measured cadence → final N/C values.
+2. Exact namespace strings and Recognition LedgerPurpose (R04-01/02) — fixed by the migration thread from §10.
+3. Gold/certificate/FX correction behaviour — shared correction architecture (G04-08).
+4. Hijri and IANA tz dependencies (OD-08).
+5. Multi-currency ADR finalisation (INV-4 re-check).
+6. Implementation gated by Phase 3 Gates A/B and Schema V1 approval.
 
 ---
 
 ## 10. Schema requirements for the next baseline change (after approval)
 
-All names are proposals; the migration thread fixes final DDL. Constraint style follows Option C.
+Names are proposals; the migration thread fixes DDL. Option C style.
 
 **Catalog rows**
-- `account_types`: keep `gold`, `certificates`; remove `stocks`, `investment` (INV-1).
-- `operation_namespaces` (D-13): gold_purchase, gold_recognition, gold_sale, gold_exchange, gold_gift_in, gold_disposal_no_proceeds (gift given/loss), certificate_purchase, certificate_interest, certificate_maturity, certificate_break, fx_conversion. Gold/certificate Genesis stays in `opening_balance` with typed detail rows.
-- `transaction_type`: **no change.** Every operation above maps to expense / income / transfer shapes or multi-line journals (already required by the debt schema).
-- Chart: system ledger account per (Book, currency) for **FX conversion clearing** (INV-34). System categories: Realised gold gain, Realised gold loss, Investment selling fees, Gifts received, Gifts given, Gold loss, Certificate interest, Early break penalty, Zakat.
+- `account_types`: keep `gold`, `certificates`; remove `stocks`, `investment`.
+- `operation_namespaces` (D-13): gold_purchase, gold_recognition, gold_sale, gold_exchange, gold_gift_in, gold_gift_out, gold_loss (lost/stolen reason), certificate_purchase, certificate_interest, certificate_maturity, certificate_break (incl. partial), certificate_renewal, fx_conversion. Gold/certificate Genesis stays in `opening_balance` with typed detail rows.
+- `transaction_type`: **no change**; multi-line journals (already required by debt schema) carry split payments, sale, exchange, break and conversion lines.
+- Chart: system equity chart account **`fx_conversion_equity`** (ledger account per Book × currency), postable only by fx_conversion. System categories: Realised gold gain, Realised gold loss, Investment selling fees & dealer deductions, Gifts received (non-cash), Gifts given, Gold loss, Certificate interest/return, Early break penalty, Tax withheld, Zakat.
 
 **Gold (Position Register)**
-- `gold_instruments` (form, karat class, fineness ppm/10k, unit weight for coins; frozen after first lot)
-- `gold_pools` (instrument, singleton flag, costing method WAC/SPECIFIC)
-- `gold_lots` (account, pool, operation ref, gross mg, net gold mg, unit count, basis components in minor units, basis method, evidence, confidence, original acquisition date + precision, zakat-wear flag)
+- `gold_instruments` (form, karat class — extensible, fineness parts per 10,000, coin identity e.g. EG pound full/half/quarter, unit weight mg; frozen after first lot)
+- `gold_pools` (instrument, singleton flag, costing WAC/SPECIFIC)
+- `gold_lots` (account, pool, operation ref, gross mg, stone/non-gold mg, net gold mg, unit count, basis components in minor units, basis method documented/declared/deemed, evidence, confidence, original acquisition date + precision, zakat personal-wear flag, receipt ref)
 - `gold_lot_movements` (append-only; operation ref; Δqty, Δbasis per component)
-- `gold_disposal_legs` + `gold_disposal_cost_assignments` (immutable)
+- `gold_disposal_legs` (kind sale/exchange/gift_out/lost/stolen, gross value, dealer deductions, physical piece ref) + `gold_disposal_cost_assignments` (immutable)
 - `gold_proceeds_attributions`, `gold_fee_attributions` (append-only versions; actual/estimated)
 - `gold_custody_locations`, `gold_custody_assignments` (append-only)
-- Guard: a generic `balance_reconciliation` can never target a gold account (INV-15).
-- Invariant tests: Gold Control balance = Σ remaining basis; no negative remainders; zero quantity ⇒ zero basis.
+- Guards: no generic `balance_reconciliation` on gold accounts; invariant tests (Gold Control = Σ remaining basis; no negative remainders; zero qty ⇒ zero basis).
 
-**Market data (local copies of relay data)**
-- `market_price_snapshots` (price key: metal, karat, market, currency, basis; value; scope shared/personal; asOf, fetchedAt, recordedAt; supersedes)
-- `market_price_observations` (append-only outcome log)
-- `valuation_snapshots` (+ per-lot lines with every input used; immutable; approval pointer)
+**Market data**
+- `market_price_snapshots` (key: metal, karat, market, currency, basis; value; scope shared/personal; asOf, fetchedAt, recordedAt; supersedes)
+- `market_price_observations` (append-only outcome: changed / confirmed_unchanged / stale / failed / rejected; may advance freshness)
+- `valuation_snapshots` (+ per-lot/per-asset lines with every input; immutable; approval pointer)
+- `reported_values` (asset ref, value incl. 0, reason, confirmed_at; append-only) — Q188
 
 **Certificates**
-- `certificate_contracts` (account 1:1, bank, product, kind, principal, start, maturity, payout frequency, payout account, auto-renew flag, state incl. matured_awaiting_settlement, renewed_from)
-- `certificate_rate_schedule` (contract, effective date, rate as scaled integer; versioned)
-- Expected interest = Scheduled Money projection (no table); actual interest = income transaction linked to the contract.
+- `certificate_contracts` (account 1:1, bank, product, kind, start, maturity, expected settlement, actual receipt, payout frequency incl. daily/upfront, default payout account, pledged flag, partial-redemption flag, renewal kind, NW basis principal/contractual, state incl. matured_awaiting_settlement, renewed_from)
+- `certificate_terms_versions` (contract, effective date, early-break terms, rate type)
+- `certificate_rate_schedule` (terms version, effective date, band from/to, rate scaled integer, index name, spread, floor, cap)
+- `certificate_receipts` (operation ref, receiving account, gross, withholding, net — known fields only)
 
 **FX**
-- `fx_rate_snapshots` (base, quote, kind, rate scaled integer + scale, source, asOf, fetchedAt)
-- `fx_conversions` (operation ref, from amount/currency, to amount/currency, effective rate, fee ref)
+- `fx_rate_snapshots` (valuation rates)
+- `fx_conversions` (operation ref, from amount/currency, to amount/currency, derived executed rate, fee ref) — sole owner of `fx_conversion_equity` postings
 
-**Net Worth / Bridge** — no source tables; optional `net_worth_period_snapshots` (frozen monthly figure + bridge + inputs).
+**Net Worth / Bridge** — no source tables; optional `net_worth_period_snapshots`.
 
-**Zakat**
-- `zakat_settings` (Book: nisab basis, annual date, Hijri offset, debt-deduction rule)
-- `zakat_hawl_records` (start, end, method)
-- `zakat_calculation_snapshots` (+ lines: asset/debt, value, price/FX used, included flag, reason)
-- Payment links to snapshot via an optional reference on the expense operation.
+**Zakat** — `zakat_settings`, `zakat_hawl_records`, `zakat_calculation_snapshots` (+ lines); payment links via optional reference.
+
+---
+
+## 11. Change log
+
+| Rev | Date | Change |
+|---|---|---|
+| 1 | 2026-12-18 | Initial proposal (5419b3b). |
+| 2 | 2026-12-18 | Product Scope Baseline v1.0 original verified (Q185–Q188 wording; §5.1 lot selection → INV-9 owner decision; §5.1 manual-price line superseded by 12-17). ChatGPT review applied: §0 adds Q185–Q188 + fixed live-price blocker; INV-4 currency compatibility; INV-7 14K + EG pound coins; INV-8 units fixed; INV-9 Specific ID vs WAC owner decision; INV-10 split payment; INV-12 exchange/gift/loss detail + Bridge valuation; INV-13 owner choice (4th method) + event date; INV-14 vs Q188; INV-16 non-cash gain; INV-20 quote calendar N/C; INV-22 unchanged-asOf rule; INV-23 removed; INV-24..32a certificate gaps (daily, upfront choice, tax, per-receipt destination, pledged, bands, index, renewal cases, partial); INV-27 Q186; INV-31 complete posting; INV-34 FX equity clearing contract; INV-36 valuation vs executed; INV-37..40a FX staleness, Q188, Q187; §7 Bridge double-count fix, in-kind, disposal at value, dated FX, accrual once; INV-47 zakat claims. |
