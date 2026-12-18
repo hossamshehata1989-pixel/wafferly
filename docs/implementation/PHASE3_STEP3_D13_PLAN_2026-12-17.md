@@ -3,7 +3,7 @@
 **Date:** 17 Dec 2026
 **Worktree / branch:** `D:\wafferly-phase3-20261217`, `phase3/uow-gates-20261217`, HEAD `3a9b04f`
 **Scope:** Owner amendment D of `PHASE3_1_PLAN`. D-13 is enforced in the Engine and is **path-scoped to the Drift path only**. The Hive path keeps its current behavior.
-**Status:** revised per the Owner amendments A–F of 17 Dec 2026 (recorded in §8), and then executed. The execution makes no schema, SQL, trigger, seed, `.drift`, `.g.dart`, `build.yaml`, `pubspec` or codegen change, and no commit or push.
+**Status:** revised per the Owner amendments A–F of 17 Dec 2026 (recorded in §8), executed and committed: plan in `6ae9e2c`, implementation in `34d3c1f`, both pushed to `origin/phase3/uow-gates-20261217`. The execution made no schema, SQL, trigger, seed, `.drift`, `.g.dart`, `build.yaml`, `pubspec` or codegen change.
 
 ---
 
