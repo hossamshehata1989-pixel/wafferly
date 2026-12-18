@@ -299,4 +299,51 @@ void main() {
     expect(idempotencyBox.get(key)?['version'], 1);
   });
 
+  test('G2 B7: replayResult is null on the Hive path, first response and '
+      'replay; the legacy summary and the stored record are unchanged',
+      () async {
+    const key = 'hive-replay-result-key';
+    const executionContext = ExecutionContext(idempotencyKey: key);
+    final operation = buildOperation(key);
+    Future<OperationSucceeded> run() async {
+      final context = FinancialEngineBootstrap.create(
+        balanceService: buildBalanceService(),
+        transactionBox: transactionBox,
+        idempotencyBox: idempotencyBox,
+      );
+      return await context.engine.execute(operation, executionContext)
+          as OperationSucceeded;
+    }
+
+    final first = await run();
+    final transactionId = transactionBox.values
+        .singleWhere((t) => t.type == TransactionType.expense)
+        .id;
+    final stored = Map<String, dynamic>.from(idempotencyBox.get(key)!);
+    expect(stored.keys, {
+      'version',
+      'resultType',
+      'requestFingerprint',
+      'summary',
+    });
+    expect(stored['version'], 2);
+    expect(stored['summary'], {
+      'createdTransactionIds': [transactionId],
+      'balanceChanges': first.summary.balanceChanges,
+      'createdMutationIds': first.summary.createdMutationIds,
+    });
+
+    await idempotencyBox.close();
+    idempotencyBox = await Hive.openBox<Map>('financial_idempotency_test');
+    final replay = await run();
+
+    expect(identical(first, replay), isFalse);
+    for (final result in [first, replay]) {
+      expect(result.replayResult, isNull);
+      expect(result.summary.createdTransactionIds, [transactionId]);
+    }
+    expect(replay.summary.balanceChanges, first.summary.balanceChanges);
+    expect(replay.summary.createdMutationIds, first.summary.createdMutationIds);
+    expect(idempotencyBox.get(key), stored);
+  });
 }

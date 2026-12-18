@@ -1,6 +1,7 @@
 import '../../core/money/money.dart';
 import '../execution/financial_execution_summary.dart';
 import '../resolution/resolution.dart';
+import 'financial_operation_replay_result.dart';
 
 sealed class OperationResult {
   const OperationResult();
@@ -9,7 +10,11 @@ sealed class OperationResult {
 final class OperationSucceeded extends OperationResult {
   final FinancialExecutionSummary summary;
 
-  const OperationSucceeded({required this.summary});
+  /// The D-13 durable result. Set on the Drift path only; `null` on the Hive
+  /// path, whose result stays [summary].
+  final FinancialOperationReplayResult? replayResult;
+
+  const OperationSucceeded({required this.summary, this.replayResult});
 }
 
 final class OperationFailed extends OperationResult {

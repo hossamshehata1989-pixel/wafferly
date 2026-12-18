@@ -4,7 +4,6 @@ import 'package:drift/drift.dart';
 
 import '../../core/money/money.dart';
 import '../../financial_engine/domain/financial_transaction_record.dart';
-import '../../financial_engine/execution/financial_execution_summary.dart';
 import '../../financial_engine/execution/operation_execution_envelope.dart';
 import '../../financial_engine/idempotency/idempotency_guard.dart';
 import '../../financial_engine/idempotency/operation_identity_key.dart';
@@ -14,6 +13,7 @@ import '../../financial_engine/operations/operation_kind.dart';
 import '../../financial_engine/operations/operation_namespace.dart';
 import '../../financial_engine/planning/entry_line.dart';
 import '../../financial_engine/planning/financial_execution_plan.dart';
+import '../../financial_engine/results/financial_operation_replay_result.dart';
 import '../../financial_engine/results/operation_result.dart';
 import 'drift_idempotency_store.dart';
 import 'drift_persistence_mappers.dart';
@@ -128,9 +128,9 @@ final class DriftOperationPersistenceCoordinator {
   final DriftOpeningBalanceExpectations _expectations;
   final DriftLedgerAccountResolver _ledgerAccounts;
 
-  /// Persists [plan] for [envelope]; returns the created transaction ids in
-  /// result-ordinal order.
-  Future<List<String>> persist(
+  /// Persists [plan] for [envelope]; returns the D-13 result read back from
+  /// the stored rows, the same value every replay returns.
+  Future<FinancialOperationReplayResult> persist(
     FinancialExecutionPlan plan,
     OperationExecutionEnvelope envelope,
   ) async {
@@ -155,11 +155,11 @@ final class DriftOperationPersistenceCoordinator {
       throw const DriftPersistenceException('clock_not_utc');
     }
     final bookId = envelope.scope.bookId;
-    final identityKey = OperationIdentityKey(
+    final identity = OperationIdentityKey(
       bookId: bookId,
       namespace: envelope.namespace,
       operationId: envelope.operationId,
-    ).encode();
+    );
 
     return _db.transaction(() async {
       // ---- 0. The D-2 key may have been committed by another Engine
@@ -167,7 +167,7 @@ final class DriftOperationPersistenceCoordinator {
       // stored state: a matching request replays it, anything else is a
       // conflict or an integrity failure. Never a constraint error, never a
       // second write, never completion of partial data.
-      final committed = await _committedResult(identityKey, envelope);
+      final committed = await _committedResult(identity.encode(), envelope);
       if (committed != null) return committed;
 
       // ---- 1. Preparation: reads and validation only. Every typed failure
@@ -353,7 +353,10 @@ final class DriftOperationPersistenceCoordinator {
         'operation_id, ordinal, transaction_id) VALUES (?, ?, ?, 1, ?)',
         [bookId, namespace, operationId, record.transactionId],
       );
-      return <String>[record.transactionId];
+
+      // ---- 3. Completeness before commit (D-13 §5 step 9). An incomplete
+      // result throws, so the whole transaction rolls back.
+      return _committed.readReplayResult(identity);
     });
   }
 
@@ -361,7 +364,7 @@ final class DriftOperationPersistenceCoordinator {
   /// `null` when nothing is committed. Another Principal or payload is an
   /// [IdempotencyConflictException]; incomplete state is a
   /// `DriftIdempotencyIntegrityException`.
-  Future<List<String>?> _committedResult(
+  Future<FinancialOperationReplayResult?> _committedResult(
     String identityKey,
     OperationExecutionEnvelope envelope,
   ) async {
@@ -377,9 +380,7 @@ final class DriftOperationPersistenceCoordinator {
         message: 'The key was already committed for a different request.',
       );
     }
-    return List<String>.unmodifiable(
-      (stored.result as OperationSucceeded).summary.createdTransactionIds,
-    );
+    return (stored.result as OperationSucceeded).replayResult!;
   }
 
   /// Expense semantics (R4): debit the Book's Expense Ledger Account and
@@ -636,13 +637,8 @@ final class DriftFinancialExecutor implements ScopedFinancialExecutor {
     OperationExecutionEnvelope envelope,
   ) async {
     try {
-      final transactionIds = await _coordinator.persist(plan, envelope);
-      return OperationSucceeded(
-        summary: FinancialExecutionSummary(
-          createdTransactionIds: List.unmodifiable(transactionIds),
-          balanceChanges: const {},
-          createdMutationIds: const [],
-        ),
+      return DriftIdempotencyStore.succeeded(
+        await _coordinator.persist(plan, envelope),
       );
     } catch (error) {
       return OperationFailed(error: error);

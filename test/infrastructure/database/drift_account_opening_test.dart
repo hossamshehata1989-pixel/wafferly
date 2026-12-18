@@ -24,6 +24,7 @@ import 'package:wafferly/financial_engine/operations/operation_kind.dart';
 import 'package:wafferly/financial_engine/operations/operation_namespace.dart';
 import 'package:wafferly/financial_engine/planning/entry_line.dart';
 import 'package:wafferly/financial_engine/planning/financial_execution_plan.dart';
+import 'package:wafferly/financial_engine/results/financial_operation_replay_result.dart';
 import 'package:wafferly/financial_engine/results/operation_result.dart';
 import 'package:wafferly/infrastructure/database/drift_account_opening_service.dart';
 import 'package:wafferly/infrastructure/database/drift_financial_engine_factory.dart';
@@ -220,6 +221,10 @@ Future<DriftAccountOpeningResult> _open(
   String book = 'b1',
   String principal = 'p1',
 }) => engine.openAccount(request, _ctx(key), scope: _scope(book, principal));
+
+List<String> _createdIds(FinancialOperationReplayResult result) => [
+  for (final created in result.createdTransactions) created.transactionId,
+];
 
 Matcher _rejected(String reason) =>
     isA<DriftAccountOpeningRejected>().having((r) => r.reason, 'reason', reason);
@@ -1357,7 +1362,7 @@ void main() {
 
       // The valid content persists.
       expect(
-        await coordinator.persist(
+        _createdIds(await coordinator.persist(
           _plan([
             EntryLine(
               accountId: driftExpenseAccountSymbol,
@@ -1366,7 +1371,7 @@ void main() {
             EntryLine(accountId: 'wallet', credit: Money.parse('10')),
           ], record),
           expenseEnvelope,
-        ),
+        )),
         ['txn-direct'],
       );
     });
@@ -1516,7 +1521,7 @@ void main() {
       final before = await env.counts();
 
       expect(
-        await coordinator.persist(
+        _createdIds(await coordinator.persist(
           plan,
           _envelope(
             OperationKind.expense,
@@ -1524,7 +1529,7 @@ void main() {
             'exp-committed',
             fingerprint: fingerprint,
           ),
-        ),
+        )),
         ids,
       );
       await expectLater(
