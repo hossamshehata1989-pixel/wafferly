@@ -1236,6 +1236,63 @@ void main() {
       expect(await env.counts(), before);
     });
 
+    /// Persists an otherwise valid asset Opening Balance plan for `acct_r4`
+    /// with [record], expects the R4 'transaction record' failure, and checks
+    /// that no row was written before the failure or after the rollback.
+    Future<void> expectRecordRejected(FinancialTransactionRecord record) async {
+      final before = await env.counts();
+      await withOpeningAccount((coordinator) async {
+        final inside = await env.counts();
+        await expectLater(
+          coordinator.persist(
+            _plan([
+              EntryLine(accountId: 'acct_r4', debit: Money.parse('10')),
+              EntryLine(
+                accountId: driftOpeningBalanceEquitySymbol,
+                credit: Money.parse('10'),
+              ),
+            ], record),
+            envelope,
+          ),
+          throwsA(
+            isA<DriftPersistenceException>()
+                .having(
+                  (e) => e.reason,
+                  'reason',
+                  'opening_balance_plan_semantics',
+                )
+                .having((e) => e.detail, 'detail', 'transaction record'),
+          ),
+        );
+        expect(await env.counts(), inside);
+      });
+      expect(await env.counts(), before);
+    }
+
+    test('a real category on an Opening Balance plan is rejected, never '
+        'silently stored as NULL; zero rows written', () async {
+      await expectRecordRejected(
+        _txRecord(
+          type: 'initial_balance',
+          to: 'acct_r4',
+          category: 'groceries',
+          source: 'account_creation',
+        ),
+      );
+    });
+
+    test('an Opening Balance plan whose source is not account_creation is '
+        'rejected; zero rows written', () async {
+      await expectRecordRejected(
+        _txRecord(
+          type: 'initial_balance',
+          to: 'acct_r4',
+          category: 'initial_balance',
+          source: 'manual',
+        ),
+      );
+    });
+
     test('Expense: wrong accounts, directions, amounts or line count are '
         'rejected before any write', () async {
       final engine = env.engine();

@@ -485,10 +485,17 @@ final class DriftOperationPersistenceCoordinator {
     }
 
     final isAsset = nature == 'asset';
+    // 'initial_balance' is the shared Planner's category marker for Opening
+    // Balance plans. It is stored as NULL by design: the schema CHECK requires
+    // a NULL category on initial_balance rows. Any other category is rejected
+    // here rather than silently dropped.
+    final category = record.categoryId;
     if (record.amount != expectation.amount ||
         record.currencyCode != expectation.currencyCode ||
         occurredAtUtc != expectation.occurredAtUtc ||
+        (category != null && category != 'initial_balance') ||
         record.subCategoryId != null ||
+        record.source != 'account_creation' ||
         (isAsset
             ? (record.toAccountId != accountId || record.fromAccountId != null)
             : (record.fromAccountId != accountId ||
