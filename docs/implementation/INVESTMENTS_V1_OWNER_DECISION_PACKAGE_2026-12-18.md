@@ -187,6 +187,7 @@ Wafferly calculates and explains; it does not issue fatwas. Each choice is shown
 | **INV-49** | Deductible debts | Default: amounts due on or before the zakat date; option: plus next 12 months of installments. |
 | **INV-50** | Hijri calendar | Umm al-Qura with user ±1/±2 day adjustment; needs a dependency decision (OD-08). |
 | **INV-51** | Output and payment | Frozen calculation snapshot (all values, prices, FX, nisab price, debts, method). Payment = separate confirmed expense "Zakat", optionally linked. Nothing auto-posted. |
+| **INV-51a** | Tithe (العشور) | **OWNER DECISION 2026-12-18 (card): V2.** V1 ships only a system expense category "Tithe (العشور)" so giving is recorded correctly from day one. V2 design direction: % of income actually received (user picks rate, gross/net, income categories), due vs paid as a projection, payment = user-confirmed expense; no nisab/hawl, nothing auto-posted. |
 
 ---
 
@@ -212,7 +213,7 @@ Names are proposals; the migration thread fixes DDL. Option C style.
 - `account_types`: keep `gold`, `certificates`; remove `stocks`, `investment`.
 - `operation_namespaces` (D-13): gold_purchase, gold_recognition, gold_sale, gold_exchange, gold_gift_in, gold_gift_out, gold_loss (lost/stolen reason), certificate_purchase, certificate_interest, certificate_maturity, certificate_break (incl. partial), certificate_renewal, fx_conversion, fx_conversion_settlement. Gold/certificate Genesis stays in `opening_balance` with typed detail rows.
 - `transaction_type`: **no change**; multi-line journals (already required by debt schema) carry split payments, sale, exchange, break and conversion lines.
-- Chart: system equity chart account **`fx_conversion_equity`** (ledger account per Book × currency), postable only by the `fx_conversion` and `fx_conversion_settlement` namespaces, under INV-34 posting rules. System categories: Realised gold gain, Realised gold loss, Investment selling fees & dealer deductions, Gifts received (non-cash), Gifts given, Gold loss, Certificate interest/return, Early break penalty, Tax withheld, Zakat.
+- Chart: system equity chart account **`fx_conversion_equity`** (ledger account per Book × currency), postable only by the `fx_conversion` and `fx_conversion_settlement` namespaces, under INV-34 posting rules. System categories: Realised gold gain, Realised gold loss, Investment selling fees & dealer deductions, Gifts received (non-cash), Gifts given, Gold loss, Certificate interest/return, Early break penalty, Tax withheld, Zakat, Tithe (العشور).
 
 **Gold (Position Register)**
 - `gold_instruments` (form, karat class — extensible, fineness parts per 10,000, coin identity e.g. EG pound full/half/quarter, unit weight mg; frozen after first lot)
@@ -253,6 +254,7 @@ Names are proposals; the migration thread fixes DDL. Option C style.
 | Rev | Date | Change |
 |---|---|---|
 | 1 | 2026-12-18 | Initial proposal (5419b3b). |
+| 2.4b | 2026-12-18 | INV-51a tithe: V2 by owner; V1 adds expense category only. |
 | 2.4a | 2026-12-18 | Stale phrase in INV-34 execution states fixed: "refunded if the transfer is refunded" (was "reversed if refunded"). |
 | 2.4 | 2026-12-18 | ChatGPT Rev 2.3 verification: §5↔§10 aligned — both FX namespaces may post to fx_conversion_equity with per-namespace posting rules; fx_conversions holds initiating + settlement operation refs; one state model completed / in_transit → settled / refunded (reversal = correction link, not a state); refund produces refund-currency results only. |
 | 2.3 | 2026-12-18 | ChatGPT Rev 2.2 verification: INV-34 one-sided conversion = two D-13 operations (fx_conversion + fx_conversion_settlement) with own keys/UoW on one fx_conversions record; Q187 in-transit receivable vs Expected kept apart; partial refund example; namespace added in §10. |
