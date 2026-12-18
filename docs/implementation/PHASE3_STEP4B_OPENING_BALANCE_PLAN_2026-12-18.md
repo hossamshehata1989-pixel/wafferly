@@ -399,6 +399,8 @@ Gate 8.0 ran on the real path: production holder settings, the factory-built Eng
 3. **Engine failure rolls back the outer unit:** the `OperationFailed` is turned into a throw, and the whole unit rolls back, including the Account rows.
 4. **Commit-time failure rolls back the whole unit:** a deferred-FK failure at the outer COMMIT rolls back the whole unit, and the connection stays usable.
 
+Scope limitation: The nested Engine operation exercised by Gate 8.0 was an Expense, which was the operation available on the Drift persistence path at the time. Gate 8.0 validates the real Engine/Guard/Store/coordinator transaction integration and rollback behavior; it does not constitute an end-to-end test of an Opening Balance command through the Engine. Opening Balance persistence through `openAccount` on the real Drift database is covered separately by the Step 4b tests in `test/infrastructure/database/drift_account_opening_test.dart` (35 tests, see §13.2).
+
 ### 13.2 Validation evidence
 
 | Check | Baseline (`3f09f62`, clean tree) | After Step 4b |
