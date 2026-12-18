@@ -1,9 +1,10 @@
 # Loan Schedule Input Contract — V1
 
-**Status:** Proposed (rev 3). Each rule is labelled **[Existing]** (already accepted elsewhere, cited) or **[New]** (needs owner approval in this document).
+**Status:** Proposed (rev 4). Each rule is labelled **[Existing]** (already accepted elsewhere, cited) or **[New]** (needs owner approval in this document).
 **Date:** 2026-12-18
 **Revision history:** rev 1 at 9575b63. Rev 2 applies ChatGPT's library status report (2026-12-18): rules labelled existing vs new; weekly reconciled with ADR-053 Addendum 01; term defined as an input convenience; EOM extended explicitly to multi-month frequencies; day-count exclusion stated; n ≤ 600 cap removed.
 Rev 3 applies ChatGPT's review of rev 2: Disbursement Date naming and meaning; calculated due dates editable without losing the calculated split; DUE/OVERDUE tied to the confirmed contractual date; rounding boundaries; technical bound on n; §13 lists every [New] rule in one approval scope.
+Rev 4 applies ChatGPT's review of rev 3 (1f4afb2): when a due date becomes confirmed (§5.7); Disbursement Date wording in §10; §11 and §12 completed. Cross-checked against the library copies of ADR-052 (accepted 2026-11-18), ADR-084 (updated 2026-11-17) and FIN-MVP V1.4 received 2026-12-18 (project files `debt-engine/chatgpt-library-2026-12-18/`).
 **Closes (once accepted):** Decision Package gap I.6.
 **Related:** ADR-046 (monthly due-date rollover), ADR-052 (financing contract model; canonical version in the ChatGPT library), ADR-053 + Addendum 01, ADR-054 + Addendum 01, FIN-MVP V1.4 + Amendment 01, `FINANCING_FEE_AND_INSURANCE_CONTRACT_2026-12-17.md`, Decision Package A2–A4
 **Code checked:** `origin/feature/drift-cutover` `lib/financing/domain/` (rate model, amortization, schedule generator); Hive models `lib/models/financing/` (contract, schedule, installment).
@@ -69,6 +70,7 @@ Rev 3 applies ChatGPT's review of rev 2: Disbursement Date naming and meaning; c
 7. **Weekends and holidays: no automatic shifting in V1** [New]. Wafferly never invents a replacement date.
    - The user can **edit the due date of any calculated row** (for example the bank moved it because of a holiday). Editing a date keeps the row's principal/interest split and its `ComponentSource` (`wafferlyCalculated`); the schedule is **not** converted to `totalOnly`. The edited date is marked as user/provider-entered.
    - Before the schedule is saved, a date edit only changes that row. Interest is not recalculated for the changed day count (regular periods, §3).
+   - **When a date becomes confirmed:** a calculated or edited due date becomes the confirmed contractual due date only when the user reviews the schedule and confirms saving it. Before that, no DUE / OVERDUE state and no reminder is produced from it.
    - DUE / OVERDUE status follows the confirmed contractual due date (as calculated, or as edited by the user) and the remaining unpaid amount, never a date the app guessed (FIN-MVP V1.4 separates due date from payment status). A calculated date falling on a holiday does not by itself make an installment overdue in reminders or Safe to Spend until that confirmed date has passed.
 8. **Irregular first period / grace** [Existing exclusion: FIN-MVP V1.4, ADR-053 Add. 01]: Wafferly calculates regular periods only. If the start-to-first-due gap is not one period, the result screen says **"estimate based on regular periods"**. The bank check (§7) applies.
 
@@ -95,7 +97,7 @@ Inputs: installment amount (or list), frequency (any in §3), n, first due date.
 
 ## 10. Validation summary (reject)
 
-Frequency missing or outside §3; `periodsPerYear` supplied and different from the frequency; both or neither of n and term; non-whole n from a term; term in years for weekly; n < 1; missing first due date; first due date not after start date (when given); principal ≤ 0; rate < 0; excess precision; method missing on the calculated tab.
+Frequency missing or outside §3; `periodsPerYear` supplied and different from the frequency; both or neither of n and term; non-whole n from a term; term in years for weekly; n < 1; missing first due date; first due date not after the optional Disbursement Date (when provided); n above the technical safety bound (rejected before generation, never truncated); principal ≤ 0; rate < 0; excess precision; method missing on the calculated tab.
 
 ## 11. Required code changes (when implementation is allowed)
 
@@ -104,6 +106,10 @@ Frequency missing or outside §3; `periodsPerYear` supplied and different from t
 3. Month stepping from the original anchor for 1/3/6/12-month steps; tests (F4).
 4. Term → n conversion (F6).
 5. Fee handling per fee contract (F5).
+6. Persist per-row due-date edits with their entry source (user/provider-entered), keeping the row's principal/interest split and `ComponentSource` unchanged (§5.7).
+7. Persist manual-tab row edits (dates and amounts) as entered (§9).
+8. Enforce the technical safety bound on n before schedule generation, with a documented reason (§4).
+9. Schedule rows reuse the Commitment / ScheduleRule / ScheduleOccurrence infrastructure where it fits; no parallel scheduling engine (ADR-052 §5).
 
 ## 12. Tests
 
@@ -123,6 +129,10 @@ Frequency missing or outside §3; `periodsPerYear` supplied and different from t
 14. Semi-annual from 31 Jan → 31 Jul, 31 Jan, 31 Jul (anchor kept).
 15. Editing a calculated row's date (holiday) keeps its split and `wafferlyCalculated`; schedule not converted to total-only; status follows the edited date.
 16. Rounding in a non-2-decimal currency uses that currency's minor units; Σ principal = principal; closing balance 0.
+17. A calculated date that is not yet confirmed (schedule not saved) produces no DUE / OVERDUE state and no reminder.
+18. A date edit survives save and reload, and the row's split and `ComponentSource` are unchanged.
+19. n above the technical bound is rejected before generation; nothing is truncated or adjusted silently.
+20. Manual-tab date and amount edits are saved and reloaded exactly as entered.
 
 ## 13. Approval scope
 
