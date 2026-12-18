@@ -433,3 +433,6 @@ Owner decision: **Approved L1–L3** (Hossam, 2026-12-18). The ADR-080 addendum 
 **2026-12-18 12:27 Cairo, owner decision:** Wafferly's policy is financial truth: the ledger must always match reality, so an option that leaves a real money movement unrecordable is not acceptable. Refund-caused ADR-063 payment refunds and ADR-061 closure are in V1 (FIN-MVP Amendment 03). The documents stay Proposed until the owner formally accepts them.
 
 **2026-12-18 12:35 Cairo:** Hossam said "موافق". Marked **Accepted**: ADR-080 Addendum 01, Financed Purchase Refund Policy, ADR-058 Addendum 01, FIN-MVP Amendments 02 and 03. L2 is formally replaced by purchase clearing.
+
+
+**2026-12-18 14:38 Cairo:** Gap **I.6 closed**. Hossam accepted `LOAN_SCHEDULE_INPUT_CONTRACT_2026-12-18.md` (rev 4) including all nine [New] rules in its §13.

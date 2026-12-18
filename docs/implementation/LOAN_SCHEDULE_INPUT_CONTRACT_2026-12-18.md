@@ -1,6 +1,6 @@
 # Loan Schedule Input Contract — V1
 
-**Status:** Proposed (rev 4). Each rule is labelled **[Existing]** (already accepted elsewhere, cited) or **[New]** (needs owner approval in this document).
+**Status:** Accepted by the owner on 2026-12-18 14:38 Cairo (rev 4), after ChatGPT's review. All nine [New] rules in §13 are approved. Design decision only: no Hive/Drift change or code before migration gates A, B and C close. Each rule is labelled **[Existing]** (already accepted elsewhere, cited) or **[New]** (needs owner approval in this document).
 **Date:** 2026-12-18
 **Revision history:** rev 1 at 9575b63. Rev 2 applies ChatGPT's library status report (2026-12-18): rules labelled existing vs new; weekly reconciled with ADR-053 Addendum 01; term defined as an input convenience; EOM extended explicitly to multi-month frequencies; day-count exclusion stated; n ≤ 600 cap removed.
 Rev 3 applies ChatGPT's review of rev 2: Disbursement Date naming and meaning; calculated due dates editable without losing the calculated split; DUE/OVERDUE tied to the confirmed contractual date; rounding boundaries; technical bound on n; §13 lists every [New] rule in one approval scope.
