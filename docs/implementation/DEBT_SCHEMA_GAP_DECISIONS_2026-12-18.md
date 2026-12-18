@@ -104,6 +104,10 @@ ADR-086 D-08 posts nothing until both sides are confirmed and records a one-side
 
 Commitments get an **explicit currency** (validated against any linked account), as SCHEMA_V4_RECONCILED_TARGET_SPEC_PROPOSAL §8 recommends. Safe to Spend, Temporary Debt repayment (per currency, G1/G2) and personal-debt expected dates (G6) all need it.
 
+## G14. Financing contract must not be card-only (from the Rev 9 crosswalk)
+
+The crosswalk (2026-12-09) found that the Schema v3 `financing_contracts` requires an origin credit-card charge, so it only fits card installment conversion. **Requirement:** one shared financing contract/schedule/installment capability whose origin depends on the product: card conversion (origin card charge, ADR-070), BNPL (PurchaseGroup or provider plan, ADR-080 Add. 01), loan (disbursement, no purchase origin), existing financing onboarding (ADR-084, no origin transaction). Product identity (loan vs BNPL vs card plan) stays explicit; BNPL is never stored as a loan. The card specialist tables from v3 that the baseline must keep: card profile (limit, cycle closing day, due-date rule, reminder days), statement–installment contribution link (ADR-069), conversion receipt; the card statement record of G4 joins them. No generic debt table or debt balance (crosswalk §6: excluded).
+
 ## G10. Status hygiene for the schema requirements file
 
 Rev 5 of the schema requirements file cites the accepted versions: ADR-080 Add. 01, Financed Purchase Refund Policy, ADR-058 Add. 01, FIN-MVP Am. 02 and 03 (all accepted 2026-12-18), Safe to Spend rev 3 (accepted 2026-12-18), loan schedule input contract rev 4 (accepted 2026-12-18), and adds G1–G9.
@@ -112,4 +116,4 @@ Rev 5 of the schema requirements file cites the accepted versions: ADR-080 Add. 
 
 Uploaded and checked 2026-12-18 (`debt-engine/originals-2026-12-18b/`, SHA256SUMS.txt): ADR-086 Owner Decision Record and R2, ADR-085 draft (superseded by ADR-084), MIGRATION_GATE_STATUS(6) .diff (the .md does not exist), SCHEMA_V4_RECONCILED_TARGET_SPEC_PROPOSAL, GENERIC_DEBT D2-R, D4, D5 posting matrix. D4 and the D5 matrix match C1–C6 and G6. The reconciled target spec §5 matches G3 (no separate Temporary Debt cycle record).
 
-Still not received: `WAFFERLY_SCHEMA_V3_TO_PRIME86_DEBT_DOMAIN_CROSSWALK_REV9_2026-12-09.md` (listed by ChatGPT but not in the upload).
+Crosswalk Rev 9 received later the same day and checked: it confirms the six-product taxonomy, one debt command entry, no generic debt table or balance, and adds G14.
