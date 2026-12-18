@@ -1,6 +1,6 @@
 # ADR-058 Addendum 01 — Refund-Caused, Provider-Entered Schedule Revision
 
-**Status:** Proposed
+**Status:** Proposed (rev 2: settled-row wording and test 9 per ChatGPT final review of dc6ea1a)
 **Date:** 2026-12-18
 **Amends:** ADR-058 (Financing Contract Rescheduling / Restructuring Policy)
 **Owner decision (Hossam, 2026-12-18):** excluding provider plan changes after a refund would block users. When a bank or BNPL provider changes the installments because of a merchant refund, the user enters the provider's new installments manually.
@@ -27,15 +27,15 @@ ADR-058 gains one narrow event kind: **refund-caused, provider-entered schedule 
 ## 3. Eligible rows
 
 1. Only rows that are due on or after the effective date, **fully unpaid**, and **not overdue** at the time of the revision are superseded.
-2. Settled rows, rows with **any** effective payment allocation (partial included) and overdue rows are kept unchanged and stay obligations. The revised schedule starts after them, with no overlap.
+2. **Settled rows** are preserved unchanged as historical records and are **not** outstanding obligations. Rows with **any** effective payment allocation (partial included) and **overdue unpaid** rows are kept unchanged; any remaining unpaid amount on them continues to be an obligation. The revised schedule starts after the latest retained row, with no overlap.
 3. The effective date is explicit and not inferred from the clock (ADR-058 §5). It must not be earlier than the latest kept row's due date.
 
 ## 4. Inputs and validation
 
-Inputs: contract, causing refund, effective date, and the provider's future rows (each a due date and an installment amount; optionally a principal / interest / fee split if the provider shows one).
+Inputs: contract, causing refund, effective date, and the provider's future rows (the list may be **empty** when the refund cleared the whole remaining obligation) (each a due date and an installment amount; optionally a principal / interest / fee split if the provider shows one).
 
 Hard validations (reject):
-- each amount > 0, in the contract currency, with the currency's precision;
+- each amount (if any rows) > 0, in the contract currency, with the currency's precision;
 - dates valid, strictly increasing, no duplicates, none before the effective date;
 - the new version does not overlap any active version or any kept row;
 - no superseded row has an effective payment allocation;
@@ -44,7 +44,7 @@ Hard validations (reject):
 
 Consistency check (warning only, never a block, never a write-off):
 - `providerConfirmed` rows: compare the sum of future principal components with the current effective outstanding financed principal.
-- `totalOnly` rows: compare the sum of future installments with the current outstanding financed amount, labelled as **approximate** ("includes interest or fees, not an exact match").
+- `totalOnly` rows: compare the sum of future installments plus the unpaid remainder of retained rows with the current outstanding financed amount, labelled as **approximate** ("includes interest or fees, not an exact match").
 - If the new figure is lower, show the difference and require explicit confirmation. The liability stays unchanged. The UI says that a real waiver needs to be recorded separately.
 
 ## 5. Identity, provenance, routing
@@ -65,3 +65,4 @@ Consistency check (warning only, never a block, never a write-off):
 6. Original contract principal and terms unchanged after revision.
 7. Routing: Core routes to the correct adapter; no direct write.
 8. A closed card statement is unchanged by the revision.
+9. A settled row is preserved unchanged and is excluded from the outstanding-obligation figure used in the consistency check; the unpaid remainder of a partially paid row is included.

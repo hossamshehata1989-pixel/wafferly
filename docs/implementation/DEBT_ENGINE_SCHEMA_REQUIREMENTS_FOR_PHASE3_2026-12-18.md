@@ -2,7 +2,7 @@
 
 **Status:** Requirements input for the Hive→Drift Phase 3 schema work. This is **not** a schema design and **not** a schema change.
 **Date:** 2026-12-18
-**Revision:** rev 3 (2026-12-18). Rev 3 adds `bnpl_refund`, BNPL split refunds, the refund-caused schedule-revision event and schedule versions (owner decision 2026-12-18, ChatGPT review of 9b8c2d2). Rev 2: Rev 1 said the catalog decision was pending and deferred two items. That is superseded: enum Option C was already decided by the owner (2026-12-17), and the migration thread confirmed it. The ADR-080 itemized addendum and the card refund policy are now written (Proposed), and this file includes what they need.
+**Revision:** rev 4 (2026-12-18): refund-contract links for card and BNPL, common underlying refund reference, confirmed-receipt rule, three separate atomicity boundaries, ADR-063 scope label (ChatGPT final review of dc6ea1a). Rev 3: Rev 3 adds `bnpl_refund`, BNPL split refunds, the refund-caused schedule-revision event and schedule versions (owner decision 2026-12-18, ChatGPT review of 9b8c2d2). Rev 2: Rev 1 said the catalog decision was pending and deferred two items. That is superseded: enum Option C was already decided by the owner (2026-12-17), and the migration thread confirmed it. The ADR-080 itemized addendum and the card refund policy are now written (Proposed), and this file includes what they need.
 
 **Why this exists:** The owner asked (2026-12-18) that debt design work must not conflict with the migration or cause rework. This file lists what the debt engine will need, so the Phase 3 baseline can include it once instead of being reworked later.
 
@@ -42,11 +42,14 @@ Each is an operation namespace (Option C) mapped to existing transaction shapes,
 
 Validation branches needed for the new namespaces:
 - `financed_purchase`: Σ item amounts = P; 0 ≤ D < P; same Book and currency on every line; permitted source/destination accounts per role; exactly one financed component and one contract; **zero-clearing postcondition before commit** (abort on non-zero).
-- `card_refund`: R = R_L + R_C > 0; one logical operation may carry both debit legs and several category credits; cumulative refunds per charge or item line ≤ original amount across all destinations, checked in-transaction; same currency as the card liability account (FX rejected in V1); card liability may go to a credit balance.
-- `bnpl_refund`: same split, cap and currency rules (BNPL contract currency); R_L ≤ the contract's outstanding liability (no BNPL credit balance in V1).
-- ADR-063 financing-payment refund: a distinct compensating operation (Dr receiving account / Cr liability), never accepted under the two refund namespaces.
+- `card_refund`: R = R_L + R_C > 0; one logical operation may carry both debit legs and several category credits; cumulative refunds per charge or item line ≤ original amount across all destinations, checked in-transaction; same currency as the card liability account (FX rejected in V1); card liability may go to a credit balance; the asset debit R_C is permitted **only after the user confirms the money was actually received**.
+- `bnpl_refund`: same split, cap and currency rules (BNPL contract currency); R_L ≤ the contract's outstanding liability (no BNPL credit balance in V1); R_C only after confirmed receipt.
+- ADR-063 financing-payment refund: a distinct compensating operation (Dr receiving account / Cr liability), never accepted under the two refund namespaces. **Deferred under FIN-MVP V1.4**; in V1 only if FIN-MVP Amendment 03 (Proposed, refund-caused only) is approved. Leaving room for it in the baseline avoids later rework either way.
 
-Idempotency and atomicity for both: one durable operation identity; ordered created-transaction result (D-13) identical on replay; group, links, journals, card conversion or BNPL contract and schedule, and idempotency receipt commit or roll back together.
+Atomicity and idempotency, three separate boundaries (one durable identity each; D-13 result identical on replay):
+- `financed_purchase`: PurchaseGroup, line and funding links, journals, card conversion or BNPL contract and schedule, zero-clearing guard and idempotency receipt commit together.
+- `card_refund` / `bnpl_refund`: refund transactions, refund links and idempotency receipt commit together. A refund never creates or edits the PurchaseGroup, contract or schedule in the same write.
+- Schedule revision: new schedule version, superseded-row marks and revision idempotency record commit together in their own non-financial UnitOfWork, with an empty D-13 transaction list.
 
 ## 3. Itemized financed purchases: L2 replaced
 
@@ -62,7 +65,8 @@ Names and keys are decided at the schema gate.
 - Saving Circle: circle, share, terms version, turn swap, dues link, payout reconciliation, allocation lines.
 - PurchaseGroup header (ADR-080) plus line link (group id, ordinal, transaction id) for itemized purchases.
 - Funding link (group id, role `down_payment` / `financed`, transaction id) and group → financing contract (exactly one).
-- Refund link: refund operation → original card charge or item line (and its group), plus financing contract when converted.
+- Refund link: refund operation → original card charge or item line (and its group), and → the financing contract **whenever one exists: card conversion (ADR-070) or BNPL contract**.
+- Underlying refund reference: one provider/merchant refund may be posted as several `card_refund`/`bnpl_refund` operations (each with its own operation id and idempotency); they share a common underlying refund reference.
 - **Refund-caused schedule revision event** (ADR-058 Addendum 01): its own stable identity, separate from the refund operation id; Book, Principal Initiator, contract id, causing refund id, effective date, old and new version ids; durable idempotency record. Non-financial: no journal, no `transaction_type`, empty D-13 transaction list; still a durable domain mutation committed in one Drift transaction.
 - Financing schedule **versions**: link old → new, mark the effective version, keep superseded rows. Row eligibility: settled rows, rows with any payment allocation and overdue rows are kept; no overlap between versions or with kept rows. `ComponentSource` per revised row is `providerConfirmed` or `totalOnly`; `wafferlyCalculated` is not allowed for revisions.
 - The financing contract keeps its original principal and terms; no mutable outstanding balance column.
