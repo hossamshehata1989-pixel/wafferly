@@ -1,6 +1,6 @@
 # Debt Engine — Schema Gap Decisions before the Phase 3 Baseline
 
-**Status:** Proposed (rev 1.1: migration-thread notes on OD-06, exact-key lookup, G8 columns), awaiting owner approval. Items marked **[Waiting for source]** stay open until the original files are uploaded and checked.
+**Status:** Proposed (rev 2: originals uploaded 2026-12-18 and checked; G5 and G9 closed against sources; G11–G13 added). Earlier: rev 1.1 migration-thread notes on OD-06, exact-key lookup, G8 columns., awaiting owner approval. Items marked **[Waiting for source]** stay open until the original files are uploaded and checked.
 **Date:** 2026-12-18
 **Why:** The owner asked (2026-12-18) that every debt decision that affects the schema is closed before the Phase 3 baseline, so the schema is not reworked later. ChatGPT's library review (2026-12-18) and the advisor's check of `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md` rev 4 found the gaps below.
 **Rule applied:** Wafferly is the financial truth: the ledger must always match reality, and every real money movement must be recordable (standing owner rule, 2026-12-18). Where one option would leave real money unrecordable, it is closed here, not offered.
@@ -51,8 +51,13 @@ Nothing here authorises a schema, Hive, Drift or code change. Physical names and
 
 ## G5. Paying a debt from another debt or from several sources (ADR-086)
 
-**[Waiting for source]** ChatGPT reports owner-approved directions (2026-11-20): one logical settlement can be funded by several accounts, including a credit card; card-to-card allowed (no self-settlement); no second purchase expense; transfer shape with its own classification; funding fees separate and linked; whole-operation correction. Requirement for the schema (to be checked against the originals): settlement identity, one beneficiary liability, one or more funding legs (account, amount to beneficiary, amount charged to source, linked fee), deterministic leg identity, durable receipt, same Book and currency, beneficiary ≠ funding account, atomic whole correction.
-- Credit-limit check on card-funded settlement: **warning, not a block**. If the bank actually charged the card, the movement happened and must be recordable.
+**Sources (uploaded 2026-12-18, project files `debt-engine/originals-2026-12-18b/`):** ADR-086 Owner Decision Record 2026-11-20 (D-01…D-14 owner-approved directions) and ADR-086 R2 (Proposed). Kept as approved: one thin Liability Settlement capability, separate from ADR-051 card bill payment; beneficiaries = BNPL/installment, loan, credit card; funding = cash/liquid, bank, debit-card account (as its own asset), credit card; card-to-card allowed, never the same account; several funding legs per settlement; one logical operation identity plus deterministic leg and fee identities; `transfer` shape with its own classification (never `credit_card_charge`); no second purchase expense; funding-source fee recorded separately only when the user confirms it; later card interest is its own card event; same Book and currency, no FX; whole-operation correction only.
+
+**Schema requirement:** settlement operation identity; one beneficiary liability with the confirmed settled amount and allocation scope/date; one or more funding legs (funding account, amount settled to beneficiary, amount charged to the funding account, linked fee transaction, external reference); deterministic leg and fee identities linked from the durable receipt; beneficiary ≠ funding account; same Book and currency on every leg; installment allocation done by the financing module against the total settled amount (ADR-055); no shadow sub-balance inside a card.
+
+**Closed here (ADR-086 open item O-04):** the credit-limit check on a card-funded or card-to-card settlement is a **warning, not a block**. If the bank actually charged the card, the movement happened and must be recordable.
+
+ADR-086 itself stays Proposed until its remaining technical items (exact classification value, posting directions per account pair, fee category) are fixed with the engine work; none of them changes the tables above.
 
 ## G6. Personal Debt position account lifecycle and expected date
 
@@ -76,19 +81,35 @@ Nothing here authorises a schema, Hive, Drift or code change. Physical names and
 
 **Recommendation to the schema gate:** structured columns (module code from a governed list, source id, optional source version) plus book_id, in the link tables that need them; NOT NULL where required, with FKs wherever the target table exists in the same baseline; no serialized strings. Migration thread agrees (2026-12-18); final shape at the schema gate.
 
-## G9. Historical financing settlements (ADR-084)
+## G9. Historical financing settlements (ADR-084) — closed
 
-**[Waiting for source]** for ADR-085 (provisional) and the existing-debt onboarding gate status. From ADR-084 (accepted, in project files): installments paid before onboarding are recorded as history with their own provenance (external historical), never as new transactions or ledger effects, and are kept distinct from in-app payment allocations. Due/overdue is derived from an as-of date, never stored. The ADR-055 future-installment allocation conflict must be reconciled with the originals before the schema locks.
+- The uploaded "ADR-085 Existing Financing Onboarding" file is an **earlier draft of the same decision**; the owner later assigned it the number ADR-084 and replaced Quick/Detailed Setup with one consecutive-prefix selection (2026-11-17). Canonical: `ADR-084-…-UPDATED.md` (project files `debt-engine/chatgpt-library-2026-12-18/`). The ADR-085 file is superseded and must not be cited.
+- The ADR-055 conflict is **already resolved**: ADR-055 on `feature/drift-cutover` is Accepted 2026-11-18 with the ADR-084 boundary (automatic allocation stops after overdue and due-today; future installments only by explicit selection; overpayment rejected).
+- **Schema requirement (ADR-084 §2.12):** installment rows with stable identity, original due date, currency and component amounts; allocation entries per installment **per component** with provenance (`external_historical` for onboarding history, in-app for real payments), each in-app allocation linked to its payment operation; history entries create no transaction, journal or ledger effect; persisted progress state OPEN / PARTIALLY_SETTLED / SETTLED kept consistent with the allocation rows in the same transaction; due/overdue derived from an explicit as-of date, never stored; uniqueness, referential integrity and over-allocation constraints; payment + allocations + receipt in one transaction. Total-only rows allocate against the installment total (ADR-055 §6).
+- Partial historical installments: balance-only fallback (ADR-084 §2.7), never marked fully paid.
+
+## G11. Refund of a debt payment by the provider (any cause) [New]
+
+ADR-086 D-14 and FIN-MVP V1.4 defer economic refunds of payments; FIN-MVP Amendment 03 brought in only refund-caused ones. A provider can also return a payment for other reasons (duplicate charge, payment applied by mistake). The money really comes back, so it must be recordable (standing owner rule).
+**Decision:** the ADR-063 financing-payment refund (Dr receiving account / Cr liability, linked to the original payment, cumulative cap = original payment, own identity) is allowed in V1 for **any confirmed provider refund of a payment**, not only refund-caused ones. A merchant refund link is required only when the cause is a merchant refund.
+**Schema effect:** the link from a payment refund to a merchant refund becomes **optional**; the link to the original payment stays required.
+
+## G12. Settlement where only one side is confirmed [New]
+
+ADR-086 D-08 posts nothing until both sides are confirmed and records a one-sided outcome only as an exception. If the funding card was really charged and the provider has not credited the debt yet, money has moved and the books would be wrong.
+**Decision:** a confirmed one-sided outcome is recorded as what it is: the funding side is posted (e.g. card liability up), and the amount sits as **money the provider owes you** (a receivable on that provider, not a hidden clearing balance). When the provider confirms, the receivable is applied to the debt; if the provider returns the money, the receivable is collected. Nothing is posted while neither side is confirmed. This amends ADR-086 D-08.
+**Schema effect:** a settlement may be in a "funding confirmed, beneficiary pending" state that links the funding leg to the provider receivable.
+
+## G13. Commitment currency [New]
+
+Commitments get an **explicit currency** (validated against any linked account), as SCHEMA_V4_RECONCILED_TARGET_SPEC_PROPOSAL §8 recommends. Safe to Spend, Temporary Debt repayment (per currency, G1/G2) and personal-debt expected dates (G6) all need it.
 
 ## G10. Status hygiene for the schema requirements file
 
 Rev 5 of the schema requirements file cites the accepted versions: ADR-080 Add. 01, Financed Purchase Refund Policy, ADR-058 Add. 01, FIN-MVP Am. 02 and 03 (all accepted 2026-12-18), Safe to Spend rev 3 (accepted 2026-12-18), loan schedule input contract rev 4 (accepted 2026-12-18), and adds G1–G9.
 
-## Files still needed (upload to the project)
+## Source files
 
-- `WAFFERLY_SCHEMA_V3_TO_PRIME86_DEBT_DOMAIN_CROSSWALK_REV9_2026-12-09.md`
-- `SCHEMA_V4_RECONCILED_TARGET_SPEC_PROPOSAL.md`
-- `ADR-086_Owner_Decision_Record_2026-11-20.md` and `ADR-086_R2_Proposed.md`
-- ADR-085 (provisional), under its real file name
-- `MIGRATION_GATE_STATUS(6)_existing_debt_onboarding.md` (or its .diff)
-- `GENERIC_DEBT_D2_RESOLUTIONS_AND_D3_SCOPE.md`, `GENERIC_DEBT_D4_PERSONAL_DEBT_MODULE.md`, `GENERIC_DEBT_D5_POSTING_MATRIX.md` (the code archive already in project files has only the 20 code and test files, not these documents)
+Uploaded and checked 2026-12-18 (`debt-engine/originals-2026-12-18b/`, SHA256SUMS.txt): ADR-086 Owner Decision Record and R2, ADR-085 draft (superseded by ADR-084), MIGRATION_GATE_STATUS(6) .diff (the .md does not exist), SCHEMA_V4_RECONCILED_TARGET_SPEC_PROPOSAL, GENERIC_DEBT D2-R, D4, D5 posting matrix. D4 and the D5 matrix match C1–C6 and G6. The reconciled target spec §5 matches G3 (no separate Temporary Debt cycle record).
+
+Still not received: `WAFFERLY_SCHEMA_V3_TO_PRIME86_DEBT_DOMAIN_CROSSWALK_REV9_2026-12-09.md` (listed by ChatGPT but not in the upload).
