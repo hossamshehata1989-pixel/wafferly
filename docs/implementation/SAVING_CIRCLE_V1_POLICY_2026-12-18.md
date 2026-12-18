@@ -1,109 +1,179 @@
 # Wafferly — Simple Saving Circle (Money Circle / جمعية) V1 Policy
 
-**Status:** PROPOSED. It waits for the owner's answers to section 9, then review.
+**Status:** PROPOSED, revision 2. The owner answered all questions on 2026-12-18 (section 11). The document still needs a final review.
 **Date:** 2026-12-18
-**Scope:** V1 launch blocker (owner decision, 2026-12-17). This is the simple version only: no shared ledger and no collaboration with other members.
-**Related:** ADR-032 §9 (Rotating Savings lifecycle), `Wafferly_Project_Rules.md` (Saving Circle rules, APPROVED), ADR-082 (posting authority), ADR-083 (identity), `docs/domains/commitments.md`, `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (B1–B9, build order phase 5), `GENERIC_DEBT_DOMAIN_BOUNDARIES.md` §11.
+**Scope:** V1 launch blocker (owner decision, 2026-12-17). There is no shared ledger and no in-app collaboration. Multiple shares and turn swaps **are in V1** (owner decision, 2026-12-18).
+**Related:** ADR-032 §9, `Wafferly_Project_Rules.md` (Saving Circle rules, APPROVED), ADR-082, ADR-083, `docs/domains/commitments.md`, `DEBT_ENGINE_OWNER_DECISION_PACKAGE_2026-12-17.md` (B1–B9, C4, build order phase 5).
+**Revision 2 changes:** corrected payout posting (G, P, F, A); payout reconciliation with explicit reasons for any difference; payout in installments; a separate lifecycle per share; contribution allocation across shares and dues; turn swap; terms changes; a circle that stops; corrections after later operations; account checks.
 **Code, schema or ADR status changes made by this document:** None.
 
-## 1. Product idea in one paragraph
+## 1. Idea and example
 
-The user joins a circle of N turns. Every period they pay a fixed contribution C. In one turn they receive the payout (normally N × C). **Before** their payout, everything they have paid is money the circle owes them: savings, or "money you will get". **When** they receive the payout, the part they had not yet paid in becomes a debt they owe the circle. **After** the payout, each contribution reduces that debt until it reaches zero.
+The user holds one or more **shares** in a circle of N turns, with contribution C per share per period. Each share receives one payout, called its entitlement G = N × C.
 
-Example: N = 10 months, C = EGP 1,000, payout in month 4.
+- **Before a share's payout**, what was paid for it is money the circle owes the user (a receivable asset, "money you will get").
+- **When the payout is actually received**, any value received beyond what was paid for that share becomes a debt the user owes the circle (a liability).
+- **After the payout**, each contribution for that share reduces the debt.
 
-| Moment | Cash | Circle owes me (asset) | I owe circle (liability) | Net worth effect |
-|---|---:|---:|---:|---:|
-| Paid months 1–3 | −3,000 | +3,000 | 0 | 0 |
-| Month 4: pay 1,000, then receive 10,000 | −1,000 then +10,000 | 4,000 → 0 | +6,000 | 0 |
-| Months 5–10: pay 6 × 1,000 | −6,000 | 0 | 6,000 → 0 | 0 |
+Example: one share, N = 10, C = 1,000, turn 4.
 
-The circle never changes net worth by itself. It only moves money between cash, a receivable and a liability. The one exception is a fee or discount (section 9, Q1).
+| Moment | Cash | Receivable | Liability |
+|---|---:|---:|---:|
+| Months 1–4 contributions | −4,000 | 4,000 | 0 |
+| Payout 10,000 received | +10,000 | 0 | 6,000 |
+| Months 5–10 contributions | −6,000 | 0 | 0 |
+
+The circle never changes net worth by itself. Only a final agreed fee or a final loss does (sections 5 and 8).
 
 ## 2. Already decided (do not reopen)
 
-1. The expected payout **never** creates a liability or any financial record just because its date arrives. The user must confirm actual receipt (ADR-032 §9, Project Rules [APPROVED]).
-2. There is no shared ledger and no collaboration with other members in V1 (2026-12-17).
-3. All financial effects go through `FinancialOperationEngine`. Accounts/Ledger own the balances, and the circle record stores no balance (Decision Package B1, B7).
-4. Future contributions and the expected payout are Commitments (expectations), not transactions (`commitments.md`).
-5. Saving Circle is one of the six Debt Domain modules (`saving_circle`). Its debt-affecting commands (payout recognition, contributions after payout) enter through the Generic Debt Core (B9 pattern).
+1. An expected payout never creates a liability or any financial record just because its date arrives. Actual receipt must be confirmed by the user (ADR-032 §9, Project Rules).
+2. No shared ledger, no invitations, no in-app collaboration, and no managing other members' money.
+3. All financial effects go through `FinancialOperationEngine`. Accounts/Ledger own the balances, and circle records store no balances (B1, B7).
+4. Future contributions and expected payouts are Commitments, never automatic transactions (`commitments.md`). The user confirms every movement.
+5. `saving_circle` is a Debt Domain module. Its debt-affecting commands enter through the Generic Debt Core (B9 pattern).
 
-## 3. Circle record (product-owned metadata, no balances)
+## 3. Records (product metadata, no balances)
 
-- `id`, `bookId`, display name;
-- organizer: an external-party counterparty (Decision Package B3). Other members are **not** stored;
-- contribution amount C and currency;
-- frequency (monthly by default) and the first contribution date;
-- number of turns N;
-- the user's turn number (expected payout period) and expected payout amount;
-- the receivable position account and, after payout, the liability position account (section 5);
-- notes.
+**Circle:** id, Book, name, organizer (external-party counterparty, B3), currency, frequency and first period date, number of turns N, contribution per share C, and notes.
 
-The record does not store: amount paid so far, outstanding amount, or status flags that duplicate the ledger. "Before payout" and "after payout" are derived from whether a confirmed payout operation exists.
+**Share** (one or more per circle, owned by the user): share id, its current turn (payout period), its receivable account, and its liability account (created at its first payout receipt).
 
-## 4. Operations
+**Terms version:** N, C, schedule and turn assignments, effective from a date. A change creates a new version; earlier versions and posted operations are never rewritten (section 9).
 
-All are user-confirmed. None is automatic.
+**Turn swap record:** share, old turn, new turn, counterparty label (the other member, text only), agreed date, effective date, and the user's statement that the swap was agreed.
 
-| # | Operation | When | Posting (one balanced operation) |
-|---|---|---|---|
-| O1 | Create circle | Joining | No financial posting. It creates the circle record and its Commitments (contribution schedule plus expected payout). |
-| O2 | Pay contribution (before payout) | Each period before the payout | Dr Circle receivable C / Cr chosen cash or bank account C |
-| O3 | Confirm payout received | User confirms actual receipt | Dr receiving cash/bank P / Cr Circle receivable (all paid so far) / Cr Circle liability (P − paid so far). If P ≠ N × C, see Q1. |
-| O4 | Pay contribution (after payout) | Each period after the payout | Dr Circle liability C / Cr chosen cash/bank C. Overpayment beyond the outstanding liability is rejected (same rule as C2). |
-| O5 | Close or leave the circle | See Q3 | Depends on the answer to Q3 |
-| O6 | Correct or reverse | Mistakes | Append-only correction/invalidation through the engine (B8) |
+Not stored: amount paid, outstanding amount, or a "paid out" flag that could diverge from the ledger. A share's stage (before or after payout) is derived from its confirmed payout operations.
+
+## 4. Contributions — O2 (before payout) and O4 (after payout)
+
+- Each period creates one **due** per share (amount C) as a Commitment occurrence with a reminder. Nothing is posted automatically. An unpaid due stays visible as late; there is no penalty in V1.
+- One payment can cover several dues: several shares, late dues, or future dues. The user **explicitly selects** which dues it covers. The app may suggest oldest-first, but a suggestion is not a selection. Future dues need explicit selection (same rule as FIN-MVP).
+- A **partial** payment of a due is allowed; the rest of that due stays open.
+- An amount larger than the selected dues is **rejected**. There is no unapplied credit.
+- Posting: one balanced operation. For each covered due, the amount is debited to that share's **receivable** if the share has not been paid out yet, or to that share's **liability** if it has. The total is credited to the paying cash/bank account.
+
+  Example: two shares, share 1 already paid out, share 2 not yet. Paying 2,000 posts Dr liability(share 1) 1,000, Dr receivable(share 2) 1,000, Cr cash 2,000.
+- A payment against a liability can never exceed that share's outstanding liability (re-read inside the transaction).
+
+## 5. Payout — O3, with payout reconciliation
+
+The payout is confirmed per share. The user can record it **in one or more receipts**: the organizer may pay 6,000 now and 4,000 later.
+
+At each receipt the user fills a **payout reconciliation**:
+
+| Field | Meaning |
+|---|---|
+| G | the share's gross entitlement (from current terms; the user confirms it) |
+| P | cash actually received in this receipt |
+| F | **final, agreed** deduction (organizer's cut, early-turn discount), only with the user's confirmation that it is final |
+| D | the user's own due contribution(s) settled out of the payout instead of being paid separately; the user selects which dues |
+| Remaining | G − (all P + all F + all D so far). Money **not yet received**. It is never turned into an expense automatically. |
+
+Received value of this receipt: V = P + F + D.
+
+**Posting rule:** the share's receivable is consumed first, and only value received beyond it becomes a liability. This keeps ADR-032's rule that no liability exists for money not yet received.
+
+1. D is first treated as contributions for the selected dues (debit receivable, or liability if already in the post-payout stage), funded by the payout instead of cash.
+2. Let A = the share's receivable balance, re-read inside the transaction after step 1.
+3. Credit receivable by min(V, A). Credit liability by V − min(V, A).
+4. Debit cash/bank by P and debit the expense "circle fee" by F.
+
+Examples (G = 10,000):
+
+| Case | Posting |
+|---|---|
+| Owner's example: A = 4,000, P = 9,700, F = 300 | Dr bank 9,700, Dr fee 300 / Cr receivable 4,000, Cr liability 6,000 |
+| Paid in two receipts: A = 4,000; first P = 6,000 | Dr bank 6,000 / Cr receivable 4,000, Cr liability 2,000 (4,000 still to receive) |
+| … second receipt, P = 4,000 | Dr bank 4,000 / Cr liability 4,000 (liability now 6,000) |
+| Small first receipt: A = 4,000, P = 3,000 | Dr bank 3,000 / Cr receivable 3,000 (no liability yet) |
+| Payout net of this month's contribution: A before = 3,000, D = 1,000, P = 9,000 | V = 10,000. Step 1: Dr receivable 1,000 (funded by the payout), so A = 4,000. Then Dr bank 9,000 / Cr receivable 4,000, Cr liability 6,000. Net: Dr bank 9,000 / Cr receivable 3,000, Cr liability 6,000. The liability covers months 5–10. |
 
 Rules:
+- Total received value across receipts cannot exceed G. Anything above is rejected in V1.
+- A liability is created only from received value. The liability account is created atomically with the first receipt that needs it.
+- Unpaid dues at payout time are **not** assumed paid. They remain open dues and are already part of the liability, because they are not in A.
+- Every receipt is idempotent and re-reads balances inside the same SQLite transaction (B7, I.3). A contribution and a payout recorded at the same time cannot double count.
+- A difference between G and the cash received must have an explicit reason (F, D or Remaining). The app never posts it as an expense by default.
 
-- If the user receives the payout in the **last** turn, O3 credits only the receivable and no liability is created.
-- If the payout comes in the **first** turn, the whole payout except the first contribution becomes a liability.
-- The contribution in the payout month must be recorded **before** O3 in the same period (the app orders them). This keeps the split correct.
-- The payout is posted only from O3, never from the Commitment date.
-- O3's split (paid so far versus liability) is calculated from the **authoritative receivable balance read inside the same transaction**, not from a UI preview (Decision Package I.3).
+## 6. Multiple shares
 
-## 5. Accounts
+- A user may hold **two or more shares** in the same circle. All shares appear under one circle card.
+- Each share has its own turn, receivable account, liability account and stage. Shares can be at different stages at the same time.
+- Two shares may have the same turn. Their payouts are then confirmed together, but each share keeps its own reconciliation and posting lines.
 
-- **Receivable account (asset):** "Circle: <name>, money you will get". It holds contributions before the payout. The existing legacy types `savingCircle` and `rosca` already have nature asset and group receivable.
-- **Liability account:** "Circle: <name>, remaining to pay". It is created atomically inside O3. The current account-type catalog has **no** saving-circle liability type, so one is needed. This is decided at the governed Phase 3 schema/catalog gate and is not decided here.
-- Both accounts are created and owned by the circle workflow. The user sees one "circle" card with its current state, not two technical accounts.
+## 7. Turn swap
 
-## 6. Commitments and reminders
+- A swap applies to **one share**. A user with several shares can swap any of them independently.
+- Only a share that has **not received any payout** can be swapped.
+- A swap is a new terms version for that share's turn, with the swap record from section 3. It produces **no financial posting**. It changes only future expectations (the payout Commitment date). No past contribution or payout is rewritten.
+- The other member is recorded only as a text label. No account or identity is created for them.
 
-- The contribution schedule is a Commitment with a schedule rule, producing one occurrence per period and a reminder. It never posts money.
-- A missed contribution stays an open occurrence, shown as late. There is no penalty and no automatic posting in V1.
-- The expected payout is an informational Commitment (expected inflow). On its date the app asks "Did you receive the circle payout?", which leads to O3. Nothing is posted automatically.
-- Safe to Spend treats upcoming contributions like any other Commitment. The detailed reserve rule belongs to the Safe to Spend policy.
+## 8. Leaving, stopping and losses
 
-## 7. Legacy data
+**Before a share's payout (O5):**
+- The user records refunds actually received: Dr cash / Cr receivable.
+- A refund can be **partial and temporary**. The rest stays receivable and nothing is written off.
+- Only when the user confirms a **final settlement** is the shortfall posted: Dr expense "circle loss" / Cr receivable. Then the share is closed.
+- A refund above the receivable is rejected in V1.
 
-Existing `savingCircle` and `rosca` accounts (asset/receivable) are **not** converted automatically. They follow the same per-account classification as Decision Package C7:
+**After a share's payout:** leaving does not cancel the debt. The liability stays until it is paid (O4) or until the organizer explicitly forgives it, posted as a forgiveness operation (Decision Package C4: Dr liability / Cr income "debt forgiven").
 
-- clear single circle: offer to link it to a new circle record;
-- otherwise: keep it as a plain receivable account and send it to migration review.
+**Circle stops or the organizer disappears:** the same rules apply. Before the payout, nothing becomes a liability and losses are recognized only at a confirmed final settlement. After the payout, the liability remains.
 
-## 8. Out of scope in V1
+## 9. Changes to terms
 
-Shared ledger, inviting members, being the organizer who manages other members' money, swapping turns between members, penalties or late fees, interest, FX between contribution and payout currency, and automatic posting of anything.
+- If the organizer changes the contribution, the number of turns or the schedule, the user records a new terms version effective from a date. Future dues and expected payouts follow the new version.
+- Past dues, contributions and payouts are never recalculated or rewritten.
+- G for a share is taken from the terms version in force at payout, and the user confirms it in the payout reconciliation.
+- There are no silent schedule changes: every change is an explicit, dated terms version.
 
-## 9. Questions for the owner
+## 10. Corrections
 
-| # | Question | Recommendation |
+- All corrections are append-only. The original operation is invalidated and a corrected one is posted, atomically, through the engine (B8).
+- **Correcting a payout after later operations:** allowed only if, after the correction, no share position becomes invalid (for example, later contributions would exceed the corrected liability). If that would happen, the user must first reverse the affected later operations, latest first, and then correct the payout. The app explains which operations block it.
+- Correcting a contribution allocation (wrong share or due) follows the same rule.
+
+## 11. Owner decisions (2026-12-18)
+
+| # | Question | Decision |
 |---|---|---|
-| Q1 | The payout is sometimes less than N × C (organizer's cut, "حق الكاتب", or a discount for an early turn). Should V1 support a payout amount different from N × C? | **Yes, payout less than or equal to N × C only.** The user enters the actual amount received. The difference is posted as an expense ("circle fee") inside O3. A payout above N × C is rejected in V1. |
-| Q2 | Can the user hold **two shares** (سهمين) in one circle, paying 2C and receiving two payouts? | **Not in V1.** Each share is entered as a separate circle. Simpler and safe; revisit after launch. |
-| Q3 | Leaving or cancelling the circle | **Before payout:** the user records how much was refunded. Dr cash for the refund, Cr receivable for the paid amount, and any shortfall is an expense the user confirms. **After payout:** there is no "leave". The remaining liability is paid with O4, or forgiven through a forgiveness operation like C4. |
-| Q4 | Should a contribution be recorded automatically on its date? | **No.** Only a reminder; the user confirms each contribution (`commitments.md`). |
-| Q5 | Which account receives the payout and pays contributions? | The user picks it each time, with the last one used as the default. |
+| Q1 | Payout less than G | **Approved, with corrected posting:** shortfall split into F (final fee → expense), D (own contribution settled) or Remaining (still to receive). Never an automatic expense. Payout above G rejected. |
+| Q2 | Two or more shares | **In V1** (changed from the earlier proposal): multiple shares under one circle, each with its own lifecycle. |
+| Q2b | Swapping turns with another member | **In V1**, per share, non-financial, before that share's payout only. |
+| Q3 | Leaving | **Approved:** before payout, partial refund vs final settlement are explicit and loss only on final settlement. After payout, the debt stays until paid or explicitly forgiven. |
+| Q4 | Automatic contributions | **No.** Reminder only; the user confirms. |
+| Q5 | Accounts | The user chooses each time, with the last one used as the suggestion. The account must be in the **same Book**, in the **same currency** (no FX in V1), and payments are checked against **available funds after active reservations** (ADR-082). |
 
-## 10. Acceptance tests (when implementation is authorized)
+## 12. Accounts and schema notes (for the Phase 3 schema gate)
 
-- The example table in §1 end-to-end: balances after each step and zero net-worth change.
-- Payout in the first turn and in the last turn.
-- The expected payout date passing with no confirmation produces no financial record.
-- O3 split re-read inside the transaction. Concurrent contribution plus payout cannot double count.
-- O4 overpayment rejected.
-- A payout below N × C creates a fee expense; a payout above is rejected (if Q1 is approved).
-- Q3 cancel before payout with a full refund and with a partial refund.
-- Corrections are append-only. Book and Principal Initiator are present on every operation. Idempotent retry.
-- Legacy accounts are not auto-converted.
+- Per share: one **receivable** account (asset) and, after the first payout receipt, one **liability** account. These follow the one-position-per-agreement rule (C5). The user sees one circle card, not technical accounts.
+- A new liability account type is needed, for example `savingCircleLiability` in group `liabilities`. The legacy types `savingCircle` and `rosca` stay asset/receivable and are never reinterpreted as liabilities.
+- Product tables (names to be decided at the schema gate): circle, share, terms version, turn swap, due (or Commitment occurrence linkage), payout reconciliation, and allocation lines linking each operation line to a share and due.
+- Expense categories needed: "circle fee" and "circle loss". Income category needed: "debt forgiven" (shared with C4).
+
+## 13. Legacy data
+
+Existing `savingCircle`/`rosca` accounts are not converted automatically. They use the per-account classification from Decision Package C7.
+
+## 14. Out of scope in V1
+
+Shared ledger, inviting members or in-app collaboration, managing other members' money or acting as organizer, penalties and late fees, interest, FX between contribution and payout, a payout above G, and automatic posting of anything.
+
+## 15. Acceptance tests (when implementation is authorized)
+
+1. Section 1 example end-to-end with zero net-worth change.
+2. Every row of the section 5 examples table, including the payout in two receipts and the small first receipt (no liability).
+3. Unpaid due at payout remains open and is included in the liability.
+4. Two shares at different stages: one payment splits correctly between liability and receivable.
+5. Two shares with the same turn: separate reconciliations.
+6. Partial contribution, advance contribution (explicit selection), and rejection of an unallocated excess.
+7. Turn swap: no posting, the Commitment date moves, and it is blocked after payout.
+8. Terms change: future dues change and past dues are untouched.
+9. Leave before payout: partial refund, then final settlement with a loss. Refund above the receivable is rejected.
+10. After payout: a leave attempt keeps the liability; forgiveness posts per C4.
+11. Payout correction: allowed when valid, blocked with an explanation when later operations conflict.
+12. The expected payout date passing posts nothing.
+13. Concurrency: contribution plus payout at the same time; idempotent retry of a payout receipt.
+14. Book, currency and available-funds checks; Principal Initiator on every operation.
+15. Legacy accounts are not auto-converted.
