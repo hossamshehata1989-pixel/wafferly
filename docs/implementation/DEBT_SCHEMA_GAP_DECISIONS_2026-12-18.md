@@ -1,6 +1,6 @@
 # Debt Engine — Schema Gap Decisions before the Phase 3 Baseline
 
-**Status:** Proposed (rev 1), awaiting owner approval. Items marked **[Waiting for source]** stay open until the original files are uploaded and checked.
+**Status:** Proposed (rev 1.1: migration-thread notes on OD-06, exact-key lookup, G8 columns), awaiting owner approval. Items marked **[Waiting for source]** stay open until the original files are uploaded and checked.
 **Date:** 2026-12-18
 **Why:** The owner asked (2026-12-18) that every debt decision that affects the schema is closed before the Phase 3 baseline, so the schema is not reworked later. ChatGPT's library review (2026-12-18) and the advisor's check of `DEBT_ENGINE_SCHEMA_REQUIREMENTS_FOR_PHASE3_2026-12-18.md` rev 4 found the gaps below.
 **Rule applied:** Wafferly is the financial truth: the ledger must always match reality, and every real money movement must be recordable (standing owner rule, 2026-12-18). Where one option would leave real money unrecordable, it is closed here, not offered.
@@ -16,6 +16,9 @@ Nothing here authorises a schema, Hive, Drift or code change. Physical names and
 - "One balance per Book" (E4) becomes "one balance per Book per currency"; the read-only origin list is per account.
 - Settlement uses an account in the same currency. If the user really paid a USD Temporary Debt from an EGP account, it is recorded as an explicit currency exchange into a USD account followed by the settlement, never as one mixed-currency posting. If V1 has no currency exchange operation, that is an operation gap for the engine, not a schema change here.
 - Base-currency-only is rejected: a foreign-currency shortfall would either be unrecordable or need an invented conversion.
+
+- Lazy creation uses an **exact-key lookup** on (Book, currency) inside the operation's transaction, the same rule Step 4b uses for the Opening Balance Equity ledger account: find exactly one or create exactly one, never guess or reuse another currency's account. Needs an `account_types` catalog row and D-13 namespace rows for Temporary Debt origination and settlement, added only through the approved baseline change (migration thread, 2026-12-18).
+- **History-only imports (OD-06, owner decision 2026-12-18 16:24 Cairo):** imported rows dated before an account's Tracking Start are history only (no Transaction, Journal, Ledger or balance effect) and can **never** originate Temporary Debt. An import-time shortfall never creates Temporary Debt automatically; the user resolves it or explicitly confirms the borrowing (E1).
 
 **Needs:** ADR-082 Addendum (cardinality per Book and currency). The rest of ADR-082 is unchanged.
 
@@ -70,7 +73,7 @@ Nothing here authorises a schema, Hive, Drift or code change. Physical names and
 
 ## G8. DebtSourceRef storage (B5)
 
-**Recommendation to the schema gate:** structured columns (module code from a governed list, source id, optional source version) plus book_id, in the link tables that need them; no serialized strings. Final choice belongs to the schema gate.
+**Recommendation to the schema gate:** structured columns (module code from a governed list, source id, optional source version) plus book_id, in the link tables that need them; NOT NULL where required, with FKs wherever the target table exists in the same baseline; no serialized strings. Migration thread agrees (2026-12-18); final shape at the schema gate.
 
 ## G9. Historical financing settlements (ADR-084)
 
