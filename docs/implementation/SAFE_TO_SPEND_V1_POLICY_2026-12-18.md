@@ -1,6 +1,6 @@
 # Safe to Spend — V1 Policy
 
-**Status:** Proposed (rev 3). Rules are labelled **[Existing]** (already accepted, cited) or **[New]** (needs owner approval).
+**Status:** ACCEPTED (rev 3) — owner approval by Hossam ("موافق"), 2026-12-18 16:15 Cairo, covering D1–D9 and all [New] rules. Rules are labelled **[Existing]** (accepted earlier, cited) or **[New]** (accepted with this policy). Approval is design-only: no Hive, Drift or code change is authorised.
 **Date:** 2026-12-18
 **V1 classification:** V1-if-ready; full design required now (Owner V1 scope freeze, 2026-12-17). Not a launch blocker.
 **Sources:** ChatGPT library search and opinion (2026-12-18; pack saved in project files `debt-engine/safe-to-spend-pack-2026-12-18/`, 16/16 SHA-256 verified); ChatGPT review of rev 2 (commit 029a1b8, "accept with changes") and owner product discussion on regular / exceptional spending (2026-12-18); repository at `claude/project-thread-tnvruw` and `feature/drift-cutover`.
@@ -153,7 +153,7 @@ Owner idea (2026-12-18): besides the hard figures, tell the user "based on your 
 
 **Later (not V1):** insight that exceptional expenses recur over the year (e.g. 18,000 in 6 months) with a suggestion to create a Goal for them.
 
-## 7. Owner decisions needed [New]
+## 7. Owner decisions (ACCEPTED 2026-12-18)
 
 - **D1 Cycle:** income-date to day-before-next-income by default; calendar month without regular income; custom allowed; one primary income schedule chosen by the user when there are several; settings persisted per Book (§2).
 - **D2 Card dues:** every unpaid statement remainder with payment due date on or before the cycle end, including overdue; amount = statement balance per A1 (§4).
