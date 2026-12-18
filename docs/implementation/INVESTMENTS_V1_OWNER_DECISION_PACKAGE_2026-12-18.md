@@ -1,6 +1,6 @@
 # Wafferly — Investments V1 Owner Decision Package (Gold + Certificates/Deposits)
 
-**Date:** 2026-12-18 · **Rev:** 2.4a · **Status:** PROPOSED — for Owner decision. Design only. No schema, DDL, migration or Dart change is authorised by this document.
+**Date:** 2026-12-18 · **Rev:** 2.5 · **Status:** OWNER-APPROVED AT DESIGN LEVEL (Hossam, 2026-12-18 22:47 Cairo, after ChatGPT verification of Rev 2.4a). Design only. No schema, DDL, migration or Dart change is authorised by this document.
 
 **Prepared for:** Hossam (owner). **Next consumer after approval:** the Hive → Drift migration thread, as schema requirements for the next baseline change (§10).
 
@@ -184,7 +184,7 @@ Wafferly calculates and explains; it does not issue fatwas. Each choice is shown
 | **INV-46** | Rate | 2.5% per Hijri year; exact decimal arithmetic, result rounded half-up to the currency minor unit. |
 | **INV-47** | Eligible assets | Cash, bank, wallet, savings at **current balance** (interest already received is counted only here, where it actually sits; interest received and spent is gone); **active certificates at outstanding principal only**; accrued-unpaid interest excluded; a **matured-but-uncollected** certificate counts **once** as a claim = outstanding principal + **only the unpaid interest actually due**, net of known withholding, replacing — not added to — its certificate position; interest already received is excluded from the claim (it is counted only in the account where it still sits); gold bars/coins at buyback; receivables marked "expected to be repaid". Expected interest never counted. |
 | **INV-48** | Personal-wear jewelry | User marks each piece; asked at lot creation. |
-| **INV-49** | Deductible debts | Default: amounts due on or before the zakat date; option: plus next 12 months of installments. |
+| **INV-49** | Deductible debts | **Only amounts due on or before the zakat date.** No 12-month-installments option in V1 (owner 2026-12-18, per ChatGPT review). |
 | **INV-50** | Hijri calendar | Umm al-Qura with user ±1/±2 day adjustment; needs a dependency decision (OD-08). |
 | **INV-51** | Output and payment | Frozen calculation snapshot (all values, prices, FX, nisab price, debts, method). Payment = separate confirmed expense "Zakat", optionally linked. Nothing auto-posted. |
 | **INV-51a** | Tithe (العشور) | **OWNER DECISION 2026-12-18 (card): V2.** V1 ships only a system expense category "Tithe (العشور)" so giving is recorded correctly from day one. V2 design direction: % of income actually received (user picks rate, gross/net, income categories), due vs paid as a projection, payment = user-confirmed expense; no nisab/hawl, nothing auto-posted. |
@@ -193,7 +193,7 @@ Wafferly calculates and explains; it does not issue fatwas. Each choice is shown
 
 ## 9. Owner choices in this Rev and what stays open
 
-**Owner choices (each has a recommendation):** ~~INV-9~~ (decided: Specific ID), INV-1 (remove codes), INV-12 (new gold operations), INV-13 (fourth "estimated" basis method: recommend no), INV-18 (Supabase relay), INV-24 (add upfront payout: recommend yes), INV-27 (Principal default, Contractual Value per-certificate choice), Zakat INV-44..49.
+**Owner choices — ALL APPROVED 2026-12-18 as recommended (INV-49 without the 12-month option; INV-9 Specific ID; INV-51a tithe V2). Previously listed:** ~~INV-9~~ (decided: Specific ID), INV-1 (remove codes), INV-12 (new gold operations), INV-13 (fourth "estimated" basis method: recommend no), INV-18 (Supabase relay), INV-24 (add upfront payout: recommend yes), INV-27 (Principal default, Contractual Value per-certificate choice), Zakat INV-44..49.
 
 **Still open:**
 1. Provider evaluation for gold and FX (INV-19, INV-36): licence, cost, measured cadence → final N/C values.
@@ -254,6 +254,7 @@ Names are proposals; the migration thread fixes DDL. Option C style.
 | Rev | Date | Change |
 |---|---|---|
 | 1 | 2026-12-18 | Initial proposal (5419b3b). |
+| 2.5 | 2026-12-18 | OWNER APPROVAL (design level): INV-1, INV-12, INV-13 (no 4th method), INV-18 (relay architecture only; provider still gated by licence/cost ≤2,000 EGP/month/reliability; no user financial data sent), INV-24 (upfront), INV-27, INV-44..49 (nisab default 85 g 24K at dealer buyback on zakat date, other method selectable; INV-49 due-by-zakat-date only). Schema/DDL/migration/implementation NOT authorised; still gated. |
 | 2.4b | 2026-12-18 | INV-51a tithe: V2 by owner; V1 adds expense category only. |
 | 2.4a | 2026-12-18 | Stale phrase in INV-34 execution states fixed: "refunded if the transfer is refunded" (was "reversed if refunded"). |
 | 2.4 | 2026-12-18 | ChatGPT Rev 2.3 verification: §5↔§10 aligned — both FX namespaces may post to fx_conversion_equity with per-namespace posting rules; fx_conversions holds initiating + settlement operation refs; one state model completed / in_transit → settled / refunded (reversal = correction link, not a state); refund produces refund-currency results only. |
