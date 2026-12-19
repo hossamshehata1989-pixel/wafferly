@@ -1,22 +1,26 @@
-# Phase 3 Migration Gate Status (A / B / C): proposed labels after G1a–G6
+# Phase 3 Migration Gate Status (A / B / C): Owner closure decision for the First Slice
 
 **Status date:** 2026-12-19
-**Status:** PROPOSED — awaiting Owner decision. No gate is closed.
+**Status:** OWNER-ACCEPTED — Gates A and B CLOSED for the First Slice only; Gate C remains OPEN.
+**Owner decision (2026-12-19):** Close A and B for Expense and Opening Balance on one shared app database connection only. Any additional financial operation type or a second app database connection reopens both gates for validation before relying on the expanded scope. Gate C remains OPEN.
 **Code judged:** branch `phase3/uow-gates-20261217` @ `da6705f` (HEAD `4fa8cf4` adds evidence files only)
 **Previous record:** `PHASE3_GATE_STATUS_2026-12-18.md`, judged at `1b66c8f`. It stays unchanged as the "before" state and holds the criteria sources, the full criterion wording and the Owner decision of 2026-12-18.
 **Plan:** `PHASE3_GATE_CLOSING_PLAN_2026-12-18.md` (revision 2, approved with Q2–Q9 as recommended). "Q" numbers below refer to its §10.
 
 ## Summary
 
-| Gate | Rows | 2026-12-18: PROVEN / PARTIAL / MISSING | Proposed: PROVEN / PARTIAL / MISSING / DEFERRED-PUBLIC-RELEASE |
-|---|---|---|---|
-| A: atomicity | 9 | 5 / 2 / 2 | 9 / 0 / 0 / 0 |
-| B: durable idempotency | 13 | 5 / 6 / 2 | 13 / 0 / 0 / 0 |
-| C: target-version compatibility | 8 | 2 / 3 / 3 | 5 / 2 / 0 / 1 |
-| **Total** | **30** | **12 / 11 / 7** | **27 / 2 / 0 / 1** |
+| Gate | Rows | 2026-12-18: PROVEN / PARTIAL / MISSING | Recorded row labels: PROVEN / PARTIAL / MISSING / DEFERRED-PUBLIC-RELEASE | Gate status |
+|---|---|---|---|---|
+| A: atomicity | 9 | 5 / 2 / 2 | 9 / 0 / 0 / 0 | **CLOSED — First Slice only** |
+| B: durable idempotency | 13 | 5 / 6 / 2 | 13 / 0 / 0 / 0 | **CLOSED — First Slice only** |
+| C: target-version compatibility | 8 | 2 / 3 / 3 | 5 / 2 / 0 / 1 | **OPEN** |
+| **Total** | **30** | **12 / 11 / 7** | **27 / 2 / 0 / 1** | — |
 
-- **Gates A and B:** proposed as eligible for First Slice closure, subject to explicit Owner approval. Both stay OPEN until then.
-- **Gate C stays OPEN.** Three of its rows are not proposed as PROVEN: C1 is PARTIAL (Drift code generation was not run on the clean locked graph), C8 is PARTIAL (Hive is still in the app), and C7 is deferred to Public Release (backup, restore, encryption, downgrade).
+- **Gate A is CLOSED for the First Slice only.** Its 9/9 row-level criteria are PROVEN for Expense and Opening Balance on one shared app database connection.
+- **Gate B is CLOSED for the First Slice only.** Its 13/13 row-level criteria are PROVEN for Expense and Opening Balance on one shared app database connection.
+- **Gate C stays OPEN.** Its row-level labels remain proposals only: C1 is PARTIAL (Drift code generation was not run on the clean locked graph), C8 is PARTIAL (Hive is still in the app), and C7 is deferred to Public Release (backup, restore, encryption, downgrade). This decision does not accept or close Gate C.
+- **Reopening rule:** any additional financial operation type or a second app database connection reopens both A and B for validation. The expanded scope must be tested before relying on either closure.
+- **No cutover is authorised.** Hive remains the source of truth; the blockers below still apply.
 - **PROVEN only within a stated scope:** A9, B6, B11, B12, C5, C6. Each row gives its limit.
 - **B6 has two parts** and is counted once, as PROVEN. Its independent-connection part stays N/A-FIRST-SLICE.
 - **Proven gates would not be enough for cutover.** The blockers outside the gates are listed below.
@@ -29,7 +33,7 @@
 - **Latest full run:** every test cited here was in the G6 clean-clone run at `da6705f`: 855 passed, 0 failed, 0 skipped (`evidence/PHASE3_G6_CLEAN_CLONE_2026-12-19_root_test.txt`).
 - **Paths:** `tdb/` = `test/infrastructure/database/`, `db/` = `lib/infrastructure/database/`, `evidence/` = `docs/implementation/evidence/`.
 
-## Gate A: Drift atomicity (status: OPEN)
+## Gate A: Drift atomicity (status: CLOSED — FIRST SLICE ONLY)
 
 | # | Criterion (short) | Current | Proposed | Evidence and limits |
 |---|---|---|---|---|
@@ -43,7 +47,7 @@
 | A8 | Open item (e): a failed check after commit is reported, and a retry replays | MISSING | **PROVEN** | G1a `6124217`, `tdb/drift_gate_atomicity_test.dart`, group "A8 the real saveRecord check fails": "Expense: the data is committed, the first response is the failure, a retry replays it without duplicates"; "openAccount: the check runs inside the outer transaction, so the whole unit rolls back and a retry creates it"; and a control test. These force `receipt_missing_after_commit`. The second reason is covered at store level by G2 `9d43d1e`, `tdb/drift_replay_result_test.dart` "saveRecord rejects a result whose delta differs from the stored rows, although the Transaction ids match". |
 | A9 | D-3: no general Drift `FinancialUnitOfWork` | PROVEN (scoped) | PROVEN (scoped) | Owner decision 2026-12-18. Limit: Expense and Opening Balance on the single-connection architecture only. |
 
-## Gate B: durable idempotency (status: OPEN)
+## Gate B: durable idempotency (status: CLOSED — FIRST SLICE ONLY)
 
 | # | Criterion (short) | Current | Proposed | Evidence and limits |
 |---|---|---|---|---|
@@ -80,6 +84,7 @@
 - **B6:** independent SQLite connections are N/A-FIRST-SLICE.
 - **C6:** a prerequisite for Development Cutover, not for Public Release only.
 - **C7:** backup, restore, encryption and downgrade are Public Release gates.
+- **A and B (2026-12-19):** the Owner closed both gates for the First Slice only: Expense and Opening Balance on one shared app database connection. Any additional financial operation type or a second app database connection reopens both gates for validation. Gate C remains OPEN.
 
 ## External review (ChatGPT): G5 and G6
 
@@ -106,7 +111,7 @@ A review acceptance does not close a gate.
 | (i) | A decision on Hive `moneyBorrowed` Accounts. Drift rejects them today. |
 | (l) | A typed Guard conflict. The service still recognises a conflict by the start of an error text (`db/drift_account_opening_service.dart:776`). |
 | (m) | After a race replay, the in-memory trace lists the Planner's unused Transaction id instead of the stored one. |
-| Operation coverage | Not a lettered item. The Drift path supports only Expense and Opening Balance and refuses every other operation kind. The Owner needs to decide which operations cutover requires. |
+| Operation coverage | Not a lettered item. The Drift path supports only Expense and Opening Balance and refuses every other operation kind. The Owner approved A/B closure for this limited First Slice only on 2026-12-19; any additional operation type reopens both gates for validation. The operation scope required for a broader Development Cutover remains to be decided. |
 | Database open time | Opening took 6.2 s against the 10 s limit on a loaded emulator (G5, repeated run). On timeout the app continues without Drift, which is harmless only while Hive is the source of truth. Measure on a real phone; this needs separate Owner approval. |
 
 **Earlier open items no longer listed:** within the documented scope, (e) is covered by A8, and (g) and (j) by G3 for an owner-only Book (Q3 accepts that no creator is recorded for zero and not-entered Accounts). (k) remains closed by OD-06.
@@ -138,6 +143,19 @@ Git tracks the G5 entrypoint as `Tool/device_gate/phase3_device_check.dart` (cap
 - `evidence/PHASE3_G5_EMULATOR_RUN_2026-12-19.txt`: the `Entrypoint:` line is corrected and has a short casing note. The recorded build command is unchanged, because it shows what was actually run.
 - The folder was not renamed.
 
-## Not decided by this record
+## Owner decision recorded 2026-12-19
 
-No gate is closed, and no label takes effect until the Owner accepts it. This record authorises no schema, code, dependency or cutover change.
+The Owner selected the First Slice closure option and expressly accepted:
+
+1. **Gate A — CLOSED for the First Slice only:** atomicity evidence applies to Expense and Opening Balance on one shared app database connection.
+2. **Gate B — CLOSED for the First Slice only:** durable-idempotency evidence applies to Expense and Opening Balance on one shared app database connection.
+3. **Automatic re-opening condition:** adding any further financial operation type or introducing a second app database connection reopens both A and B for validation. No expanded scope may rely on the existing closure until the additional tests are complete and reviewed.
+4. **Gate C remains OPEN.** The C1, C8 and C7 row labels above remain proposals; this decision neither accepts a closure for C nor changes its evidence.
+
+This is a scoped gate-status decision only. It does not authorise production cutover, removal of Hive, schema or dependency changes, or any change to the current source of truth.
+
+## Not authorised by this record
+
+- No Development Cutover is authorised. Hive remains the production app's source of truth.
+- No schema, application code, dependency, test or migration change is authorised.
+- The blockers listed above remain in force. Gate C remains OPEN.
