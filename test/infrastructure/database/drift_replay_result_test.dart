@@ -678,6 +678,35 @@ void main() {
         failedWith('result_transaction_identity_mismatch'),
       );
     });
+
+    test('one Transaction linked twice fails closed in the reader', () async {
+      final tx = createdIds(
+        await runGateExpense(fx.engine(), gateExpense('exp-1')),
+      ).single;
+      expect(await read(_identity('exp-1')), isNotNull);
+      // The table's own UNIQUE (book_id, transaction_id) forbids this state,
+      // and a table constraint cannot be dropped. So the link table is rebuilt
+      // without constraints, in this temp file only. With foreign_keys OFF,
+      // DROP TABLE leaves the tables that reference it alone; it also removes
+      // the table's triggers, which would block the second link.
+      await fx.sql('PRAGMA foreign_keys = OFF');
+      await fx.sql('DROP TABLE idempotency_transactions');
+      await fx.sql(
+        'CREATE TABLE idempotency_transactions(book_id TEXT, '
+        'operation_namespace TEXT, operation_id TEXT, ordinal INTEGER, '
+        'transaction_id TEXT)',
+      );
+      await fx.sql(
+        'INSERT INTO idempotency_transactions VALUES '
+        "('b1', 'expense', 'exp-1', 1, '$tx'), "
+        "('b1', 'expense', 'exp-1', 2, '$tx')",
+      );
+
+      await expectLater(
+        read(_identity('exp-1')),
+        throwsA(_integrity('duplicate_result_transaction')),
+      );
+    });
   });
 
   group('B13 the legacy summary', () {
