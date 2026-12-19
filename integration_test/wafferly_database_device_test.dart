@@ -46,9 +46,9 @@ void main() {
     final checks = await tester.runAsync(() => _readChecks(database));
     debugPrint('DEVICE checks=$checks');
 
-    expect(checks!['table'], 20);
+    expect(checks!['table'], 22);
     expect(checks['index'], 18);
-    expect(checks['trigger'], 54);
+    expect(checks['trigger'], 59);
     expect(checks['view'], 1);
     expect(checks['currencies'], 6);
     expect(checks['chart_accounts'], 7);

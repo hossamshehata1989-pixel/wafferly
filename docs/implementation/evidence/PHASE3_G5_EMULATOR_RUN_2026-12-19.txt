@@ -1,0 +1,148 @@
+Phase 3 gate G5 (C6): Android emulator run, 2026-12-19
+Standalone diagnostic app, not an integration_test. x86_64 only; this is not
+evidence for arm64 phones. It closes no gate; only the Owner closes gates.
+
+RESULT
+  Run 1, first launch:                  PASS  (pid 3746, existed_before=false)
+  Run 2, first attempt:                 FAIL  (pid 4074, interrupted: two BEGIN lines)
+  Run 2, repeated with the same APK:    PASS  (pid 5935, existed_before=true)
+
+SOURCE
+  Commit:      36d95fabe7b9ee5f92d26713d1979d4ac26e5950, plus the uncommitted G5 files ("-dirty")
+  Entrypoint:  tool/device_gate/phase3_device_check.dart
+  SHA-256:     2281984a36c94649c842b0f0e2ccf43b7c6ae66a4f3baa722626a90c4b83e88b
+  APK SHA-256: 6888a8757c986bd553da8a27f3d70974f1a1eae08a18f20ce23010b1159f37df (debug, not committed)
+
+BUILD (Gradle offline, no downloads; Gradle 8.14, Flutter 3.41.9)
+  gradle --offline --no-daemon -p android "-Dorg.gradle.jvmargs=-Xmx3G -XX:MaxMetaspaceSize=1G"
+    :app:assembleDebug -Ptarget=tool/device_gate/phase3_device_check.dart
+    -Pdart-defines=<base64 GATE_RUN_ID, GATE_COMMIT> -Ptarget-platform=android-x64
+  This is the Gradle step of "flutter build apk --debug -t ...", called directly
+  because "flutter build" has no offline option.
+
+EMULATOR
+  AVD wafferly_gate_g5, new, data on D:, 6 GB data partition cap, headless
+  Android 14, API 34, Google APIs, x86_64, UE1A.230829.050 (12077443), emulator 37.1.11
+  Cold boot with -no-snapshot. Only device listed by adb: emulator-5554
+  Before install: no third-party package, com.example.wafferly absent
+  Installed once with: adb -s emulator-5554 install -r -t
+  Launched with am start; am force-stop before each later launch. No uninstall, no data clear.
+
+SQLITE VERSION: 3.52.0
+
+PASS RULE (plan section 7), applied by a script that reads the 25 names from the plan:
+one BEGIN, one RESULT PASS, each name exactly once as PASS, same run id and pid, checks=25/25.
+
+WHY THE FIRST ATTEMPT OF RUN 2 FAILED
+  The PC went into standby during the run (Windows Kernel-Power events 506 at
+  21:35:41 and 507 at 21:51:53), so the emulator stopped just after the first BEGIN
+  (21:36:11). On wake-up its clock was set forward to 21:51:57 and Android relaunched
+  the activity (handleRelaunchActivity), which started a new Flutter engine and ran
+  main() again in the same process. Hence a second BEGIN and INFO os line at 21:52:01.
+  All 25 checks then passed once, but the rule allows only one BEGIN.
+  The configuration change behind the relaunch itself was not identified.
+
+=== RUN 1 (PASS)
+12-19 21:35:46.114  3746  3746 I flutter : [wafferly.gate] BEGIN run=g5-20261219T192747Z-47c905c8 commit=36d95fabe7b9ee5f92d26713d1979d4ac26e5950-dirty pid=3746 existed_before=false
+12-19 21:35:46.136  3746  3746 I flutter : [wafferly.gate] INFO os=android sdk_gphone64_x86_64-userdebug 14 UE1A.230829.050 12077443 dev-keys run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.433  3746  3746 I flutter : [wafferly.gate] INFO [wafferly.db] state=opened elapsed_ms=2279 existed_before=false sqlite=3.52.0 user_version=1 fk=1 sync=2 busy_ms=5000 bg=true run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.437  3746  3746 I flutter : [wafferly.gate] INFO sqlite=3.52.0 run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.443  3746  3746 I flutter : [wafferly.gate] CHECK db_opened PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.445  3746  3746 I flutter : [wafferly.gate] CHECK user_version PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.446  3746  3746 I flutter : [wafferly.gate] CHECK foreign_keys PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.446  3746  3746 I flutter : [wafferly.gate] CHECK synchronous PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.446  3746  3746 I flutter : [wafferly.gate] CHECK busy_timeout PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.446  3746  3746 I flutter : [wafferly.gate] CHECK background_isolate PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.453  3746  3746 I flutter : [wafferly.gate] CHECK tables PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.455  3746  3746 I flutter : [wafferly.gate] CHECK indexes PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.458  3746  3746 I flutter : [wafferly.gate] CHECK triggers PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.460  3746  3746 I flutter : [wafferly.gate] CHECK views PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.463  3746  3746 I flutter : [wafferly.gate] CHECK currencies PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.466  3746  3746 I flutter : [wafferly.gate] CHECK chart_accounts PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.469  3746  3746 I flutter : [wafferly.gate] CHECK account_types PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.481  3746  3746 I flutter : [wafferly.gate] CHECK operation_namespaces PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.487  3746  3746 I flutter : [wafferly.gate] CHECK integrity_check PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:48.490  3746  3746 I flutter : [wafferly.gate] CHECK foreign_key_check PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:49.197  3746  3746 I flutter : [wafferly.gate] INFO [wafferly.db] state=opened elapsed_ms=621 existed_before=false sqlite=3.52.0 user_version=1 fk=1 sync=2 busy_ms=5000 bg=true run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:49.198  3746  3746 I flutter : [wafferly.gate] CHECK fin_db_opened PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:49.867  3746  3746 I flutter : [wafferly.gate] CHECK fin_opening_balance PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:50.083  3746  3746 I flutter : [wafferly.gate] CHECK fin_expense PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:50.197  3746  3746 I flutter : [wafferly.gate] INFO [wafferly.db] state=opened elapsed_ms=84 existed_before=true sqlite=3.52.0 user_version=1 fk=1 sync=2 busy_ms=5000 bg=true run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:50.197  3746  3746 I flutter : [wafferly.gate] CHECK fin_reopened PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:50.302  3746  3746 I flutter : [wafferly.gate] CHECK fin_opening_balance_replay PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:50.344  3746  3746 I flutter : [wafferly.gate] CHECK fin_expense_replay PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:50.371  3746  3746 I flutter : [wafferly.gate] CHECK fin_no_duplicate_rows PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:50.378  3746  3746 I flutter : [wafferly.gate] CHECK fin_integrity_check PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:50.383  3746  3746 I flutter : [wafferly.gate] CHECK fin_foreign_key_check PASS run=g5-20261219T192747Z-47c905c8 pid=3746
+12-19 21:35:50.400  3746  3746 I flutter : [wafferly.gate] RESULT PASS run=g5-20261219T192747Z-47c905c8 pid=3746 checks=25/25
+
+=== RUN 2, FIRST ATTEMPT (FAIL, interrupted)
+12-19 21:36:11.272  4074  4074 I flutter : [wafferly.gate] BEGIN run=g5-20261219T192747Z-47c905c8 commit=36d95fabe7b9ee5f92d26713d1979d4ac26e5950-dirty pid=4074 existed_before=true
+12-19 21:36:11.278  4074  4074 I flutter : [wafferly.gate] INFO os=android sdk_gphone64_x86_64-userdebug 14 UE1A.230829.050 12077443 dev-keys run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:01.509  4074  4074 I flutter : [wafferly.gate] BEGIN run=g5-20261219T192747Z-47c905c8 commit=36d95fabe7b9ee5f92d26713d1979d4ac26e5950-dirty pid=4074 existed_before=true
+12-19 21:52:01.543  4074  4074 I flutter : [wafferly.gate] INFO os=android sdk_gphone64_x86_64-userdebug 14 UE1A.230829.050 12077443 dev-keys run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:04.855  4074  4074 I flutter : [wafferly.gate] INFO [wafferly.db] state=opened elapsed_ms=3242 existed_before=true sqlite=3.52.0 user_version=1 fk=1 sync=2 busy_ms=5000 bg=true run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:04.919  4074  4074 I flutter : [wafferly.gate] INFO sqlite=3.52.0 run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:04.940  4074  4074 I flutter : [wafferly.gate] CHECK db_opened PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:04.943  4074  4074 I flutter : [wafferly.gate] CHECK user_version PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:04.960  4074  4074 I flutter : [wafferly.gate] CHECK foreign_keys PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:04.960  4074  4074 I flutter : [wafferly.gate] CHECK synchronous PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:04.961  4074  4074 I flutter : [wafferly.gate] CHECK busy_timeout PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:04.961  4074  4074 I flutter : [wafferly.gate] CHECK background_isolate PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:04.978  4074  4074 I flutter : [wafferly.gate] CHECK tables PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:04.996  4074  4074 I flutter : [wafferly.gate] CHECK indexes PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:05.026  4074  4074 I flutter : [wafferly.gate] CHECK triggers PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:05.057  4074  4074 I flutter : [wafferly.gate] CHECK views PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:05.084  4074  4074 I flutter : [wafferly.gate] CHECK currencies PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:05.093  4074  4074 I flutter : [wafferly.gate] CHECK chart_accounts PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:05.158  4074  4074 I flutter : [wafferly.gate] CHECK account_types PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:05.194  4074  4074 I flutter : [wafferly.gate] CHECK operation_namespaces PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:05.358  4074  4074 I flutter : [wafferly.gate] CHECK integrity_check PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:05.382  4074  4074 I flutter : [wafferly.gate] CHECK foreign_key_check PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:08.569  4074  4074 I flutter : [wafferly.gate] INFO [wafferly.db] state=opened elapsed_ms=2362 existed_before=false sqlite=3.52.0 user_version=1 fk=1 sync=2 busy_ms=5000 bg=true run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:08.570  4074  4074 I flutter : [wafferly.gate] CHECK fin_db_opened PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:11.320  4074  4074 I flutter : [wafferly.gate] CHECK fin_opening_balance PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:11.889  4074  4074 I flutter : [wafferly.gate] CHECK fin_expense PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:12.155  4074  4074 I flutter : [wafferly.gate] INFO [wafferly.db] state=opened elapsed_ms=166 existed_before=true sqlite=3.52.0 user_version=1 fk=1 sync=2 busy_ms=5000 bg=true run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:12.155  4074  4074 I flutter : [wafferly.gate] CHECK fin_reopened PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:12.300  4074  4074 I flutter : [wafferly.gate] CHECK fin_opening_balance_replay PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:12.389  4074  4074 I flutter : [wafferly.gate] CHECK fin_expense_replay PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:12.427  4074  4074 I flutter : [wafferly.gate] CHECK fin_no_duplicate_rows PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:12.457  4074  4074 I flutter : [wafferly.gate] CHECK fin_integrity_check PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:12.460  4074  4074 I flutter : [wafferly.gate] CHECK fin_foreign_key_check PASS run=g5-20261219T192747Z-47c905c8 pid=4074
+12-19 21:52:12.473  4074  4074 I flutter : [wafferly.gate] RESULT PASS run=g5-20261219T192747Z-47c905c8 pid=4074 checks=25/25
+
+=== RUN 2, REPEATED (PASS)
+12-19 21:54:22.561  5935  5935 I flutter : [wafferly.gate] BEGIN run=g5-20261219T192747Z-47c905c8 commit=36d95fabe7b9ee5f92d26713d1979d4ac26e5950-dirty pid=5935 existed_before=true
+12-19 21:54:22.589  5935  5935 I flutter : [wafferly.gate] INFO os=android sdk_gphone64_x86_64-userdebug 14 UE1A.230829.050 12077443 dev-keys run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:28.975  5935  5935 I flutter : [wafferly.gate] INFO [wafferly.db] state=opened elapsed_ms=6238 existed_before=true sqlite=3.52.0 user_version=1 fk=1 sync=2 busy_ms=5000 bg=true run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:28.979  5935  5935 I flutter : [wafferly.gate] INFO sqlite=3.52.0 run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.031  5935  5935 I flutter : [wafferly.gate] CHECK db_opened PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.086  5935  5935 I flutter : [wafferly.gate] CHECK user_version PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.087  5935  5935 I flutter : [wafferly.gate] CHECK foreign_keys PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.088  5935  5935 I flutter : [wafferly.gate] CHECK synchronous PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.090  5935  5935 I flutter : [wafferly.gate] CHECK busy_timeout PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.111  5935  5935 I flutter : [wafferly.gate] CHECK background_isolate PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.183  5935  5935 I flutter : [wafferly.gate] CHECK tables PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.225  5935  5935 I flutter : [wafferly.gate] CHECK indexes PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.266  5935  5935 I flutter : [wafferly.gate] CHECK triggers PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.287  5935  5935 I flutter : [wafferly.gate] CHECK views PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.306  5935  5935 I flutter : [wafferly.gate] CHECK currencies PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.359  5935  5935 I flutter : [wafferly.gate] CHECK chart_accounts PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.418  5935  5935 I flutter : [wafferly.gate] CHECK account_types PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.449  5935  5935 I flutter : [wafferly.gate] CHECK operation_namespaces PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.839  5935  5935 I flutter : [wafferly.gate] CHECK integrity_check PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:29.875  5935  5935 I flutter : [wafferly.gate] CHECK foreign_key_check PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:33.562  5935  5935 I flutter : [wafferly.gate] INFO [wafferly.db] state=opened elapsed_ms=3036 existed_before=false sqlite=3.52.0 user_version=1 fk=1 sync=2 busy_ms=5000 bg=true run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:33.563  5935  5935 I flutter : [wafferly.gate] CHECK fin_db_opened PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:35.012  5935  5935 I flutter : [wafferly.gate] CHECK fin_opening_balance PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:35.637  5935  5935 I flutter : [wafferly.gate] CHECK fin_expense PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:36.012  5935  5935 I flutter : [wafferly.gate] INFO [wafferly.db] state=opened elapsed_ms=297 existed_before=true sqlite=3.52.0 user_version=1 fk=1 sync=2 busy_ms=5000 bg=true run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:36.014  5935  5935 I flutter : [wafferly.gate] CHECK fin_reopened PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:36.241  5935  5935 I flutter : [wafferly.gate] CHECK fin_opening_balance_replay PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:36.363  5935  5935 I flutter : [wafferly.gate] CHECK fin_expense_replay PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:36.437  5935  5935 I flutter : [wafferly.gate] CHECK fin_no_duplicate_rows PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:36.460  5935  5935 I flutter : [wafferly.gate] CHECK fin_integrity_check PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:36.482  5935  5935 I flutter : [wafferly.gate] CHECK fin_foreign_key_check PASS run=g5-20261219T192747Z-47c905c8 pid=5935
+12-19 21:54:36.508  5935  5935 I flutter : [wafferly.gate] RESULT PASS run=g5-20261219T192747Z-47c905c8 pid=5935 checks=25/25
+
