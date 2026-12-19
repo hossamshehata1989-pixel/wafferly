@@ -156,3 +156,47 @@ Each row has one primary label; notes that point to a gap (T09, T27) are counted
 2. Then one package revision (Rev 2.6) carrying F1–F14 + P5, and the §10 additions (F9 day-count column; F3/F5 fields on price snapshots: rule version, derived_from).
 3. ChatGPT review of this run and Rev 2.6.
 4. Then the ADR crosswalk (step 2 of the agreed order).
+
+---
+
+## 6. Closure re-test against Rev 2.6a (2026-12-19)
+
+ChatGPT's review of Rev 2.6 asked for a re-test of the changed rules. Same labels; still a paper run only.
+
+| # | Re-test against Rev 2.6a | Result |
+|---|---|---|
+| T05 | Fractional sale only in whole units of a batch; one bar can't be part-sold; cutting not supported in V1 | CONSISTENT |
+| T06 | Each component relieved in proportion to units, largest remainder | CONSISTENT |
+| T07 | Batch basis 11,555.01 / 2 units: first unit sold relieves 5,777.50, the last relieves the exact remainder 5,777.51 | CONSISTENT |
+| T17 | New snapshot when the cohort median changes; inputs referenced | CONSISTENT |
+| T18 | Unchanged median with newer quote times advances freshness | CONSISTENT |
+| T19 | Stale quote leaves the cohort; fewer than 2 left → Last known | CONSISTENT |
+| T23 | 21K is quoted directly; derivation only for nominal-karat fineness and only with licence | CONSISTENT (conditional) |
+| N01 | Inputs have 2 decimals → median scale 3: 6,591.315. Daleelak gives one `observedAt` per asset (not per dealer), so all 4 quotes share it; cohort satisfied. Evidence note: per-dealer times are not available from this source. | CONSISTENT |
+| N02 | 19,223.93 per lot | CONSISTENT |
+| N03 | One fresh dealer → Last known | CONSISTENT |
+| N04 | Each dealer's 22K = its 24K × 22/24, then median; labelled Derived; conditional | CONSISTENT (conditional) |
+| N05 | Median 61,000 existed → sub-line "Disposal price vs market median" −1,000; Ledger gain 10,000 is a separate measure | CONSISTENT |
+| N07 | See N07a below | CONSISTENT |
+| N09 | Principal basis: whole-Book Income +1,500; Investments scope Income +1,500 and Withdrawals −1,500 (F8) | CONSISTENT |
+| N10 | Stored basis decides: per-period → 1,500 × 15/30 = 750.00; Actual/365 → 739.73; unknown → not verifiable | CONSISTENT |
+| N11 | Contractual, withholding unknown: accrued 1,479.45, receipt 1,500 → true-up +20.55. **Principal:** Income +1,500 on receipt (the Rev 2.6 conflict is gone) | CONSISTENT |
+| N12 | Upfront: Contractual Value = Principal, accrual 0 | CONSISTENT |
+| N16 | Matured claim 101,500 counted once | CONSISTENT |
+| N19 | Thursday 14:00 CBE rate is fresh until Sunday 14:00 | CONSISTENT |
+| N22 | Latest qualified shared price ≤ zakat date; Last known within 72 h → user confirms; older → manual, frozen with value, karat, unit, confirmation time | CONSISTENT |
+
+### New cases
+
+**N07a — Allocation with components.** Invoice 52,000 = metal 48,000 + making 3,000 + stamp 1,000; ring 21K 8 g (one lot) + two identical 1 g 24K coins (one batch). Reference weights: ring 8 × 5,767.75 = 46,142.00; coins 2 × 6,591.315 = 13,182.63. Per component, largest remainder: metal 37,333.84 / 10,666.16; making 2,333.36 / 666.64; stamp 777.79 / 222.21. Ring 40,444.99 + coins 11,555.01 = 52,000.00 ✔; each component sums ✔. Marked allocated (estimated). → CONSISTENT.
+
+**N23 — Identical bars, different prices on one invoice.** Two 10 g 24K bars at 65,000 and 66,000. They are **two singleton lots**, not one batch (no averaging to 65,500). If both were 65,500, they would form one batch of 2 units, basis 131,000. → CONSISTENT.
+
+**N24 — Known withholding, both bases.** 100,000 at 18 %, Actual/365, 30 days; withholding known at 20 % (illustrative). Accrued gross 1,479.45, accrued withholding 295.89. Receipt: gross 1,500.00, withholding 300.00, net 1,200.00.
+- Contractual: before receipt the value includes +1,183.56 (Income +1,479.45, Fees & Taxes −295.89). At receipt: income true-up +20.55, tax true-up −4.11; cash +1,200.00 and accrual −1,183.56 → Net Worth +16.44 = 20.55 − 4.11 ✔.
+- Principal: at receipt Income +1,500.00, Fees & Taxes −300.00 → Net Worth +1,200.00 ✔.
+→ CONSISTENT.
+
+**N25 — Sale with no qualified median.** The relay was down 4 days; the lot (basis 50,000) is Last known only; sold for 60,000. Ledger: Dr cash 60,000 / Cr Gold 50,000 + Cr gain 10,000 ✔. The Bridge sub-line is unavailable; the lot was already outside the Confirmed set, so +60,000 cash entering the valued set is disclosed below the Bridge as a coverage change, reason "no qualified median at sale"; Unexplained not used. The disposal leg stores the no-qualified-benchmark marker. → CONSISTENT.
+
+**Result:** 20 re-tests + 4 new cases, all CONSISTENT against Rev 2.6a (T23, N04 conditional on licence). Still design-only: no runtime evidence, no gate closed.
