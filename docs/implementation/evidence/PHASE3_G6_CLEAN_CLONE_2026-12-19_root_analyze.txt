@@ -1,0 +1,786 @@
+# G6 clean clone, raw output
+# Commit: da6705fc46f893ad08daaefd26f8898caa5dbadc
+# Directory: D:\wg6
+# Command: flutter analyze --no-pub
+# Exit code: 1 (normal: the analyzer returns 1 when issues exist)
+# ----- output below is complete -----
+Analyzing wg6...                                                
+
+   info - Don't invoke 'print' in production code - Tool\check_icons.dart:27:3 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\check_icons.dart:30:5 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\check_icons.dart:32:5 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\check_icons.dart:35:7 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\check_icons.dart:39:3 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\create_planning_structure.dart:72:5 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\create_planning_structure.dart:80:7 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\create_planning_structure.dart:84:3 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\create_planning_structure.dart:85:3 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\create_planning_structure.dart:86:3 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\create_planning_structure.dart:87:3 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\rename_sub_icons.dart:9:5 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\rename_sub_icons.dart:15:3 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\rename_sub_icons.dart:37:9 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\rename_sub_icons.dart:42:9 - avoid_print
+   info - Don't invoke 'print' in production code - Tool\rename_sub_icons.dart:47:3 - avoid_print
+  error - Target of URI doesn't exist: 'package:wafferly_drift_codegen_probe/migration_database.dart' - drift_probe\bin\run_migration_probe.dart:4:8 - uri_does_not_exist
+  error - The method 'close' isn't defined for the type 'Database' - drift_probe\bin\run_migration_probe.dart:37:9 - undefined_method
+  error - The method 'close' isn't defined for the type 'Database' - drift_probe\bin\run_migration_probe.dart:46:9 - undefined_method
+  error - The method 'close' isn't defined for the type 'Database' - drift_probe\bin\run_migration_probe.dart:61:9 - undefined_method
+  error - The method 'close' isn't defined for the type 'Database' - drift_probe\bin\run_migration_probe.dart:73:9 - undefined_method
+  error - The function 'MigrationDatabase' isn't defined - drift_probe\bin\run_migration_probe.dart:89:16 - undefined_function
+  error - The function 'MigrationDatabase' isn't defined - drift_probe\bin\run_migration_probe.dart:135:23 - undefined_function
+  error - Target of URI doesn't exist: 'package:wafferly_drift_codegen_probe/spike_database.dart' - drift_probe\bin\run_probe.dart:2:8 - uri_does_not_exist
+   info - Don't invoke 'print' in production code - drift_probe\bin\run_probe.dart:11:5 - avoid_print
+  error - The function 'SpikeDatabase' isn't defined - drift_probe\bin\run_probe.dart:18:14 - undefined_function
+   info - Don't invoke 'print' in production code - drift_probe\bin\run_probe.dart:25:5 - avoid_print
+   info - Don't invoke 'print' in production code - drift_probe\bin\run_probe.dart:48:5 - avoid_print
+   info - Don't invoke 'print' in production code - drift_probe\bin\run_probe.dart:136:5 - avoid_print
+   info - Don't invoke 'print' in production code - drift_probe\bin\run_probe.dart:150:5 - avoid_print
+  error - The method '$_getPrefetchedDataByColumns' isn't defined for the type '$BooksTableManager' - drift_probe\lib\spike_database.g.dart:2033:31 - undefined_method
+  error - The method '$_getPrefetchedDataByColumns' isn't defined for the type '$BooksTableManager' - drift_probe\lib\spike_database.g.dart:2050:31 - undefined_method
+  error - The method '$_getPrefetchedDataByColumns' isn't defined for the type '$BooksTableManager' - drift_probe\lib\spike_database.g.dart:2066:31 - undefined_method
+  error - The method '$_getPrefetchedDataByColumns' isn't defined for the type '$LedgerAccountsTableManager' - drift_probe\lib\spike_database.g.dart:2335:27 - undefined_method
+   info - Statements in an if should be enclosed in a block - drift_probe\test\schema_v4_sqlite_probe.dart:394:7 - curly_braces_in_flow_control_structures
+warning - The value of the field '_transactionService' isn't used - lib\application\accounts\use_cases\update_account_use_case.dart:7:35 - unused_field
+warning - The declaration '_findLatestTransactionId' isn't referenced - lib\controllers\transaction_entry_controller.dart:1538:11 - unused_element
+warning - The declaration '_rollbackCreatedTransaction' isn't referenced - lib\controllers\transaction_entry_controller.dart:1565:16 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\screens\main_category_details_screen.dart:90:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\screens\main_category_details_screen.dart:90:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\screens\main_category_details_screen.dart:93:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\screens\main_category_details_screen.dart:128:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\screens\main_category_details_screen.dart:162:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\screens\main_category_details_screen.dart:196:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\analysis_card.dart:47:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\analysis_card.dart:118:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\analysis_summary_card.dart:31:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\analysis_summary_card.dart:31:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\analysis_summary_card.dart:34:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\category_detail_row.dart:87:24 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\category_detail_row.dart:99:22 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\category_detail_row.dart:118:24 - deprecated_member_use
+warning - The value of the local variable 't' isn't used - lib\features\analysis\widgets\category_details_section.dart:38:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\category_details_section.dart:62:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\category_details_section.dart:77:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\category_details_section.dart:131:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\category_details_section.dart:185:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\category_section.dart:44:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\category_section.dart:77:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\custom_donut_chart.dart:75:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\custom_donut_chart.dart:113:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\date_range_selector.dart:31:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\date_range_selector.dart:148:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\split_summary_card.dart:77:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\split_summary_card.dart:79:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\split_summary_card.dart:83:26 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\split_summary_card.dart:100:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\analysis\widgets\sub_category_row.dart:80:22 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\financial_action_center\widgets\financial_action_card_v2.dart:32:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\financial_action_center\widgets\financial_action_card_v2.dart:101:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\financial_action_center\widgets\financial_action_card_v2.dart:217:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\financial_action_center\widgets\financial_action_filter_card.dart:29:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\financial_action_center\widgets\financial_action_filter_card.dart:32:25 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\financial_action_center\widgets\financial_action_filter_card.dart:33:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\financial_action_center\widgets\financial_action_filter_card.dart:39:34 - deprecated_member_use
+warning - The declaration '_validateEmail' isn't referenced - lib\features\members\screens\add_member_screen.dart:103:11 - unused_element
+warning - The value of the local variable 'metrics' isn't used - lib\features\members\screens\add_member_screen.dart:193:11 - unused_local_variable
+warning - Unused import: 'package:flutter_svg/flutter_svg.dart' - lib\features\members\screens\members_screen.dart:4:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\members\screens\members_screen.dart:67:48 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\features\members\screens\members_screen.dart:104:13 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\members\screens\members_screen.dart:160:56 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\features\members\screens\members_screen.dart:266:48 - use_build_context_synchronously
+warning - This default clause is covered by the previous cases - lib\financial_engine\planning\default_financial_planner.dart:74:7 - unreachable_switch_default
+warning - Dead code - lib\main.dart:106:16 - dead_code
+warning - Dead code - lib\main.dart:315:37 - dead_code
+warning - The value of the field '_tab' isn't used - lib\screens\accounts\account_deatails\account_details_screen.dart:88:13 - unused_field
+warning - The declaration '_showChartPeriodPicker' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:792:15 - unused_element
+warning - The declaration '_ExpectedAmountCard' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:1455:7 - unused_element
+warning - The declaration '_TopFilter' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:1720:7 - unused_element
+warning - The declaration '_HealthCard' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:2376:7 - unused_element
+warning - The declaration '_Tabs' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:2475:7 - unused_element
+warning - The declaration '_TabBody' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:2549:7 - unused_element
+warning - The declaration '_AccountReservedMoneyScreen' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:2638:7 - unused_element
+warning - The declaration '_ReservedPreviewCard' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:2831:7 - unused_element
+warning - The declaration '_ThisMonthPanel' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:3385:7 - unused_element
+warning - The declaration '_BalanceChartPanel' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:3437:7 - unused_element
+warning - The declaration '_InsightsPanel' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:3836:7 - unused_element
+warning - The declaration '_QuickActionsPanel' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:3872:7 - unused_element
+warning - The declaration '_QuickActions' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:3911:7 - unused_element
+warning - The declaration '_BalanceSplit' isn't referenced - lib\screens\accounts\account_deatails\account_details_screen.dart:4046:7 - unused_element
+   info - The constant name 'TEMP_DEBT_ACCOUNT_NAME' isn't a lowerCamelCase identifier - lib\screens\accounts\accounts_screen.dart:29:23 - constant_identifier_names
+warning - The declaration '_addAccount' isn't referenced - lib\screens\accounts\accounts_screen.dart:78:16 - unused_element
+warning - The declaration '_editAccount' isn't referenced - lib\screens\accounts\accounts_screen.dart:88:16 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\add_account\add_account_screen.dart:307:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\add_account\add_account_screen.dart:308:60 - deprecated_member_use
+warning - The declaration '_showTypeChangeWarning' isn't referenced - lib\screens\accounts\add_account\add_account_screen.dart:325:8 - unused_element
+   info - Don't use 'BuildContext's across async gaps - lib\screens\accounts\add_account\add_account_screen.dart:351:7 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\add_account\add_account_screen.dart:380:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\add_account\add_account_screen.dart:382:59 - deprecated_member_use
+warning - The value of the local variable 'newAccount' isn't used - lib\screens\accounts\add_account\add_account_screen.dart:473:13 - unused_local_variable
+   info - Don't use 'BuildContext's across async gaps - lib\screens\accounts\add_account\add_account_screen.dart:519:23 - use_build_context_synchronously
+warning - A value for optional parameter 'days' isn't ever given - lib\screens\accounts\add_credit_card\add_credit_card_screen.dart:586:10 - unused_element_parameter
+warning - A value for optional parameter 'itemLabel' isn't ever given - lib\screens\accounts\add_credit_card\add_credit_card_screen.dart:587:10 - unused_element_parameter
+warning - The value of the local variable 'isArabic' isn't used - lib\screens\accounts\add_financing_provider_screen.dart:87:11 - unused_local_variable
+   info - Don't invoke 'print' in production code - lib\screens\accounts\group_accounts_screen.dart:32:5 - avoid_print
+warning - The value of the local variable 'isArabic' isn't used - lib\screens\accounts\liabilities\credit_card_account_details_screen.dart:82:15 - unused_local_variable
+   info - Unnecessary use of multiple underscores - lib\screens\accounts\liabilities\credit_card_account_details_screen.dart:335:47 - unnecessary_underscores
+warning - The declaration '_CardCompactStat' isn't referenced - lib\screens\accounts\liabilities\credit_card_account_details_screen.dart:1103:7 - unused_element
+warning - A value for optional parameter 'secondary' isn't ever given - lib\screens\accounts\liabilities\credit_card_account_details_screen.dart:1152:10 - unused_element_parameter
+   info - Statements in an if should be enclosed in a block - lib\screens\accounts\liabilities\credit_card_account_details_screen.dart:1810:7 - curly_braces_in_flow_control_structures
+warning - The declaration '_Metric' isn't referenced - lib\screens\accounts\liabilities\credit_card_account_details_screen.dart:2984:7 - unused_element
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\accounts\liabilities\credit_card_installment_conversion_screen.dart:250:41 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\screens\accounts\liabilities\credit_card_installment_conversion_screen.dart:250:77 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\screens\accounts\liabilities\credit_card_payment_screen.dart:205:17 - deprecated_member_use
+   info - Unnecessary braces in a string interpolation - lib\screens\accounts\liabilities\credit_card_transaction_details_screen.dart:347:102 - unnecessary_brace_in_string_interps
+   info - Unnecessary braces in a string interpolation - lib\screens\accounts\liabilities\credit_card_transaction_details_screen.dart:348:108 - unnecessary_brace_in_string_interps
+warning - The '!' will have no effect because the receiver can't be null - lib\screens\accounts\liabilities\credit_card_transaction_details_screen.dart:348:140 - unnecessary_non_null_assertion
+   info - Don't use 'BuildContext's across async gaps - lib\screens\accounts\liabilities\credit_card_transaction_entry_screen.dart:305:29 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\accounts\liabilities\credit_card_transaction_entry_screen.dart:307:22 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\account_card.dart:41:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\account_card.dart:42:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\financial_group_card.dart:45:24 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\financial_group_card.dart:52:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\financial_group_card.dart:55:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\financial_group_card.dart:79:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\financial_group_card.dart:81:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\financial_group_card.dart:161:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\financial_group_card.dart:162:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\group_header_card.dart:31:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\net_worth_card.dart:47:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\net_worth_card.dart:51:18 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\net_worth_card.dart:69:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\net_worth_card.dart:81:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\net_worth_card.dart:100:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\net_worth_card.dart:107:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\net_worth_card.dart:116:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\net_worth_card.dart:196:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\net_worth_card.dart:198:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\net_worth_card.dart:209:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\shared\financial_entity_card.dart:55:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\shared\financial_entity_card.dart:58:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\shared\financial_entity_card.dart:78:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\accounts\widgets\sparkline_placeholder.dart:15:58 - deprecated_member_use
+warning - The value of the local variable 'isCompactScreen' isn't used - lib\screens\expenses_screen.dart:45:11 - unused_local_variable
+warning - The declaration '_chooseHistoryPaidDate' isn't referenced - lib\screens\financing\ongoing_financing_screen.dart:346:16 - unused_element
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\screens\financing\ongoing_financing_screen.dart:564:23 - deprecated_member_use
+   info - Unnecessary use of multiple underscores - lib\screens\financing\ongoing_financing_screen.dart:1442:51 - unnecessary_underscores
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\screens\financing\ongoing_financing_screen.dart:2241:15 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\screens\financing\ongoing_financing_screen.dart:2274:17 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\main_navigation.dart:193:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\main_navigation.dart:194:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\main_navigation.dart:226:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\main_navigation.dart:227:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\main_navigation.dart:233:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\main_navigation.dart:234:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\main_navigation.dart:241:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\main_navigation.dart:242:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\main_navigation.dart:603:36 - deprecated_member_use
+warning - The declaration '_CardMetric' isn't referenced - lib\screens\manage\credit_cards_screen.dart:1092:7 - unused_element
+warning - A value for optional parameter 'suffix' isn't ever given - lib\screens\manage\credit_cards_screen.dart:1097:10 - unused_element_parameter
+warning - A value for optional parameter 'valueColor' isn't ever given - lib\screens\manage\credit_cards_screen.dart:1098:10 - unused_element_parameter
+warning - The declaration '_VerticalDivider' isn't referenced - lib\screens\manage\credit_cards_screen.dart:1168:7 - unused_element
+warning - The declaration '_BankIcon' isn't referenced - lib\screens\manage\credit_cards_screen.dart:1188:7 - unused_element
+warning - The declaration '_DebtState' isn't referenced - lib\screens\manage\debts_screen.dart:284:6 - unused_element
+warning - The value of the field 'overdue' isn't used - lib\screens\manage\debts_screen.dart:284:19 - unused_field
+warning - The value of the field 'dueSoon' isn't used - lib\screens\manage\debts_screen.dart:284:28 - unused_field
+warning - The value of the field 'upcoming' isn't used - lib\screens\manage\debts_screen.dart:284:37 - unused_field
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:369:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:883:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1034:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1035:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1074:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1136:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1138:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1149:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1173:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1191:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1209:62 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1275:21 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\debts_screen.dart:1359:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\manage_screen.dart:718:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\manage_screen.dart:769:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\manage_screen.dart:1085:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\manage_screen.dart:1219:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\manage_screen.dart:1256:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\manage_screen.dart:1262:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\manage_screen.dart:1271:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\manage_screen.dart:1539:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\manage_screen.dart:1559:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\manage\manage_screen.dart:1567:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:231:26 - deprecated_member_use
+warning - The value of the local variable 'achievable' isn't used - lib\screens\planning\create_goal_screen.dart:329:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:366:24 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\create_goal_screen.dart:525:42 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:960:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:961:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:970:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:1019:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:1020:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:1060:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:1061:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:1070:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:1140:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\create_goal_screen.dart:1186:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\dialogs\cancel_goal_dialog.dart:154:28 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\dialogs\complete_goal_dialog.dart:98:28 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\dialogs\reserve_goal_dialog.dart:39:26 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\dialogs\reserve_goal_dialog.dart:54:26 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\dialogs\reserve_goal_dialog.dart:64:5 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\dialogs\reserve_goal_dialog.dart:169:31 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\goal_details_screen.dart:103:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\goal_details_screen.dart:107:28 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\goal_details_screen.dart:253:20 - use_build_context_synchronously
+warning - The declaration '_releaseReservation' isn't referenced - lib\screens\planning\goal_details_screen.dart:329:16 - unused_element
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\goal_details_screen.dart:434:11 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\goal_details_screen.dart:453:7 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\goal_details_screen.dart:609:9 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\goal_details_screen.dart:653:9 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goal_details_screen.dart:795:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goal_details_screen.dart:797:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goal_details_screen.dart:914:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goal_details_screen.dart:930:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goal_details_screen.dart:933:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goal_details_screen.dart:1050:28 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goal_details_screen.dart:1141:28 - deprecated_member_use
+warning - The value of the local variable 'isCancelled' isn't used - lib\screens\planning\goals_screen.dart:84:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goals_screen.dart:91:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goals_screen.dart:91:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goals_screen.dart:99:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goals_screen.dart:130:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goals_screen.dart:176:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\goals_screen.dart:195:51 - deprecated_member_use
+warning - The declaration '_showAddGoalSheet' isn't referenced - lib\screens\planning\goals_screen.dart:228:8 - unused_element
+warning - The value of the local variable 'contributionController' isn't used - lib\screens\planning\goals_screen.dart:233:11 - unused_local_variable
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\goals_screen.dart:459:33 - use_build_context_synchronously
+warning - The declaration '_showGoalOptions' isn't referenced - lib\screens\planning\goals_screen.dart:481:8 - unused_element
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\goals_screen.dart:595:29 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\screens\planning\goals_screen.dart:685:29 - use_build_context_synchronously
+warning - The value of the local variable 'isSmallScreen' isn't used - lib\screens\planning\planning_screen.dart:16:11 - unused_local_variable
+warning - The value of the local variable 'accountId' isn't used - lib\screens\planning\planning_screen.dart:20:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:62:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:63:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:70:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:206:28 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:223:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:276:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:277:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:283:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:286:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:301:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:353:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:354:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:360:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:363:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:378:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\planning_screen.dart:436:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\widgets\goal_progress_card.dart:52:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\planning\widgets\goal_progress_card.dart:53:37 - deprecated_member_use
+warning - The declaration '_filterByCategory' isn't referenced - lib\screens\transactions\transactions_screen.dart:220:21 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\transactions\transactions_screen.dart:586:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\transactions\transactions_screen.dart:609:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\transactions\transactions_screen.dart:629:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\transactions\transactions_screen.dart:668:48 - deprecated_member_use
+warning - The declaration '_getAmountSuffix' isn't referenced - lib\screens\transactions\widgets\transaction_card.dart:60:10 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\transactions\widgets\transaction_card.dart:226:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\transactions\widgets\transaction_section.dart:48:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\transactions\widgets\transaction_tab_bar.dart:82:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\transactions\widgets\transaction_tab_bar.dart:91:44 - deprecated_member_use
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:268:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:269:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:270:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:271:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:272:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:273:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:274:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:277:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:279:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:281:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:286:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:288:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:290:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:296:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:301:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:303:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:308:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:314:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:318:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_integrity_service.dart:319:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_sandbox_service.dart:19:5 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_sandbox_service.dart:38:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_sandbox_service.dart:40:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_sandbox_service.dart:45:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_sandbox_service.dart:52:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_sandbox_service.dart:54:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_sandbox_service.dart:61:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_sandbox_service.dart:63:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_sandbox_service.dart:68:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_sandbox_service.dart:71:5 - avoid_print
+warning - The value of the field '_uuid' isn't used - lib\services\ledger_service.dart:20:9 - unused_field
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:31:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:42:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:52:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:64:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:84:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:96:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:106:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:131:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:159:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:185:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:204:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:223:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:238:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:253:7 - avoid_print
+   info - Don't invoke 'print' in production code - lib\services\ledger_service.dart:263:7 - avoid_print
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\accounts\account_details_section.dart:72:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\accounts\account_type_section.dart:54:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\accounts\account_type_section.dart:55:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\accounts\account_type_section.dart:60:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\accounts\account_type_section.dart:66:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\bottom_sheet\sheet_background.dart:30:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\bottom_sheet\sheet_background.dart:38:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\bottom_sheet\sheet_background.dart:39:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\bottom_sheet\sheet_background.dart:47:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\bottom_sheet\sheet_background.dart:52:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\bottom_sheet\sheet_drag_handle.dart:23:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\bottom_sheet\wafferly_bottom_sheet.dart:48:39 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\common\expense_toast_layer.dart:255:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\common\expense_toast_layer.dart:258:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account\payment_method_sheet.dart:380:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account\payment_method_sheet.dart:382:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account\payment_method_sheet.dart:588:48 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account\payment_method_sheet.dart:829:25 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account\payment_method_sheet.dart:833:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account\payment_method_sheet.dart:839:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account\payment_method_sheet.dart:854:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account_card.dart:34:27 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account_card.dart:38:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account_card.dart:44:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account_card.dart:57:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\account_card.dart:82:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\amount_input_panel.dart:53:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\amount_input_panel.dart:56:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\date\date_picker_sheet.dart:96:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\date\date_picker_sheet.dart:118:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\date_quick_card.dart:31:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\date_quick_card.dart:39:37 - deprecated_member_use
+warning - Duplicate import - lib\widgets\expense_entry\entry_bottom_actions.dart:10:8 - duplicate_import
+warning - Unused import: '../../financial_engine/resolution/resolution.dart' - lib\widgets\expense_entry\entry_bottom_actions.dart:11:8 - unused_import
+warning - Unused import: '../../features/transactions/models/entry_state.dart' - lib\widgets\expense_entry\entry_bottom_actions.dart:14:8 - unused_import
+warning - Unused import: 'payment_method_sheet.dart' - lib\widgets\expense_entry\entry_bottom_actions.dart:17:8 - unused_import
+warning - Unused import: '../../features/transactions/models/expense_payment_mode.dart' - lib\widgets\expense_entry\entry_bottom_actions.dart:18:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\entry_bottom_actions.dart:283:40 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\entry_bottom_actions.dart:467:13 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\entry_bottom_actions.dart:474:13 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\entry_bottom_actions.dart:481:13 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\entry_bottom_actions.dart:498:7 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\entry_bottom_actions.dart:504:9 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\entry_bottom_actions.dart:522:23 - use_build_context_synchronously
+warning - A value for optional parameter 'iconColor' isn't ever given - lib\widgets\expense_entry\entry_bottom_actions.dart:635:10 - unused_element_parameter
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\entry_bottom_actions.dart:682:58 - deprecated_member_use
+   info - Use the null-aware marker '?' rather than a null check via an 'if' - lib\widgets\expense_entry\entry_context_chip.dart:143:15 - use_null_aware_elements
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\expense_entry\entry_bottom_actions.dart:261:40 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\expense_entry\entry_bottom_actions.dart:433:13 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\expense_entry\entry_bottom_actions.dart:440:13 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\expense_entry\entry_bottom_actions.dart:447:13 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\expense_entry\entry_bottom_actions.dart:464:7 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\expense_entry\entry_bottom_actions.dart:470:9 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\expense_entry\expense_entry\entry_bottom_actions.dart:488:23 - use_build_context_synchronously
+warning - A value for optional parameter 'iconColor' isn't ever given - lib\widgets\expense_entry\expense_entry\entry_bottom_actions.dart:606:10 - unused_element_parameter
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\main_categories_grid.dart:119:54 - deprecated_member_use
+warning - The value of the field '_firstDueDateManuallySet' isn't used - lib\widgets\expense_entry\payment_method_sheet.dart:181:8 - unused_field
+warning - The '!' will have no effect because the receiver can't be null - lib\widgets\expense_entry\payment_method_sheet.dart:217:56 - unnecessary_non_null_assertion
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:353:30 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:358:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1236:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1243:44 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1313:67 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1394:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1421:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1585:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1631:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1660:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1721:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1723:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1724:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:1976:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2206:25 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2350:32 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2368:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2377:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2377:75 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2451:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2502:49 - deprecated_member_use
+warning - The declaration '_ModeTabs' isn't referenced - lib\widgets\expense_entry\payment_method_sheet.dart:2586:7 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2613:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2643:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2877:72 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2883:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2898:36 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:2985:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\payment_method_sheet.dart:3081:47 - deprecated_member_use
+warning - The value of the local variable 't' isn't used - lib\widgets\expense_entry\quick_actions_row.dart:19:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\sub_categories_grid.dart:113:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\sub_categories_grid.dart:119:52 - deprecated_member_use
+warning - The declaration '_clearFormError' isn't referenced - lib\widgets\expense_entry\transfer_form.dart:48:8 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\transfer_form.dart:131:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\transfer_form.dart:154:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\transfer_form.dart:241:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\transfer_form.dart:301:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\transfer_form.dart:323:29 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\transfer_form.dart:354:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\expense_entry\transfer_form.dart:356:58 - deprecated_member_use
+warning - Unused import: 'dart:math' - lib\widgets\shared\wafferly_financial_card.dart:1:8 - unused_import
+  error - Target of URI doesn't exist: 'package:test/test.dart' - packages\wafferly_storage\test\storage_executor_test.dart:15:8 - uri_does_not_exist
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:23:3 - undefined_function
+  error - The function 'setUp' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:26:5 - undefined_function
+  error - The function 'tearDown' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:30:5 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:32:5 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:43:9 - undefined_function
+  error - The function 'throwsA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:49:11 - undefined_function
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:49:19 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:56:5 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:64:9 - undefined_function
+  error - The function 'throwsA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:70:11 - undefined_function
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:70:19 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:73:7 - undefined_function
+  error - Undefined name 'isFalse' - packages\wafferly_storage\test\storage_executor_test.dart:73:44 - undefined_identifier
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:76:5 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:94:7 - undefined_function
+  error - Undefined name 'isNotNull' - packages\wafferly_storage\test\storage_executor_test.dart:94:25 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:106:7 - undefined_function
+  error - Undefined name 'isNotNull' - packages\wafferly_storage\test\storage_executor_test.dart:106:26 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:108:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:109:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:110:7 - undefined_function
+  error - Undefined name 'isFalse' - packages\wafferly_storage\test\storage_executor_test.dart:110:42 - undefined_identifier
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:113:5 - undefined_function
+  error - The function 'expectLater' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:125:15 - undefined_function
+  error - The function 'throwsA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:133:11 - undefined_function
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:133:19 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:142:5 - undefined_function
+  error - The function 'setUp' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:145:7 - undefined_function
+  error - The function 'tearDown' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:149:7 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:167:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:174:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:175:13 - undefined_function
+  error - Undefined name 'isTrue' - packages\wafferly_storage\test\storage_executor_test.dart:175:54 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:177:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:178:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:179:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:180:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:181:13 - undefined_function
+  error - Undefined name 'isNotEmpty' - packages\wafferly_storage\test\storage_executor_test.dart:181:42 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:182:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:183:13 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:195:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:211:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:212:13 - undefined_function
+  error - Undefined name 'isFalse' - packages\wafferly_storage\test\storage_executor_test.dart:212:52 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:213:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:214:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:215:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:216:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:217:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:225:13 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:232:7 - undefined_function
+  error - The function 'expectLater' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:239:17 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:243:11 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:249:7 - undefined_function
+  error - The function 'expectLater' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:264:17 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:273:7 - undefined_function
+  error - The function 'expectLater' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:286:17 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:295:7 - undefined_function
+  error - The function 'expectLater' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:311:19 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:321:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:322:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:333:13 - undefined_function
+  error - Undefined name 'isTrue' - packages\wafferly_storage\test\storage_executor_test.dart:333:55 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:334:13 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:340:11 - undefined_function
+  error - Undefined name 'isFalse' - packages\wafferly_storage\test\storage_executor_test.dart:340:48 - undefined_identifier
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:344:7 - undefined_function
+  error - The function 'expectLater' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:349:17 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:354:9 - undefined_function
+  error - Undefined name 'isFalse' - packages\wafferly_storage\test\storage_executor_test.dart:354:46 - undefined_identifier
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:357:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:363:9 - undefined_function
+  error - Undefined name 'isFalse' - packages\wafferly_storage\test\storage_executor_test.dart:363:46 - undefined_identifier
+  error - Undefined class 'Matcher' - packages\wafferly_storage\test\storage_executor_test.dart:455:1 - undefined_class
+  error - Undefined class 'Matcher' - packages\wafferly_storage\test\storage_executor_test.dart:455:46 - undefined_class
+  error - The function 'throwsA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:456:27 - undefined_function
+  error - The function 'throwsA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:457:10 - undefined_function
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:458:5 - undefined_function
+  error - Undefined class 'Matcher' - packages\wafferly_storage\test\storage_executor_test.dart:482:1 - undefined_class
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:485:7 - undefined_function
+warning - The type of 'e' can't be inferred; a type must be explicitly provided - packages\wafferly_storage\test\storage_executor_test.dart:486:10 - inference_failure_on_untyped_parameter
+   info - Method invocation or property access on a 'dynamic' target - packages\wafferly_storage\test\storage_executor_test.dart:486:16 - avoid_dynamic_calls
+  error - Undefined class 'Matcher' - packages\wafferly_storage\test\storage_executor_test.dart:492:1 - undefined_class
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_executor_test.dart:493:37 - undefined_function
+  error - Target of URI doesn't exist: 'package:test/test.dart' - packages\wafferly_storage\test\storage_foundation_test.dart:11:8 - uri_does_not_exist
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:23:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:24:5 - undefined_function
+  error - The function 'expectLater' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:35:15 - undefined_function
+  error - The function 'throwsA' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:41:11 - undefined_function
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:41:19 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:49:3 - undefined_function
+  error - The function 'setUp' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:52:5 - undefined_function
+  error - The function 'tearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:56:5 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:58:5 - undefined_function
+  error - The function 'expectLater' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:68:17 - undefined_function
+  error - The function 'throwsA' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:74:13 - undefined_function
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:74:21 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:77:9 - undefined_function
+  error - Undefined name 'isFalse' - packages\wafferly_storage\test\storage_foundation_test.dart:77:48 - undefined_identifier
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:81:5 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:87:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:89:7 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:93:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:95:7 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:97:9 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:104:9 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:116:9 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:122:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:123:5 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:125:7 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:132:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:153:7 - undefined_function
+  error - Undefined name 'isNotNull' - packages\wafferly_storage\test\storage_foundation_test.dart:155:9 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:159:7 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:163:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:164:5 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:166:7 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:173:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:183:7 - undefined_function
+  error - Undefined name 'isTrue' - packages\wafferly_storage\test\storage_foundation_test.dart:183:30 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:185:7 - undefined_function
+  error - The function 'throwsA' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:185:36 - undefined_function
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:185:44 - undefined_function
+  error - The function 'expectLater' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:186:13 - undefined_function
+  error - The function 'throwsA' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:188:9 - undefined_function
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:188:17 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:196:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:201:7 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:205:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:211:9 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:215:13 - undefined_function
+  error - The function 'expectLater' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:217:19 - undefined_function
+  error - The function 'throwsA' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:224:15 - undefined_function
+  error - The function 'isA' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:224:23 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:228:13 - undefined_function
+  error - Undefined name 'isTrue' - packages\wafferly_storage\test\storage_foundation_test.dart:228:49 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:230:13 - undefined_function
+  error - Undefined name 'isFalse' - packages\wafferly_storage\test\storage_foundation_test.dart:230:49 - undefined_identifier
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:237:13 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:245:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:246:5 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:250:9 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:257:9 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:265:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:269:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:273:9 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:281:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:282:5 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:284:7 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:299:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:300:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:310:7 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:313:5 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:317:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:328:9 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:335:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:336:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:346:9 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:351:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:353:7 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:357:11 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:364:11 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:367:11 - undefined_function
+  error - Undefined name 'isTrue' - packages\wafferly_storage\test\storage_foundation_test.dart:369:13 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:371:11 - undefined_function
+  error - Undefined name 'isNotEmpty' - packages\wafferly_storage\test\storage_foundation_test.dart:371:41 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:372:11 - undefined_function
+  error - Undefined name 'isTrue' - packages\wafferly_storage\test\storage_foundation_test.dart:375:13 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:379:11 - undefined_function
+  error - The function 'contains' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:379:24 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:380:11 - undefined_function
+  error - The function 'isNot' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:380:24 - undefined_function
+  error - The function 'contains' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:380:30 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:381:11 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:402:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:403:5 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:405:7 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:412:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:429:7 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:450:7 - undefined_function
+  error - Undefined name 'isNotNull' - packages\wafferly_storage\test\storage_foundation_test.dart:452:9 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:456:7 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:460:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:461:5 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:465:9 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:472:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:479:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:480:9 - undefined_function
+  error - Undefined name 'isEmpty' - packages\wafferly_storage\test\storage_foundation_test.dart:480:25 - undefined_identifier
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:484:5 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:488:9 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:500:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:507:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:508:9 - undefined_function
+  error - The function 'group' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:513:3 - undefined_function
+  error - The function 'test' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:514:5 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:518:9 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:526:9 - undefined_function
+  error - The function 'addTearDown' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:532:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:534:9 - undefined_function
+  error - The function 'isNot' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:534:55 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:535:9 - undefined_function
+  error - The function 'isNot' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:535:55 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:558:11 - undefined_function
+  error - Undefined name 'isNotNull' - packages\wafferly_storage\test\storage_foundation_test.dart:560:13 - undefined_identifier
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:564:11 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:589:9 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:610:3 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:611:3 - undefined_function
+  error - The function 'expect' isn't defined - packages\wafferly_storage\test\storage_foundation_test.dart:612:3 - undefined_function
+   info - Angle brackets will be interpreted as HTML - test\financial_engine\b4_correction_deletion_keys_test.dart:26:21 - unintended_html_in_doc_comment
+   info - Angle brackets will be interpreted as HTML - test\financial_engine\b4_correction_deletion_keys_test.dart:27:17 - unintended_html_in_doc_comment
+   info - Statements in an if should be enclosed in a block - test\financial_engine\balance_reconciliation_pipeline_test.dart:45:7 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - test\financial_engine\balance_reconciliation_pipeline_test.dart:47:7 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - test\financial_engine\balance_reconciliation_pipeline_test.dart:49:7 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - test\financial_engine\balance_reconciliation_pipeline_test.dart:52:7 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - test\financial_engine\balance_reconciliation_pipeline_test.dart:54:7 - curly_braces_in_flow_control_structures
+warning - The value of the local variable 'ledgerAccountsBox' isn't used - test\financial_engine\correction_pipeline_test.dart:35:27 - unused_local_variable
+warning - The value of the local variable 'ledgerAccountsBox' isn't used - test\financial_engine\deletion_pipeline_test.dart:35:27 - unused_local_variable
+warning - The value of the local variable 'ledgerAccountsBox' isn't used - test\financial_engine\durable_idempotency_pipeline_test.dart:32:27 - unused_local_variable
+warning - The value of the local variable 'ledgerAccountsBox' isn't used - test\financial_engine\idempotency_pipeline_test.dart:32:27 - unused_local_variable
+   info - Unnecessary 'const' keyword - test\financial_engine\journal_entry_identity_test.dart:24:21 - unnecessary_const
+warning - The value of the local variable 'ledgerAccountsBox' isn't used - test\financial_engine\traceability_pipeline_test.dart:31:27 - unused_local_variable
+warning - The declaration 'conversionRequest' isn't referenced - test\financing\financing_crash_recovery_idempotency_test.dart:232:40 - unused_element
+   info - String literals shouldn't be concatenated by the '+' operator - test\support\sms_synthetic_corpus.dart:87:32 - prefer_adjacent_string_concatenation
+   info - Use interpolation to compose strings and values - test\support\sms_synthetic_corpus.dart:144:53 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values - test\support\sms_synthetic_corpus.dart:176:44 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values - test\support\sms_synthetic_corpus.dart:335:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values - test\support\sms_synthetic_corpus.dart:341:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values - test\support\sms_synthetic_corpus.dart:346:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values - test\support\sms_synthetic_corpus.dart:364:7 - prefer_interpolation_to_compose_strings
+   info - Don't invoke 'print' in production code - test\unit\migration_dry_run_test.dart:219:11 - avoid_print
+   info - Don't invoke 'print' in production code - test\unit\migration_dry_run_test.dart:231:9 - avoid_print
+   info - Can't use a relative path to import a library in 'lib' - tools\drift_231_probe\bin\compare_schema_v4_parity_restored.dart:6:8 - avoid_relative_lib_imports
+   info - Unnecessary escape in string literal - tools\drift_231_probe\bin\compare_schema_v4_parity_restored.dart:272:36 - unnecessary_string_escapes
+   info - Unnecessary escape in string literal - tools\drift_231_probe\bin\compare_schema_v4_parity_restored.dart:272:48 - unnecessary_string_escapes
+   info - Unnecessary escape in string literal - tools\drift_231_probe\bin\compare_schema_v4_parity_restored.dart:272:52 - unnecessary_string_escapes
+   info - Unnecessary escape in string literal - tools\drift_231_probe\bin\compare_schema_v4_parity_restored.dart:272:58 - unnecessary_string_escapes
+   info - Statements in a for should be enclosed in a block - tools\drift_231_probe\bin\compare_schema_v4_parity_restored.dart:342:47 - curly_braces_in_flow_control_structures
+   info - Can't use a relative path to import a library in 'lib' - tools\drift_231_probe\bin\compare_schema_v4_parity_tokenized.dart:6:8 - avoid_relative_lib_imports
+  error - Target of URI doesn't exist: 'package:wafferly_drift_231_probe/prime86_successor_database.dart' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:6:8 - uri_does_not_exist
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:54:9 - undefined_class
+  error - The function 'Prime86SuccessorDatabase' isn't defined - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:66:14 - undefined_function
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:81:37 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:96:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:132:40 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:142:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:179:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:285:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:306:41 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:316:5 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:326:5 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:336:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:350:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:383:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:397:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:426:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:442:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:457:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:482:3 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:520:23 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:526:41 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:539:43 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:546:41 - undefined_class
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:572:3 - undefined_class
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:621:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:643:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:649:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:674:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:678:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:707:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:734:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:735:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:737:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:759:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:774:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:779:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:812:3 - avoid_print
+  error - A value of type 'double' can't be assigned to a variable of type 'int' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:830:16 - invalid_assignment
+  error - A value of type 'double' can't be assigned to a variable of type 'int' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:832:17 - invalid_assignment
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:847:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:862:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:885:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:917:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:922:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:955:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:956:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:958:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:994:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:996:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1036:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1039:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1065:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1083:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1086:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1122:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1124:3 - avoid_print
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1140:3 - undefined_class
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1183:3 - avoid_print
+  error - A value of type 'double' can't be assigned to a variable of type 'int' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1212:16 - invalid_assignment
+  error - A value of type 'double' can't be assigned to a variable of type 'int' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1214:17 - invalid_assignment
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1227:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1251:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1258:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1282:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1348:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1359:3 - avoid_print
+  error - Undefined class 'Prime86SuccessorDatabase' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1375:3 - undefined_class
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1387:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1395:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1418:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1446:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1479:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1515:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1551:3 - avoid_print
+  error - A value of type 'double' can't be assigned to a variable of type 'int' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1569:16 - invalid_assignment
+  error - A value of type 'double' can't be assigned to a variable of type 'int' - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1571:17 - invalid_assignment
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1586:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1612:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1650:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1654:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1664:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1672:5 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1675:5 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1689:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1749:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1751:5 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1755:5 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_prime86_successor_probe.dart:1758:5 - avoid_print
+   info - Can't use a relative path to import a library in 'lib' - tools\drift_231_probe\bin\run_schema_v4_codegen_probe_restored.dart:3:8 - avoid_relative_lib_imports
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_schema_v4_codegen_probe_restored.dart:17:3 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_schema_v4_codegen_probe_restored.dart:92:5 - avoid_print
+  error - Target of URI doesn't exist: 'package:wafferly_drift_231_probe/schema_v4_database.dart' - tools\drift_231_probe\bin\run_schema_v4_drift_runtime_probe.dart:2:8 - uri_does_not_exist
+  error - The function 'SchemaV4Database' isn't defined - tools\drift_231_probe\bin\run_schema_v4_drift_runtime_probe.dart:11:14 - undefined_function
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_schema_v4_drift_runtime_probe.dart:25:5 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_schema_v4_drift_runtime_probe.dart:31:5 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_schema_v4_drift_runtime_probe.dart:42:7 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_schema_v4_drift_runtime_probe.dart:63:5 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_schema_v4_drift_runtime_probe.dart:64:5 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_schema_v4_drift_runtime_probe.dart:76:5 - avoid_print
+   info - Don't invoke 'print' in production code - tools\drift_231_probe\bin\run_schema_v4_drift_runtime_probe.dart:77:5 - avoid_print
+  error - Target of URI hasn't been generated: 'file:///D:/wg6/tools/drift_231_probe/lib/prime86_successor_database.g.dart' - tools\drift_231_probe\lib\prime86_successor_database.dart:3:6 - uri_has_not_been_generated
+   info - Parameter 'executor' could be a super parameter - tools\drift_231_probe\lib\prime86_successor_database.dart:9:3 - use_super_parameters
+warning - The getter doesn't override an inherited getter - tools\drift_231_probe\lib\prime86_successor_database.dart:12:11 - override_on_non_overriding_member
+warning - The getter doesn't override an inherited getter - tools\drift_231_probe\lib\prime86_successor_database.dart:15:25 - override_on_non_overriding_member
+  error - The method 'customSelect' isn't defined for the type 'Prime86SuccessorDatabase' - tools\drift_231_probe\lib\prime86_successor_database.dart:21:32 - undefined_method
+  error - The method 'customStatement' isn't defined for the type 'Prime86SuccessorDatabase' - tools\drift_231_probe\lib\prime86_successor_database.dart:33:11 - undefined_method
+  error - The method 'customStatement' isn't defined for the type 'Prime86SuccessorDatabase' - tools\drift_231_probe\lib\prime86_successor_database.dart:43:11 - undefined_method
+   info - Parameter 'executor' could be a super parameter - tools\drift_231_probe\lib\schema_v4_database.dart:11:3 - use_super_parameters
+   info - Statements in an if should be enclosed in a block - tools\drift_231_probe\test\schema_v4_sqlite_probe_d2_candidate.dart:345:7 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - tools\drift_231_probe\test\schema_v4_sqlite_probe_d2_part5.dart:372:7 - curly_braces_in_flow_control_structures
+
+776 issues found. (ran in 56.0s)

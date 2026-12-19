@@ -1,0 +1,10 @@
+# G6 clean clone, raw output
+# Commit: da6705fc46f893ad08daaefd26f8898caa5dbadc
+# Directory: D:\wg6
+# Command: flutter --version
+# Exit code: 0
+# ----- output below is complete -----
+Flutter 3.41.9 • channel stable • https://github.com/flutter/flutter.git
+Framework • revision 00b0c91f06 (8 months ago) • 2026-04-29 10:03:19 -0700
+Engine • hash 9161402dc0e134b3fb5adee5046b6e84b1a5e1c1 (revision 42d3d75a56) (7 months ago) • 2026-04-28 17:31:55.000Z
+Tools • Dart 3.11.5 • DevTools 2.54.2

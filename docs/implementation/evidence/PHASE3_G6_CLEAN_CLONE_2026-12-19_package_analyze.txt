@@ -1,0 +1,8 @@
+# G6 clean clone, raw output
+# Commit: da6705fc46f893ad08daaefd26f8898caa5dbadc
+# Directory: D:\wg6\packages\wafferly_storage
+# Command: flutter analyze --no-pub
+# Exit code: 0
+# ----- output below is complete -----
+Analyzing wafferly_storage...                                   
+No issues found! (ran in 14.8s)

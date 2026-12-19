@@ -1,0 +1,50 @@
+# G6 clean clone, raw output
+# Commit: da6705fc46f893ad08daaefd26f8898caa5dbadc
+# Directory: D:\wg6\packages\wafferly_storage
+# Command: flutter test --no-pub -r expanded
+# Exit code: 0
+# ----- output below is complete -----
+00:00 +0: loading D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart
+00:00 +0: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: E1 - createStorageExecutor path and option validation rejects empty, relative, memory and file URI paths
+00:00 +1: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: E1 - createStorageExecutor path and option validation rejects invalid busyTimeout values without creating a file
+00:00 +2: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: E1 - createStorageExecutor path and option validation missing parent directory: synchronous, same type and message as openStorageConnection, no directory created
+00:00 +3: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: E1 - createStorageExecutor path and option validation verifyStoragePragmas rejects an invalid busyTimeout
+00:00 +4: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: E1 - createStorageExecutor path and option validation verifyStoragePragmas rejects an invalid busyTimeout
+00:00 +5: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: E1 - createStorageExecutor path and option validation verifyStoragePragmas rejects an invalid busyTimeout
+00:00 +6: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T2 - busy_timeout validation accepts zero milliseconds
+00:00 +7: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T2 - busy_timeout validation accepts zero milliseconds
+00:00 +8: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=false E3 - reopen keeps data, skips onCreate, re-verifies pragmas
+00:00 +9: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=false E3 - reopen keeps data, skips onCreate, re-verifies pragmas
+00:00 +10: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T3 - required pragmas across open and reopen verifies pragmas with inBackgroundIsolate=true
+00:00 +11: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T3 - required pragmas across open and reopen verifies pragmas with inBackgroundIsolate=true
+00:00 +12: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T3 - required pragmas across open and reopen verifies pragmas with inBackgroundIsolate=true
+00:00 +13: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T3 - required pragmas across open and reopen verifies pragmas with inBackgroundIsolate=true
+00:00 +14: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=false E5 - failed creation inside a transaction leaves user_version 0 and no objects; the file is released and a later open succeeds
+00:00 +15: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=false E5 - failed creation inside a transaction leaves user_version 0 and no objects; the file is released and a later open succeeds
+00:00 +16: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T5 - lifecycle persists data across close/reopen; close is idempotent
+00:00 +17: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T5 - lifecycle persists data across close/reopen; close is idempotent
+00:00 +18: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T5 - lifecycle persists data across close/reopen; close is idempotent
+00:00 +19: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E2 - fresh create sets user_version and verified pragmas
+00:01 +20: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E2 - fresh create sets user_version and verified pragmas
+00:01 +21: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E2 - fresh create sets user_version and verified pragmas
+00:01 +22: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E2 - fresh create sets user_version and verified pragmas
+00:01 +23: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T6 - fail-closed setup and resource cleanup closes failed reduceSynchronous setup; background=true
+00:01 +24: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E3 - reopen keeps data, skips onCreate, re-verifies pragmas
+00:01 +25: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E3 - reopen keeps data, skips onCreate, re-verifies pragmas
+00:01 +26: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E3 - reopen keeps data, skips onCreate, re-verifies pragmas
+00:01 +27: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E3 - reopen keeps data, skips onCreate, re-verifies pragmas
+00:01 +28: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T9 - runtime report records SQLite identity and thread-safety; background=false
+00:01 +29: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T9 - runtime report records SQLite identity and thread-safety; background=true
+00:01 +30: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E4a - fail-closed when foreign_keys is off
+00:01 +31: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T10 - SQLite runtime capability probes supports UPSERT DO NOTHING and partial unique indexes
+00:01 +32: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T10 - SQLite runtime capability probes supports UPSERT DO NOTHING and partial unique indexes
+00:01 +33: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T10 - SQLite runtime capability probes supports UPSERT DO NOTHING and partial unique indexes
+00:01 +34: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E5 - failed creation inside a transaction leaves user_version 0 and no objects; the file is released and a later open succeeds
+00:01 +35: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E5 - failed creation inside a transaction leaves user_version 0 and no objects; the file is released and a later open succeeds
+00:01 +36: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E5 - failed creation inside a transaction leaves user_version 0 and no objects; the file is released and a later open succeeds
+00:01 +36: D:/wg6/packages/wafferly_storage/test/storage_foundation_test.dart: T12 - Drift transaction begin mode second BEGIN IMMEDIATE fails SQLITE_BUSY until first transaction ends
+  Skip: drift 2.31.0 uses deferred BEGIN; BEGIN IMMEDIATE arrives in drift 2.34.0. Known OD-08 difference. Re-enable in the Toolchain Upgrade phase.
+00:01 +36 ~1: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E5 - failed creation inside a transaction leaves user_version 0 and no objects; the file is released and a later open succeeds
+00:01 +37 ~1: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E5b - file is deletable right after a failed creation
+00:01 +38 ~1: D:/wg6/packages/wafferly_storage/test/storage_executor_test.dart: inBackgroundIsolate=true E6 - close is idempotent and releases the file
+00:02 +39 ~1: All tests passed!

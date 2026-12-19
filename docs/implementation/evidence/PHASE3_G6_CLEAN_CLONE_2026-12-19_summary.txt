@@ -1,0 +1,79 @@
+G6 - CLEAN CLONE RUN (Gate A item A7) - SUMMARY
+Date: 2026-12-19
+Plan: docs/implementation/PHASE3_GATE_CLOSING_PLAN_2026-12-18.md, section 8
+Status: ROOT AND PACKAGE RUNS DONE.
+This file records results only. It closes no gate; only the Owner closes gates.
+
+1. SOURCE AND TOOLS
+   Clone:        fresh git clone from origin into D:\wg6
+   Branch:       phase3/uow-gates-20261217
+   Commit:       da6705fc46f893ad08daaefd26f8898caa5dbadc
+   Before start: clean git status, 1525 tracked files, no .dart_tool, no build
+                 folder, no generated localization files
+   Flutter 3.41.9 stable (framework 00b0c91f06, engine 42d3d75a56), Dart 3.11.5
+   pubspec.lock SHA-256:
+     working copy (CRLF line ends on Windows)
+       8f5b0d1d38711eda5df932f61e3b3614d05e9c0ccb6ab4921c56bb0da068c4ab
+     committed content (LF line ends)
+       a9f14e257eee18695aa5972b5dece80dcc32a6e00eb4f9d75655c07dc21e6012
+   The lock file did not change during the run.
+   build_runner was not run.
+
+2. ROOT RESULTS
+   flutter pub get --enforce-lockfile    exit 0
+   flutter analyze --no-pub              exit 1 (normal when issues exist)
+                                         776 issues: 262 errors, 81 warnings,
+                                         433 infos
+   flutter test --no-pub                 exit 0, 855 passed, 0 failed, 0 skipped
+                                         (one command, first attempt, no hang)
+
+3. CLONE COMPARED WITH THE WORKTREE D:\wafferly-phase3-20261217
+   Test total:     855 in both.
+   Test sources:   identical (same commit; no test file modified in either
+                   folder).
+   Per-test names: not compared. The live reporter prints progress, not every
+                   test, so some passing tests and whole files do not appear by
+                   name in root_test.txt. The evidence is the total and the exit
+                   code.
+   Analyzer:       776 in both. The entries are identical, except one that
+                   contains the absolute path of the folder.
+   pubspec.lock:   identical.
+   Generated localization files: identical.
+   pub get changed the same eight tracked generated plugin files as in the
+   worktree. Seven are identical; .flutter-plugins-dependencies differs only
+   in its "date_created" value.
+
+4. PACKAGE packages/wafferly_storage: DONE
+   4.1 First attempt
+   flutter pub get --enforce-lockfile    exit 1
+   Reason: "Cannot do `--enforce-lockfile` without an existing `pubspec.lock`."
+   The package's .gitignore excludes pubspec.lock, so a clean clone never has
+   one and --enforce-lockfile is impossible there. The run stopped and the
+   Owner was asked.
+
+   4.2 Second attempt, with Owner approval for this clone only
+   flutter pub get (plain)               exit 0, 51 packages resolved
+   Direct dependencies: drift 2.31.0, sqlite3 2.9.4, test 1.33.0 (exactly as
+                        pinned in the package's pubspec.yaml)
+   Indirect dependencies are not locked. They were resolved on 2026-12-19, and
+   a later run may resolve other versions. The full graph and the generated
+   lock file content are in package_deps.txt.
+   Generated package pubspec.lock SHA-256:
+       01296fdc848253b5bc43f676e104c54f9c6c5c8151a2f6aac36da7eb0f32b60b
+   The generated lock is git-ignored and is not committed. Committing a lock
+   file for the package would be a separate change.
+   git status in the clone was the same before and after the package run: only
+   the eight generated plugin files from section 3. No tracked source, pubspec
+   or lock file changed.
+
+   4.3 Results
+   flutter analyze --no-pub              exit 0, no issues
+   flutter test --no-pub                 exit 0, 39 passed, 0 failed, 1 skipped
+   The only skip is T12 (Drift transaction begin mode), the known OD-08
+   difference: drift 2.31.0 uses deferred BEGIN, and BEGIN IMMEDIATE arrives in
+   drift 2.34.0.
+
+5. FULL OUTPUTS (same folder, prefix PHASE3_G6_CLEAN_CLONE_2026-12-19_)
+   clone, version, root_pubget, root_analyze, root_test, package_pubget,
+   package_pubget_plain, package_deps, package_analyze, package_test
+   Each file states its directory, command and exit code.

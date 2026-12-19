@@ -1,0 +1,11 @@
+# G6 clean clone, raw output
+# Commit: da6705fc46f893ad08daaefd26f8898caa5dbadc
+# Directory: D:\wg6\packages\wafferly_storage
+# Command: flutter pub get --enforce-lockfile
+# Exit code: 1
+# ----- output below is complete -----
+Retrieving dependencies failed.
+Cannot do `--enforce-lockfile` without an existing `pubspec.lock`.
+
+Try running `flutter pub get` to create `pubspec.lock`.
+Failed to update packages.

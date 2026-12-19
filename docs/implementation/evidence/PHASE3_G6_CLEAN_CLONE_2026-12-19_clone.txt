@@ -1,0 +1,48 @@
+# G6 clean clone, raw output
+# Commit: da6705fc46f893ad08daaefd26f8898caa5dbadc
+# Directory: (parent)
+# Command: git clone --branch phase3/uow-gates-20261217 <origin> D:/wg6
+# Exit code: 0
+# ----- output below is complete -----
+Cloning into 'D:/wg6'...
+Updating files:  65% (1003/1525)
+Updating files:  66% (1007/1525)
+Updating files:  67% (1022/1525)
+Updating files:  68% (1037/1525)
+Updating files:  69% (1053/1525)
+Updating files:  70% (1068/1525)
+Updating files:  71% (1083/1525)
+Updating files:  72% (1098/1525)
+Updating files:  73% (1114/1525)
+Updating files:  74% (1129/1525)
+Updating files:  75% (1144/1525)
+Updating files:  76% (1159/1525)
+Updating files:  77% (1175/1525)
+Updating files:  78% (1190/1525)
+Updating files:  79% (1205/1525)
+Updating files:  80% (1220/1525)
+Updating files:  81% (1236/1525)
+Updating files:  82% (1251/1525)
+Updating files:  83% (1266/1525)
+Updating files:  84% (1281/1525)
+Updating files:  85% (1297/1525)
+Updating files:  86% (1312/1525)
+Updating files:  87% (1327/1525)
+Updating files:  88% (1342/1525)
+Updating files:  89% (1358/1525)
+Updating files:  90% (1373/1525)
+Updating files:  91% (1388/1525)
+Updating files:  92% (1403/1525)
+Updating files:  93% (1419/1525)
+Updating files:  94% (1434/1525)
+Updating files:  95% (1449/1525)
+Updating files:  96% (1464/1525)
+Updating files:  97% (1480/1525)
+Updating files:  98% (1495/1525)
+Updating files:  99% (1510/1525)
+Updating files: 100% (1525/1525)
+Updating files: 100% (1525/1525), done.
+
+real	0m13.717s
+user	0m0.000s
+sys	0m0.062s
