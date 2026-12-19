@@ -148,6 +148,8 @@ Each row has one primary label; notes that point to a gap (T09, T27) are counted
 | **F13** | FX "24 h of bank days" | Adopt P5 of the provider evaluation: the latest CBE business-day rate is fresh until the next scheduled publication. | Package rev |
 | **F14** | Zakat on a day without a fresh gold price | Use the latest Confirmed snapshot at or before the zakat date if it is within the Last-known window (72 h), showing its date; otherwise the user enters a personal price with confirmation, saved in the frozen snapshot. Never a silent zero or Book Basis. | **Owner choice** |
 
+**Note (2026-12-19, later):** ChatGPT reviewed this run and adjusted F1 (no cutting in V1 instead of "exchange"), F2 (coordination with F1 batches), F3 (freshness = oldest quote time used), F5 (per-dealer derivation, conditional on licence), F7 (measured against the median, never Book Basis), F12 (no automatic loan deduction) and F14 (wording; manual price never leaks). The authoritative wording is in the package **Rev 2.6**; the table above keeps the first-run proposals.
+
 ## 5. Next
 
 1. Owner choices F2, F7, F12, F14.
