@@ -81,7 +81,7 @@ Each row has one primary label; notes that point to a gap (T09, T27) are counted
 
 **N03 — Only one fresh dealer.** Three of four dealers have stale quotes. Expected: no Confirmed price; the lot shows Last known (Extended view only). → **GAP F3** (which quotes count).
 
-**N04 — 22K/14K not in the feed.** Market check: Goldady 24K buyback 6,608.20 × 21/24 = 5,782.175 → the feed's 21K best buyback 5,782.18. Dealers derive by karat/24, not by assay purity (24K = 999.9 would give 5,787.8). Expected: 22K = 24K median × 22/24, 14K = × 14/24, labelled Derived, only if the licence allows it (P2). → **GAP F5**.
+**N04 — 22K/14K not in the feed.** Market check: Goldady 24K buyback 6,608.20 × 21/24 = 5,782.175 → the feed's 21K best buyback 5,782.18. Dealers derive by karat/24, not by assay purity (treating 24K as 999.9 would give 5,782.75, which does not match). Expected: 22K = 24K median × 22/24, 14K = × 14/24, labelled Derived, only if the licence allows it (P2). → **GAP F5**.
 
 **N05 — Sold below the valuation.** Lot basis 50,000; valued at 61,000 (median); sold to one dealer for 60,000 gross, no fee. Ledger: Dr cash 60,000 / Cr Gold 50,000 + Cr gain 10,000 ✔. Net Worth −1,000. Bridge: the package doesn't say where the −1,000 goes, so it falls into Unexplained. → **GAP F7**. Selling to the best dealer above the median gives the opposite (+).
 
