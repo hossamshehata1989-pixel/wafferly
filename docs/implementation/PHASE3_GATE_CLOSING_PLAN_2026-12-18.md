@@ -210,7 +210,7 @@ Everything runs on local files, with no network. If the fresh V2 assertion fails
 
 ## 7. G5: Android emulator run (C6)
 
-**Recommendation: a standalone diagnostic app entrypoint**, not an `integration_test` run. New file: `tool/device_gate/phase3_device_check.dart`. It is **not** an integration_test suite and is not reported as one.
+**Recommendation: a standalone diagnostic app entrypoint**, not an `integration_test` run. New file: `Tool/device_gate/phase3_device_check.dart`. It is **not** an integration_test suite and is not reported as one.
 
 | Option | Assessment |
 |---|---|
@@ -243,7 +243,7 @@ Any exception prints `RESULT FAIL`. A missing or repeated line, a timeout or an 
 **Procedure:**
 1. Use a dedicated, empty emulator (Q5). This PC already has the Android 14 x86_64 image.
 2. Disconnect every phone. `adb devices` must list only `emulator-…`; otherwise stop. Every command uses `adb -s emulator-…`.
-3. Build: `flutter build apk --debug -t tool/device_gate/phase3_device_check.dart` with the two `--dart-define` values.
+3. Build: `flutter build apk --debug -t Tool/device_gate/phase3_device_check.dart` with the two `--dart-define` values.
 4. Install only with `adb -s emulator-… install -r -t`. If it fails, stop.
 5. First launch with `adb -s emulator-… shell am start`. Read the markers; `existed_before` must be `false`.
 6. `am force-stop`, then launch again. Expect a new process id, `existed_before=true` and `RESULT PASS`.

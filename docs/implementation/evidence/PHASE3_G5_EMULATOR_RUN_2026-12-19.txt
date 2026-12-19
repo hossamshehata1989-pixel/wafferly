@@ -9,7 +9,9 @@ RESULT
 
 SOURCE
   Commit:      36d95fabe7b9ee5f92d26713d1979d4ac26e5950, plus the uncommitted G5 files ("-dirty")
-  Entrypoint:  tool/device_gate/phase3_device_check.dart
+  Entrypoint:  Tool/device_gate/phase3_device_check.dart
+               (Git tracks the folder as Tool/, capital T. The build command below is
+               kept as it was run, with tool/; Windows ignores the difference.)
   SHA-256:     2281984a36c94649c842b0f0e2ccf43b7c6ae66a4f3baa722626a90c4b83e88b
   APK SHA-256: 6888a8757c986bd553da8a27f3d70974f1a1eae08a18f20ce23010b1159f37df (debug, not committed)
 
